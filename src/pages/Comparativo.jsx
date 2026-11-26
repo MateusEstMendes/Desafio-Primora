@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Table, Tooltip, Typography } from 'antd';
 import SegmentedPill from '../components/SegmentedPill';
 import ExecutiveChartTooltip, { usePieSliceRenderer } from '../components/ExecutiveChartTooltip';
-import { InfoCircleOutlined, CheckCircleOutlined, DownOutlined, UpOutlined, ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons';
+import { InfoCircleOutlined, CheckCircleOutlined, DownOutlined, UpOutlined, ArrowUpOutlined, ArrowDownOutlined, DownloadOutlined } from '@ant-design/icons';
 import { EXECUTIVE_EASE } from '../components/MotionPrimitives';
 import { ExecutiveKpiGrid, ExecutivePanel } from '../components/ExecutiveKpiGrid';
 import {
@@ -25,12 +25,22 @@ import {
 } from 'recharts';
 import {
   classificarUnidadesPorRisco,
+  calcularRiscoPorReceita,
   formatarNumero,
   formatarPercentual
 } from '../utils/metrics';
 import { getRiskSemanticTokens, getRegionalColors } from '../utils/themeTokens';
 import { useChartAutoReset } from '../utils/useChartAutoReset';
+import { exportarRankingComparativoCsv } from '../utils/csvExport';
 import '../components/componentsCSS/Comparativo.css';
+
+function normalizarPorteFiltro(porte) {
+  return String(porte || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
 
 export default function Comparativo({
   dataset,
@@ -44,6 +54,7 @@ export default function Comparativo({
   const donutReset = useChartAutoReset(3000);
   const [tipoGrafico, setTipoGrafico] = useState('composto');
   const [modoDonut, setModoDonut] = useState('risco'); // 'risco' ou 'carteira'
+  const [baseNormalizacao, setBaseNormalizacao] = useState('clientes'); // 'clientes' ou 'receita'
   const [showRationale, setShowRationale] = useState(false);
   const [expandedCardIds, setExpandedCardIds] = useState(() => new Set());
 
@@ -63,9 +74,22 @@ export default function Comparativo({
   const pieSliceRenderer = usePieSliceRenderer(selectedTenantId, donutReset.tooltipProps.active === false);
   const tenants = dataset?.tenants || [];
 
+  const temReceitaDisponivel = useMemo(
+    () => tenants.some((t) => typeof t.receitaCarteira90d === 'number' && t.receitaCarteira90d > 0),
+    [tenants]
+  );
+
   const dadosClassificados = useMemo(() => {
-    return classificarUnidadesPorRisco(tenants);
-  }, [tenants]);
+    const base = classificarUnidadesPorRisco(tenants).map((t) => ({
+      ...t,
+      riscoPorReceita100k: calcularRiscoPorReceita(t.saudeCarteira || t.healthDistribution, t.receitaCarteira90d)
+    }));
+    if (baseNormalizacao === 'receita' && temReceitaDisponivel) {
+      base.sort((a, b) => (b.riscoPorReceita100k ?? -1) - (a.riscoPorReceita100k ?? -1));
+      return base.map((item, idx) => ({ ...item, posicaoRankingRisco: idx + 1 }));
+    }
+    return base;
+  }, [tenants, baseNormalizacao, temReceitaDisponivel]);
 
   // Paleta categórica neutra (sem colidir com vermelho/amarelo de status de risco)
   const regionalColors = useMemo(
@@ -141,8 +165,13 @@ export default function Comparativo({
               {isFocused && <span className="geo-badge geo-badge--brand">Em Foco</span>}
             </div>
             <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-              Região {record.regiao}
+              Região {record.regiao || '—'}
             </span>
+            {Array.isArray(record.riscoDrivers) && record.riscoDrivers.length > 0 && (
+              <div style={{ fontSize: 11, color: 'var(--status-warning-text)', marginTop: 2 }}>
+                {record.riscoDrivers[0]}
+              </div>
+            )}
           </div>
         );
       }
@@ -153,11 +182,18 @@ export default function Comparativo({
       key: 'porte',
       width: 95,
       filters: [
-        { text: 'Grande', value: 'Grande' },
-        { text: 'Médio', value: 'Médio' },
-        { text: 'Pequeno', value: 'Pequeno' }
+        { text: 'Grande', value: 'grande' },
+        { text: 'Médio', value: 'media' },
+        { text: 'Médio-Pequeno', value: 'media-pequena' },
+        { text: 'Pequeno', value: 'pequena' }
       ],
-      onFilter: (value, record) => record.porte === value,
+      onFilter: (value, record) => {
+        const norm = normalizarPorteFiltro(record.porte);
+        if (value === 'media') return norm === 'medio' || norm === 'media';
+        if (value === 'pequena') return norm === 'pequeno' || norm === 'pequena';
+        if (value === 'media-pequena') return norm === 'media-pequena' || norm === 'medio-pequeno';
+        return norm === value;
+      },
       render: (porte) => <span className="geo-badge">{porte}</span>
     },
     {
@@ -227,12 +263,19 @@ export default function Comparativo({
       width: 145,
       align: 'right',
       sorter: (a, b) => a.taxaRiscoProporcional - b.taxaRiscoProporcional,
-      render: (taxa) => {
+      render: (taxa, record) => {
         const sem = getRiskSemanticTokens(taxa, themeTokens);
         return (
-          <span className="tabular-nums" style={{ fontWeight: 700, color: sem.color }}>
-            {sem.symbol} {formatarPercentual(taxa)}
-          </span>
+          <div>
+            <span className="tabular-nums" style={{ fontWeight: 700, color: sem.color }}>
+              {sem.symbol} {formatarPercentual(taxa)}
+            </span>
+            {baseNormalizacao === 'receita' && record.riscoPorReceita100k !== null && (
+              <div style={{ fontSize: 10.5, color: 'var(--text-muted)' }} className="tabular-nums">
+                {record.riscoPorReceita100k.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / R$100k
+              </div>
+            )}
+          </div>
         );
       }
     },
@@ -308,21 +351,36 @@ export default function Comparativo({
     const mediaConversao =
       dadosClassificados.reduce((acc, u) => acc + u.taxaConversaoFunil, 0) / dadosClassificados.length;
 
+    const usandoReceita = baseNormalizacao === 'receita' && temReceitaDisponivel;
     return [
       {
         title: 'Maior exposição',
         tone: 'negative',
-        rawValue: maior.taxaRiscoProporcional,
-        isPercent: true,
-        note: maior.nome.replace('Unidade ', '').replace(' (Matriz)', ''),
+        ...(usandoReceita && maior.riscoPorReceita100k !== null
+          ? {
+              displayValue: `${maior.riscoPorReceita100k.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/100k`,
+              note: `${maior.nome.replace('Unidade ', '').replace(' (Matriz)', '')} · R$`
+            }
+          : {
+              rawValue: maior.taxaRiscoProporcional,
+              isPercent: true,
+              note: maior.nome.replace('Unidade ', '').replace(' (Matriz)', '')
+            }),
         color: themeTokens.statusCritical
       },
       {
         title: 'Melhor benchmark',
         tone: 'positive',
-        rawValue: menor.taxaRiscoProporcional,
-        isPercent: true,
-        note: menor.nome.replace('Unidade ', '').replace(' (Matriz)', ''),
+        ...(usandoReceita && menor.riscoPorReceita100k !== null
+          ? {
+              displayValue: `${menor.riscoPorReceita100k.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/100k`,
+              note: `${menor.nome.replace('Unidade ', '').replace(' (Matriz)', '')} · R$`
+            }
+          : {
+              rawValue: menor.taxaRiscoProporcional,
+              isPercent: true,
+              note: menor.nome.replace('Unidade ', '').replace(' (Matriz)', '')
+            }),
         color: themeTokens.statusSuccess
       },
       {
@@ -340,7 +398,7 @@ export default function Comparativo({
         color: themeTokens.brandPrimary
       }
     ];
-  }, [dadosClassificados, themeTokens]);
+  }, [dadosClassificados, themeTokens, baseNormalizacao, temReceitaDisponivel]);
 
   return (
     <div className="comparativo-container">
@@ -683,6 +741,26 @@ export default function Comparativo({
             </h2>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            {temReceitaDisponivel && (
+              <SegmentedPill
+                size="sm"
+                ariaLabel="Base de normalização do ranking"
+                value={baseNormalizacao}
+                onChange={setBaseNormalizacao}
+                options={[
+                  { value: 'clientes', label: 'Por Clientes' },
+                  { value: 'receita', label: 'Por Receita 90d' }
+                ]}
+              />
+            )}
+            <button
+              type="button"
+              className="flat-action-btn"
+              onClick={() => exportarRankingComparativoCsv(dadosClassificados)}
+              title="Exportar ranking comparativo em CSV"
+            >
+              <DownloadOutlined /> Exportar CSV
+            </button>
             {selectedTenantId !== 'todos' && (
               <button
                 type="button"
@@ -867,6 +945,14 @@ export default function Comparativo({
                             <strong>{formatarPercentual(record.engajamentoMedio)}</strong>
                           </span>
                         </div>
+                        {Array.isArray(record.riscoDrivers) && record.riscoDrivers.length > 0 && (
+                          <div className="mobile-details-row" style={{ alignItems: 'flex-start' }}>
+                            <span className="mobile-details-label">Fatores de risco:</span>
+                            <span className="mobile-details-val" style={{ fontSize: 11, color: 'var(--status-warning-text)' }}>
+                              {record.riscoDrivers.join(' · ')}
+                            </span>
+                          </div>
+                        )}
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -951,9 +1037,14 @@ export default function Comparativo({
                 escala (volume absoluto vs. taxa relativa) e participação percentual (share) no
                 risco total.
               </p>
-              <p style={{ margin: 0 }}>
+              <p style={{ margin: '0 0 8px 0' }}>
                 <strong>Tabela Tabular:</strong> Essencial para consulta de precisão numérica,
                 ordenação multi-coluna e aplicação de filtros por porte.
+              </p>
+              <p style={{ margin: 0 }}>
+                <strong>3. Filtro por Unidade (Cliente + URL):</strong> A filtragem é resolvida no
+                cliente sobre a coleção carregada e sincronizada com a URL (<code>?tenant=...</code>)
+                para manter previsibilidade ao recarregar e permitir compartilhamento direto.
               </p>
             </div>
           </div>

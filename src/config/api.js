@@ -13,13 +13,18 @@ function obterUrlBasePadrao() {
 }
 
 export function criarClienteHttp({ urlBase = obterUrlBasePadrao(), executarFetch = globalThis.fetch } = {}) {
-  return async function consultarArray(caminho) {
+  return async function consultarArray(caminho, opcoes = undefined) {
     if (typeof urlBase !== 'string' || !/^https?:\/\/[^\s/]+(?:\/[^\s]*)?$/.test(urlBase)) {
       throw new Error('Configure VITE_API_BASE_URL com uma URL HTTP válida.');
     }
     let resposta;
-    try { resposta = await executarFetch(`${urlBase.replace(/\/$/, '')}${caminho}`); }
-    catch { throw new Error('Não foi possível conectar à API.'); }
+    try {
+      const fetchOpts = opcoes?.signal ? { signal: opcoes.signal } : undefined;
+      resposta = await executarFetch(`${urlBase.replace(/\/$/, '')}${caminho}`, fetchOpts);
+    } catch (erro) {
+      if (erro?.name === 'AbortError') throw erro;
+      throw new Error('Não foi possível conectar à API.');
+    }
     if (!resposta.ok) throw new Error(`A API retornou HTTP ${resposta.status}.`);
     let dados;
     try { dados = await resposta.json(); }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, Suspense, lazy } from 'react';
 import { Alert, Button, Empty, Spin, ConfigProvider, Grid, message, theme as antdTheme } from 'antd';
 import { DeleteOutlined } from '@ant-design/icons';
 import ptBR from 'antd/locale/pt_BR';
@@ -20,15 +20,27 @@ import {
   sincronizarSoftDeleteSupabase,
   sincronizarReativacaoSupabase,
   sincronizarExclusaoDefinitivaSupabase,
-  sincronizarUpsertClienteSupabase
+  sincronizarUpsertClienteSupabase,
+  sincronizarEventoUpsertSupabase,
+  sincronizarEventoDeleteSupabase,
+  sincronizarHistoricoSaudeSupabase,
+  carregarClientesSupabase
 } from './services/supabaseSync.js';
+import {
+  obterSessaoSupabase,
+  obterAccessTokenSupabase,
+  assinarMudancaSessaoSupabase
+} from './services/supabaseAuth.js';
+import { lerEstadoUrl, atualizarUrlEstado } from './utils/urlSync.js';
+import { useVirtualKeyboardInset } from './utils/useVirtualKeyboardInset.js';
 import defaultDataset from '../server/data/dataset_painel_multitenant.json';
 
 import TopBar from './components/TopBar';
 import { PageTransition } from './components/MotionPrimitives';
 import VisaoGeral from './pages/VisaoGeral';
-import Comparativo from './pages/Comparativo';
-import HistoricoClientes from './pages/HistoricoClientes';
+const Comparativo = lazy(() => import('./pages/Comparativo'));
+const HistoricoClientes = lazy(() => import('./pages/HistoricoClientes'));
+const ModalAuthSupabase = lazy(() => import('./components/ModalAuthSupabase'));
 import './components/componentsCSS/ReferenceSystem.css';
 
 const { useBreakpoint } = Grid;
@@ -41,7 +53,7 @@ const MODULES = {
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false, erro: null };
+    this.state = { hasError: false, error: null };
   }
 
   static getDerivedStateFromError(error) {
@@ -70,7 +82,7 @@ class ErrorBoundary extends React.Component {
               cursor: 'pointer'
             }}
             onClick={() => {
-              this.setState({ hasError: false, erro: null });
+              this.setState({ hasError: false, error: null });
               if (this.props.onReset) this.props.onReset();
             }}
           >
@@ -94,21 +106,80 @@ function getInitialThemeMode() {
 }
 
 export default function App() {
-  const [currentTab, setCurrentTab] = useState('visao-geral');
-  const [selectedTenantId, setSelectedTenantId] = useState('todos');
+  useVirtualKeyboardInset();
+  const estadoInicialUrl = lerEstadoUrl();
+  const [currentTab, setCurrentTab] = useState(estadoInicialUrl.tab);
+  const [selectedTenantId, setSelectedTenantId] = useState(estadoInicialUrl.tenantId);
   const [themeMode, setThemeMode] = useState(getInitialThemeMode);
   const [dadosPainel, definirDados] = useState({ tenants: [], clientes: [] });
   const [estadoCarga, definirEstadoCarga] = useState({ carregando: true, erro: null });
   const [tentativa, definirTentativa] = useState(0);
   const [focusedClientId, setFocusedClientId] = useState(null);
   const [modoOffline, setModoOffline] = useState(false);
+  const [authSession, setAuthSession] = useState(obterSessaoSupabase);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const dadosRef = useRef(dadosPainel);
+  dadosRef.current = dadosPainel;
 
   useEffect(() => {
-    // O cleanup impede que uma resposta antiga substitua a carga mais recente.
+    const unsubscribe = assinarMudancaSessaoSupabase(setAuthSession);
+    if (obterSessaoSupabase()) {
+      obterAccessTokenSupabase();
+    }
+    return unsubscribe;
+  }, []);
+
+  const sincronizarDaNuvem = async () => {
+    const clientesNuvem = await carregarClientesSupabase();
+    if (!Array.isArray(clientesNuvem)) {
+      message.warning('Não foi possível sincronizar os dados do Supabase agora.');
+      return;
+    }
+    if (clientesNuvem.length === 0) {
+      message.info('Nenhum cliente encontrado na nuvem para este usuário.');
+      return;
+    }
+    const idsNuvem = new Set(clientesNuvem.map((c) => c.id));
+    const locaisExclusivos = (dadosRef.current.clientes || []).filter((c) => !idsNuvem.has(c.id) && c.isNovo);
+    const combinados = [...locaisExclusivos, ...clientesNuvem];
+    aplicarClientesAtualizados(combinados);
+    message.success(`${clientesNuvem.length} cliente(s) sincronizado(s) do Supabase.`);
+  };
+
+  useEffect(() => {
+    atualizarUrlEstado({ tab: currentTab, tenantId: selectedTenantId });
+  }, [currentTab, selectedTenantId]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const proximo = lerEstadoUrl();
+      setCurrentTab(proximo.tab);
+      setSelectedTenantId(proximo.tenantId);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    if (
+      selectedTenantId !== 'todos' &&
+      dadosPainel.tenants.length > 0 &&
+      !dadosPainel.tenants.some((t) => t.id === selectedTenantId)
+    ) {
+      setSelectedTenantId('todos');
+    }
+  }, [dadosPainel.tenants, selectedTenantId]);
+
+  useEffect(() => {
+    // O AbortController cancela requisições pendentes ao desmontar ou retentar carga.
+    const controller = new AbortController();
     let cargaAtual = true;
     definirEstadoCarga({ carregando: true, erro: null });
     // Publica o painel somente quando as duas coleções estiverem disponíveis.
-    Promise.all([new UnidadeDAO().listar(), new ClienteDAO().listar()])
+    Promise.all([
+      new UnidadeDAO().listar({ signal: controller.signal }),
+      new ClienteDAO().listar({ signal: controller.signal })
+    ])
       .then(([unidades, clientes]) => {
         if (!cargaAtual) return;
         const clientesAPI = clientes.map(c => c.toJSON());
@@ -129,8 +200,8 @@ export default function App() {
         setModoOffline(false);
         definirEstadoCarga({ carregando: false, erro: null });
       })
-      .catch(() => {
-        if (!cargaAtual) return;
+      .catch((erro) => {
+        if (!cargaAtual || erro?.name === 'AbortError') return;
         // Fallback gracioso para dados locais quando a API local não está rodando (ex: apenas Vite na porta 5173)
         const clientesLocais = carregarClientesLocais() || defaultDataset.clientes;
         const { clientesRestantes, clientesExpurgados } = expurgarClientesExpirados(clientesLocais);
@@ -146,267 +217,297 @@ export default function App() {
         setModoOffline(true);
         definirEstadoCarga({ carregando: false, erro: null });
       });
-    return () => { cargaAtual = false; };
+    return () => {
+      cargaAtual = false;
+      controller.abort();
+    };
   }, [tentativa]);
+
+  const aplicarClientesAtualizados = (atualizados) => {
+    const proximo = { ...dadosRef.current, clientes: atualizados };
+    dadosRef.current = proximo;
+    definirDados(proximo);
+    salvarClientesLocais(atualizados);
+  };
+
+  const handleRestaurarDadosApi = () => {
+    limparClientesLocais();
+    setFocusedClientId(null);
+    definirTentativa((a) => a + 1);
+    message.info('Cache local limpo. Recarregando dados da API...');
+  };
 
   // Handlers de Gestão (CRUD) de Clientes
   const handleAddCliente = (novoClienteData) => {
-    definirDados((prev) => {
-      const id = gerarProximoIdCliente(prev.clientes);
-      const tenantId = novoClienteData.tenantId;
-      const tenantObj = prev.tenants.find((t) => t.id === tenantId);
-      const score = Number(novoClienteData.scoreSaudeAtual ?? 80);
-      const statusSaude = classificarSaudePorScore(score);
+    const prev = dadosRef.current;
+    const id = gerarProximoIdCliente(prev.clientes);
+    const tenantId = novoClienteData.tenantId;
+    const tenantObj = prev.tenants.find((t) => t.id === tenantId);
+    const score = Number(novoClienteData.scoreSaudeAtual ?? 80);
+    const statusSaude = classificarSaudePorScore(score);
 
-      // Gera série inicial de 6 meses até o mês atual/score informado
-      const mesesPadrao = ['Mai/2026', 'Jun/2026', 'Jul/2026', 'Ago/2026', 'Set/2026', 'Out/2026'];
-      const historicoScore = mesesPadrao.map((periodo, idx) => {
-        const scorePasso = Math.max(0, Math.min(100, Math.round(score - (mesesPadrao.length - 1 - idx) * 2)));
-        return { periodo, score: idx === mesesPadrao.length - 1 ? score : scorePasso };
-      });
-
-      const initialEvent = {
-        id: gerarIdEvento(),
-        data: new Date().toISOString(),
-        tipo: 'Início de Contrato',
-        categoria: 'sucesso',
-        descricao: `Contrato iniciado com a unidade ${tenantObj?.nome || tenantId}. Monitoramento de saúde ativo.`,
-        valor: novoClienteData.ticketMedioMensal || null
-      };
-
-      const novoCliente = {
-        id,
-        nome: novoClienteData.nome.trim(),
-        tenantId,
-        tenantNome: tenantObj?.nome || tenantId,
-        unidadeNome: tenantObj?.nome || tenantId,
-        segmento: novoClienteData.segmento,
-        ticketMedioMensal: novoClienteData.ticketMedioMensal,
-        tempoContratoMeses: Number(novoClienteData.tempoContratoMeses ?? 12),
-        scoreSaudeAtual: score,
-        statusSaude,
-        historicoScore,
-        healthSeries: historicoScore,
-        eventos: [initialEvent],
-        ativo: true,
-        desativadoEm: null,
-        excluirEm: null,
-        isNovo: true
-      };
-
-      const atualizados = [novoCliente, ...prev.clientes];
-      salvarClientesLocais(atualizados);
-      sincronizarUpsertClienteSupabase(novoCliente);
-      setFocusedClientId(novoCliente.id);
-      message.success(`Cliente ${novoCliente.nome} (${novoCliente.id}) adicionado com sucesso!`);
-      return { ...prev, clientes: atualizados };
+    // Gera série inicial de 6 meses até o mês atual/score informado
+    const mesesPadrao = ['Mai/2026', 'Jun/2026', 'Jul/2026', 'Ago/2026', 'Set/2026', 'Out/2026'];
+    const historicoScore = mesesPadrao.map((periodo, idx) => {
+      const scorePasso = Math.max(0, Math.min(100, Math.round(score - (mesesPadrao.length - 1 - idx) * 2)));
+      return { periodo, score: idx === mesesPadrao.length - 1 ? score : scorePasso };
     });
+
+    const initialEvent = {
+      id: gerarIdEvento(),
+      data: new Date().toISOString(),
+      tipo: 'Início de Contrato',
+      categoria: 'sucesso',
+      descricao: `Contrato iniciado com a unidade ${tenantObj?.nome || tenantId}. Monitoramento de saúde ativo.`,
+      valor: novoClienteData.ticketMedioMensal || null
+    };
+
+    const novoCliente = {
+      id,
+      nome: novoClienteData.nome.trim(),
+      tenantId,
+      tenantNome: tenantObj?.nome || tenantId,
+      unidadeNome: tenantObj?.nome || tenantId,
+      segmento: novoClienteData.segmento,
+      ticketMedioMensal: novoClienteData.ticketMedioMensal,
+      tempoContratoMeses: Number(novoClienteData.tempoContratoMeses ?? 12),
+      scoreSaudeAtual: score,
+      statusSaude,
+      historicoScore,
+      healthSeries: historicoScore,
+      eventos: [initialEvent],
+      ativo: true,
+      desativadoEm: null,
+      excluirEm: null,
+      isNovo: true
+    };
+
+    aplicarClientesAtualizados([novoCliente, ...prev.clientes]);
+    sincronizarUpsertClienteSupabase(novoCliente, { sincronizarRelacionados: true });
+    setFocusedClientId(novoCliente.id);
+    message.success(`Cliente ${novoCliente.nome} (${novoCliente.id}) adicionado com sucesso!`);
   };
 
   const handleUpdateCliente = (clienteAtualizado) => {
-    definirDados((prev) => {
-      const tenantObj = prev.tenants.find((t) => t.id === clienteAtualizado.tenantId);
-      const score = Number(clienteAtualizado.scoreSaudeAtual ?? 80);
-      const statusSaude = classificarSaudePorScore(score);
+    const prev = dadosRef.current;
+    const tenantObj = prev.tenants.find((t) => t.id === clienteAtualizado.tenantId);
+    const score = Number(clienteAtualizado.scoreSaudeAtual ?? 80);
+    const statusSaude = classificarSaudePorScore(score);
 
-      const atualizados = prev.clientes.map((c) => {
-        if (c.id !== clienteAtualizado.id) return c;
-        const hist = [...(c.historicoScore || [])];
-        if (hist.length > 0) {
-          hist[hist.length - 1] = { ...hist[hist.length - 1], score };
-        }
-        const merged = {
-          ...c,
-          ...clienteAtualizado,
-          tenantNome: tenantObj?.nome || c.tenantNome,
-          unidadeNome: tenantObj?.nome || c.unidadeNome,
-          scoreSaudeAtual: score,
-          statusSaude,
-          historicoScore: hist,
-          healthSeries: hist
-        };
-        sincronizarUpsertClienteSupabase(merged);
-        return merged;
-      });
-
-      salvarClientesLocais(atualizados);
-      message.success(`Dados de ${clienteAtualizado.nome} atualizados com sucesso!`);
-      return { ...prev, clientes: atualizados };
+    let clienteSincronizar = null;
+    const atualizados = prev.clientes.map((c) => {
+      if (c.id !== clienteAtualizado.id) return c;
+      const hist = [...(c.historicoScore || [])];
+      if (hist.length > 0) {
+        hist[hist.length - 1] = { ...hist[hist.length - 1], score };
+      }
+      const merged = {
+        ...c,
+        ...clienteAtualizado,
+        tenantNome: tenantObj?.nome || c.tenantNome,
+        unidadeNome: tenantObj?.nome || c.unidadeNome,
+        scoreSaudeAtual: score,
+        statusSaude,
+        historicoScore: hist,
+        healthSeries: hist
+      };
+      clienteSincronizar = merged;
+      return merged;
     });
+
+    aplicarClientesAtualizados(atualizados);
+    if (clienteSincronizar) {
+      sincronizarUpsertClienteSupabase(clienteSincronizar, { sincronizarHistorico: true });
+    }
+    message.success(`Dados de ${clienteAtualizado.nome} atualizados com sucesso!`);
   };
 
   // Soft-Delete: Desativa e agenda exclusão definitiva em 15 dias corridos
   const handleDeleteCliente = (clienteId) => {
-    definirDados((prev) => {
-      const clienteAlvo = prev.clientes.find((c) => c.id === clienteId);
-      if (!clienteAlvo) return prev;
+    const prev = dadosRef.current;
+    const clienteAlvo = prev.clientes.find((c) => c.id === clienteId);
+    if (!clienteAlvo) return;
 
-      const desativadoEm = new Date().toISOString();
-      const excluirEm = calcularDataExclusao(desativadoEm);
+    const desativadoEm = new Date().toISOString();
+    const excluirEm = calcularDataExclusao(desativadoEm);
 
-      const atualizados = prev.clientes.map((c) => {
-        if (c.id !== clienteId) return c;
-        return {
-          ...c,
-          ativo: false,
-          desativadoEm,
-          excluirEm
-        };
-      });
-
-      salvarClientesLocais(atualizados);
-      sincronizarSoftDeleteSupabase(clienteId, desativadoEm, excluirEm);
-
-      const ativosRestantes = atualizados.filter((c) => c.ativo !== false);
-      if (focusedClientId === clienteId) {
-        setFocusedClientId(ativosRestantes[0]?.id || null);
-      }
-
-      message.warning(`Conta ${clienteAlvo.nome} desativada. A exclusão definitiva ocorrerá automaticamente em 15 dias.`);
-      return { ...prev, clientes: atualizados };
+    const atualizados = prev.clientes.map((c) => {
+      if (c.id !== clienteId) return c;
+      return {
+        ...c,
+        ativo: false,
+        desativadoEm,
+        excluirEm
+      };
     });
+
+    aplicarClientesAtualizados(atualizados);
+    sincronizarSoftDeleteSupabase(clienteId, desativadoEm, excluirEm);
+
+    const ativosRestantes = atualizados.filter((c) => c.ativo !== false);
+    if (focusedClientId === clienteId) {
+      setFocusedClientId(ativosRestantes[0]?.id || null);
+    }
+
+    message.warning(`Conta ${clienteAlvo.nome} desativada. A exclusão definitiva ocorrerá automaticamente em 15 dias.`);
   };
 
   // Reativação da conta dentro do período de carência de 15 dias
   const handleReativarCliente = (clienteId) => {
-    definirDados((prev) => {
-      const clienteAlvo = prev.clientes.find((c) => c.id === clienteId);
-      if (!clienteAlvo) return prev;
+    const prev = dadosRef.current;
+    const clienteAlvo = prev.clientes.find((c) => c.id === clienteId);
+    if (!clienteAlvo) return;
 
-      const atualizados = prev.clientes.map((c) => {
-        if (c.id !== clienteId) return c;
-        return {
-          ...c,
-          ativo: true,
-          desativadoEm: null,
-          excluirEm: null
-        };
-      });
-
-      salvarClientesLocais(atualizados);
-      sincronizarReativacaoSupabase(clienteId);
-      setFocusedClientId(clienteId);
-
-      message.success(`Conta ${clienteAlvo.nome} reativada com sucesso!`);
-      return { ...prev, clientes: atualizados };
+    const atualizados = prev.clientes.map((c) => {
+      if (c.id !== clienteId) return c;
+      return {
+        ...c,
+        ativo: true,
+        desativadoEm: null,
+        excluirEm: null
+      };
     });
+
+    aplicarClientesAtualizados(atualizados);
+    sincronizarReativacaoSupabase(clienteId);
+    setFocusedClientId(clienteId);
+
+    message.success(`Conta ${clienteAlvo.nome} reativada com sucesso!`);
   };
 
   // Handlers de Gestão (CRUD) de Eventos
   const handleAddEvento = (clienteId, novoEvento) => {
-    definirDados((prev) => {
-      const atualizados = prev.clientes.map((c) => {
-        if (c.id !== clienteId) return c;
-        const evts = [
-          ...(c.eventos || []),
-          {
-            id: gerarIdEvento(),
-            ...novoEvento
-          }
-        ];
-        return { ...c, eventos: evts };
-      });
-      salvarClientesLocais(atualizados);
-      message.success('Evento registrado na jornada do cliente!');
-      return { ...prev, clientes: atualizados };
+    const prev = dadosRef.current;
+    const eventoCriado = {
+      id: gerarIdEvento(),
+      ...novoEvento
+    };
+    const atualizados = prev.clientes.map((c) => {
+      if (c.id !== clienteId) return c;
+      return { ...c, eventos: [...(c.eventos || []), eventoCriado] };
     });
+
+    aplicarClientesAtualizados(atualizados);
+    sincronizarEventoUpsertSupabase(clienteId, eventoCriado);
+    message.success('Evento registrado na jornada do cliente!');
   };
 
   const handleUpdateEvento = (clienteId, eventoAtualizado) => {
-    definirDados((prev) => {
-      const atualizados = prev.clientes.map((c) => {
-        if (c.id !== clienteId) return c;
-        const evts = (c.eventos || []).map((e) =>
-          e.id === eventoAtualizado.id ? { ...e, ...eventoAtualizado } : e
-        );
-        return { ...c, eventos: evts };
-      });
-      salvarClientesLocais(atualizados);
-      message.success('Evento atualizado com sucesso!');
-      return { ...prev, clientes: atualizados };
+    const prev = dadosRef.current;
+    let alvo = null;
+    const atualizados = prev.clientes.map((c) => {
+      if (c.id !== clienteId) return c;
+      const evts = (c.eventos || []).map((e) =>
+        e.id === eventoAtualizado.id ? { ...e, ...eventoAtualizado } : e
+      );
+      alvo = evts.find((e) => e.id === eventoAtualizado.id) || null;
+      return { ...c, eventos: evts };
     });
+
+    aplicarClientesAtualizados(atualizados);
+    if (alvo) {
+      sincronizarEventoUpsertSupabase(clienteId, alvo);
+    }
+    message.success('Evento atualizado com sucesso!');
   };
 
   const handleDeleteEvento = (clienteId, eventoId) => {
-    definirDados((prev) => {
-      const atualizados = prev.clientes.map((c) => {
-        if (c.id !== clienteId) return c;
-        const evts = (c.eventos || []).filter((e) => e.id !== eventoId);
-        return { ...c, eventos: evts };
-      });
-      salvarClientesLocais(atualizados);
-      return { ...prev, clientes: atualizados };
+    const prev = dadosRef.current;
+    const atualizados = prev.clientes.map((c) => {
+      if (c.id !== clienteId) return c;
+      return { ...c, eventos: (c.eventos || []).filter((e) => e.id !== eventoId) };
     });
+
+    aplicarClientesAtualizados(atualizados);
+    sincronizarEventoDeleteSupabase(eventoId);
   };
 
   // Handlers de Gestão de Meses / Histórico de Saúde
   const handleAddMesScore = (clienteId, { periodo, score }) => {
-    definirDados((prev) => {
-      const numScore = Number(score);
-      const statusSaude = classificarSaudePorScore(numScore);
-      const atualizados = prev.clientes.map((c) => {
-        if (c.id !== clienteId) return c;
-        const hist = [...(c.historicoScore || [])];
-        const idxExistente = hist.findIndex((item) => item.periodo === periodo);
-        if (idxExistente !== -1) {
-          hist[idxExistente] = { ...hist[idxExistente], score: numScore };
-        } else {
-          hist.push({ periodo, score: numScore });
-        }
-        return {
-          ...c,
-          historicoScore: hist,
-          healthSeries: hist,
-          scoreSaudeAtual: numScore,
-          statusSaude
-        };
-      });
-      salvarClientesLocais(atualizados);
-      return { ...prev, clientes: atualizados };
+    const prev = dadosRef.current;
+    const numScore = Number(score);
+    const statusSaude = classificarSaudePorScore(numScore);
+    let clienteSincronizar = null;
+
+    const atualizados = prev.clientes.map((c) => {
+      if (c.id !== clienteId) return c;
+      const hist = [...(c.historicoScore || [])];
+      const idxExistente = hist.findIndex((item) => item.periodo === periodo);
+      if (idxExistente !== -1) {
+        hist[idxExistente] = { ...hist[idxExistente], score: numScore };
+      } else {
+        hist.push({ periodo, score: numScore });
+      }
+      const atualizado = {
+        ...c,
+        historicoScore: hist,
+        healthSeries: hist,
+        scoreSaudeAtual: numScore,
+        statusSaude
+      };
+      clienteSincronizar = atualizado;
+      return atualizado;
     });
+
+    aplicarClientesAtualizados(atualizados);
+    if (clienteSincronizar) {
+      sincronizarUpsertClienteSupabase(clienteSincronizar, { sincronizarHistorico: true });
+    }
   };
 
   const handleUpdateMesScore = (clienteId, periodoOriginal, { periodo, score }) => {
-    definirDados((prev) => {
-      const numScore = Number(score);
-      const atualizados = prev.clientes.map((c) => {
-        if (c.id !== clienteId) return c;
-        const hist = (c.historicoScore || []).map((item) =>
-          item.periodo === periodoOriginal ? { periodo: periodo || item.periodo, score: numScore } : item
-        );
-        const ultimo = hist[hist.length - 1];
-        const ultimoScore = ultimo ? ultimo.score : c.scoreSaudeAtual;
-        return {
-          ...c,
-          historicoScore: hist,
-          healthSeries: hist,
-          scoreSaudeAtual: ultimoScore,
-          statusSaude: classificarSaudePorScore(ultimoScore)
-        };
-      });
-      salvarClientesLocais(atualizados);
-      return { ...prev, clientes: atualizados };
+    const prev = dadosRef.current;
+    const numScore = Number(score);
+    let clienteSincronizar = null;
+
+    const atualizados = prev.clientes.map((c) => {
+      if (c.id !== clienteId) return c;
+      const hist = (c.historicoScore || []).map((item) =>
+        item.periodo === periodoOriginal ? { periodo: periodo || item.periodo, score: numScore } : item
+      );
+      const ultimo = hist[hist.length - 1];
+      const ultimoScore = ultimo ? ultimo.score : c.scoreSaudeAtual;
+      const atualizado = {
+        ...c,
+        historicoScore: hist,
+        healthSeries: hist,
+        scoreSaudeAtual: ultimoScore,
+        statusSaude: classificarSaudePorScore(ultimoScore)
+      };
+      clienteSincronizar = atualizado;
+      return atualizado;
     });
+
+    aplicarClientesAtualizados(atualizados);
+    if (clienteSincronizar) {
+      sincronizarUpsertClienteSupabase(clienteSincronizar, { sincronizarHistorico: true });
+    }
   };
 
   const handleDeleteMesScore = (clienteId, periodo) => {
-    definirDados((prev) => {
-      const atualizados = prev.clientes.map((c) => {
-        if (c.id !== clienteId) return c;
-        const hist = (c.historicoScore || []).filter((item) => item.periodo !== periodo);
-        const ultimo = hist[hist.length - 1];
-        const ultimoScore = ultimo ? ultimo.score : c.scoreSaudeAtual;
-        return {
-          ...c,
-          historicoScore: hist,
-          healthSeries: hist,
-          scoreSaudeAtual: ultimoScore,
-          statusSaude: classificarSaudePorScore(ultimoScore)
-        };
-      });
-      salvarClientesLocais(atualizados);
-      return { ...prev, clientes: atualizados };
+    const prev = dadosRef.current;
+    let clienteSincronizar = null;
+
+    const atualizados = prev.clientes.map((c) => {
+      if (c.id !== clienteId) return c;
+      const hist = (c.historicoScore || []).filter((item) => item.periodo !== periodo);
+      const ultimo = hist[hist.length - 1];
+      const ultimoScore = ultimo ? ultimo.score : c.scoreSaudeAtual;
+      const atualizado = {
+        ...c,
+        historicoScore: hist,
+        healthSeries: hist,
+        scoreSaudeAtual: ultimoScore,
+        statusSaude: classificarSaudePorScore(ultimoScore)
+      };
+      clienteSincronizar = atualizado;
+      return atualizado;
     });
+
+    aplicarClientesAtualizados(atualizados);
+    if (clienteSincronizar) {
+      sincronizarUpsertClienteSupabase(clienteSincronizar, { sincronizarHistorico: true });
+    }
   };
 
   const screens = useBreakpoint();
@@ -503,6 +604,8 @@ export default function App() {
           tenants={dadosPainel.tenants}
           themeMode={themeMode}
           onToggleTheme={handleToggleTheme}
+          authSession={authSession}
+          onOpenAuthModal={() => setAuthModalOpen(true)}
         />
 
         <main id="main-content" className={`app-main-content${currentTab === 'visao-geral' ? ' app-main-content--executive' : ''}`} tabIndex={-1}>
@@ -552,35 +655,40 @@ export default function App() {
                     )}
 
                     {currentTab === 'comparativo' && (
-                      <Comparativo
-                        dataset={datasetAtivo}
-                        isMobile={isMobile}
-                        selectedTenantId={selectedTenantId}
-                        onSelectTenant={setSelectedTenantId}
-                        themeTokens={activeTokens}
-                      />
+                      <Suspense fallback={<Spin tip="Carregando módulo…"><div style={{ minHeight: 200 }} /></Spin>}>
+                        <Comparativo
+                          dataset={datasetAtivo}
+                          isMobile={isMobile}
+                          selectedTenantId={selectedTenantId}
+                          onSelectTenant={setSelectedTenantId}
+                          themeTokens={activeTokens}
+                        />
+                      </Suspense>
                     )}
 
                     {currentTab === 'historico-clientes' && (
-                      <HistoricoClientes
-                        initialClientId={focusedClientId}
-                        dataset={datasetAtivo}
-                        isMobile={isMobile}
-                        selectedTenantId={selectedTenantId}
-                        onSelectTenant={setSelectedTenantId}
-                        themeTokens={activeTokens}
-                        onAddCliente={handleAddCliente}
-                        onUpdateCliente={handleUpdateCliente}
-                        onDeleteCliente={handleDeleteCliente}
-                        onAddEvento={handleAddEvento}
-                        onUpdateEvento={handleUpdateEvento}
-                        onDeleteEvento={handleDeleteEvento}
-                        onAddMesScore={handleAddMesScore}
-                        onUpdateMesScore={handleUpdateMesScore}
-                        onDeleteMesScore={handleDeleteMesScore}
-                        clientesDesativados={dadosPainel.clientes.filter(c => c.ativo === false)}
-                        onReativarCliente={handleReativarCliente}
-                      />
+                      <Suspense fallback={<Spin tip="Carregando módulo…"><div style={{ minHeight: 200 }} /></Spin>}>
+                        <HistoricoClientes
+                          initialClientId={focusedClientId}
+                          dataset={datasetAtivo}
+                          isMobile={isMobile}
+                          selectedTenantId={selectedTenantId}
+                          onSelectTenant={setSelectedTenantId}
+                          themeTokens={activeTokens}
+                          onAddCliente={handleAddCliente}
+                          onUpdateCliente={handleUpdateCliente}
+                          onDeleteCliente={handleDeleteCliente}
+                          onAddEvento={handleAddEvento}
+                          onUpdateEvento={handleUpdateEvento}
+                          onDeleteEvento={handleDeleteEvento}
+                          onAddMesScore={handleAddMesScore}
+                          onUpdateMesScore={handleUpdateMesScore}
+                          onDeleteMesScore={handleDeleteMesScore}
+                          clientesDesativados={dadosPainel.clientes.filter(c => c.ativo === false)}
+                          onReativarCliente={handleReativarCliente}
+                          onRestaurarDadosApi={handleRestaurarDadosApi}
+                        />
+                      </Suspense>
                     )}
                   </PageTransition>
                 </AnimatePresence>
@@ -588,6 +696,18 @@ export default function App() {
             );
           })()}
         </main>
+
+        {authModalOpen && (
+          <Suspense fallback={null}>
+            <ModalAuthSupabase
+              open={authModalOpen}
+              sessao={authSession}
+              onClose={() => setAuthModalOpen(false)}
+              onAuthSuccess={sincronizarDaNuvem}
+              onSyncFromCloud={sincronizarDaNuvem}
+            />
+          </Suspense>
+        )}
 
       </div>
     </ConfigProvider>

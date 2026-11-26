@@ -13,6 +13,6 @@
 .client-detail-toolbar a { text-decoration: none; }
 
 .client-directory-page-size { display: inline-flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 12px; }
-.client-directory-page-size select { min-height: 40px; padding: 8px; border: 0; border-radius: 8px; background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-card); font: inherit; }
+.client-directory-page-size select { min-height: 44px; padding: 8px; border: 0; border-radius: 8px; background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-card); font: inherit; }
 
 .comparativo-clients-section .client-mini-card { cursor: pointer; }

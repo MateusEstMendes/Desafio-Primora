@@ -104,6 +104,8 @@ export default function ClientDirectory({
             aria-label="Buscar cliente por nome, código ou segmento" placeholder="Buscar por nome, código ou segmento..."
             value={buscaCliente}
             onChange={(e) => { setBuscaCliente(e.target.value); setPagina(1); }}
+            enterKeyHint="search"
+            inputMode="search"
             allowClear
             style={{ maxWidth: 280, width: '100%' }}
             size="small"

@@ -29,7 +29,11 @@ import {
   PlusOutlined,
   EditOutlined,
   DeleteOutlined,
-  CalendarOutlined
+  CalendarOutlined,
+  TeamOutlined,
+  CustomerServiceOutlined,
+  SyncOutlined,
+  DownloadOutlined
 } from '@ant-design/icons';
 import ModalCliente from '../components/ModalCliente';
 import ModalEvento from '../components/ModalEvento';
@@ -49,9 +53,10 @@ import {
   Cell
 } from 'recharts';
 import dayjs from 'dayjs';
-import { formatarNumero, formatarPercentual } from '../utils/metrics';
+import { agruparEventosPorDia, formatarNumero, formatarPercentual } from '../utils/metrics';
 import { getRiskSemanticTokens } from '../utils/themeTokens';
 import { useChartAutoReset } from '../utils/useChartAutoReset';
+import { exportarTimelineClienteCsv } from '../utils/csvExport';
 import '../components/componentsCSS/HistoricoClientes.css';
 
 export default function HistoricoClientes({
@@ -71,7 +76,8 @@ export default function HistoricoClientes({
   onUpdateMesScore,
   onDeleteMesScore,
   clientesDesativados = [],
-  onReativarCliente
+  onReativarCliente,
+  onRestaurarDadosApi
 }) {
   const detailRef = useRef(null);
   const chartMotion = useChartMotion();
@@ -132,6 +138,10 @@ export default function HistoricoClientes({
     return lista;
   }, [clienteSelecionado, filtroCategoriaEvento]);
 
+  const eventosPorDia = useMemo(() => {
+    return agruparEventosPorDia(eventosOrdenados);
+  }, [eventosOrdenados]);
+
   const getStatusTokens = (status) => getRiskSemanticTokens(status, themeTokens);
 
   const getEventoCategoryMeta = (categoria) => {
@@ -164,9 +174,23 @@ export default function HistoricoClientes({
           color: themeTokens.brandCyan,
           symbol: '●'
         };
+      case 'suporte':
+        return {
+          label: 'SUPORTE',
+          badgeClass: 'geo-badge--warning',
+          color: themeTokens.statusWarning,
+          symbol: '◆'
+        };
+      case 'relacionamento':
+        return {
+          label: 'RELACIONAMENTO',
+          badgeClass: 'geo-badge--cyan',
+          color: themeTokens.brandCyan,
+          symbol: '◆'
+        };
       default:
         return {
-          label: categoria.toUpperCase(),
+          label: (categoria || 'comercial').toUpperCase(),
           badgeClass: 'geo-badge--brand',
           color: themeTokens.brandPrimary,
           symbol: '●'
@@ -176,7 +200,8 @@ export default function HistoricoClientes({
 
   const getTimelineItemProps = (evt, index = 0) => {
     const meta = getEventoCategoryMeta(evt.categoria);
-    const dataFormatada = dayjs(evt.data).format('DD/MM/YYYY HH:mm');
+    const horaFormatada = dayjs(evt.data).format('HH:mm');
+    const dataCompleta = dayjs(evt.data).format('DD/MM/YYYY HH:mm');
 
     const color = meta.color;
     let dotIcon = <InfoCircleOutlined style={{ fontSize: 15 }} />;
@@ -188,6 +213,10 @@ export default function HistoricoClientes({
       dotIcon = <ExclamationCircleOutlined style={{ fontSize: 15 }} />;
     } else if (evt.categoria === 'comercial') {
       dotIcon = <ShoppingCartOutlined style={{ fontSize: 15 }} />;
+    } else if (evt.categoria === 'suporte') {
+      dotIcon = <CustomerServiceOutlined style={{ fontSize: 15 }} />;
+    } else if (evt.categoria === 'relacionamento') {
+      dotIcon = <TeamOutlined style={{ fontSize: 15 }} />;
     }
 
     return {
@@ -210,9 +239,9 @@ export default function HistoricoClientes({
                 <span className={`geo-badge ${meta.badgeClass}`}>
                   {meta.symbol} {meta.label}
                 </span>
-                <span className="antd-timeline-date">
+                <span className="antd-timeline-date" title={dataCompleta}>
                   <ClockCircleOutlined style={{ marginRight: 4 }} />
-                  {dataFormatada}
+                  {horaFormatada}
                 </span>
                 {evt.valor && (
                   <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--brand-primary)', marginLeft: 4 }}>
@@ -316,17 +345,20 @@ export default function HistoricoClientes({
       .sort((a, b) => b.value - a.value);
   }, [clienteSelecionado, themeTokens]);
 
-  if (!todosClientes.length) {
-    return (
-      <div className="clientes-container">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
-          <div>
-            <span className="flat-section-eyebrow">AUDITORIA DE CONTAS B2B</span>
-            <h2 className="flat-card-title" style={{ margin: 0 }}>Jornada e Monitoramento de Clientes</h2>
-          </div>
+  const semClientesGlobais = !todosClientes.length;
+  const semClientesNaUnidade = !semClientesGlobais && selectedTenantId !== 'todos' && clientesVisiveis.length === 0;
+  const tenantAtual = tenants.find((t) => t.id === selectedTenantId);
 
-        </div>
+  const statusMeta = getStatusTokens(clienteSelecionado?.statusSaude);
+  const histScore = clienteSelecionado?.historicoScore || [];
+  const deltaScore =
+    histScore.length >= 2
+      ? histScore[histScore.length - 1].score - histScore[0].score
+      : 0;
 
+  return (
+    <div className="clientes-container">
+      {semClientesGlobais ? (
         <div className="flat-card" style={{ textAlign: 'center', padding: '48px 24px' }}>
           <Empty
             description={
@@ -340,71 +372,74 @@ export default function HistoricoClientes({
               </div>
             }
           />
-
+          <div style={{ marginTop: 16, display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => {
+                setModalClienteMode('create');
+                setModalClienteOpen(true);
+              }}
+            >
+              Novo Cliente
+            </Button>
+          </div>
         </div>
-
-      </div>
-    );
-  }
-
-  if (selectedTenantId !== 'todos' && clientesVisiveis.length === 0) {
-    const tenantAtual = tenants.find((t) => t.id === selectedTenantId);
-    return (
-      <div className="flat-card" style={{ textAlign: 'center', padding: '32px 20px' }}>
-        <Empty
-          description={
-            <span style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
-              A unidade <strong>{tenantAtual?.nome || selectedTenantId}</strong> não possui contas
-              individuais na amostra atual.
-            </span>
-          }
-        />
-        <div style={{ marginTop: 12 }}>
-          <button
-            type="button"
-            className="flat-action-btn"
-            onClick={() => onSelectTenant('todos')}
-          >
-            Exibir todas as contas monitoradas
-          </button>
+      ) : semClientesNaUnidade ? (
+        <div className="flat-card" style={{ textAlign: 'center', padding: '32px 20px' }}>
+          <Empty
+            description={
+              <span style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
+                A unidade <strong>{tenantAtual?.nome || selectedTenantId}</strong> não possui contas
+                individuais na amostra atual.
+              </span>
+            }
+          />
+          <div style={{ marginTop: 14, display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => {
+                setModalClienteMode('create');
+                setModalClienteOpen(true);
+              }}
+            >
+              Novo Cliente
+            </Button>
+            <button
+              type="button"
+              className="flat-action-btn"
+              onClick={() => onSelectTenant('todos')}
+            >
+              Exibir todas as contas monitoradas
+            </button>
+          </div>
         </div>
-      </div>
-    );
-  }
+      ) : (
+        <>
+          <ClientDirectory
+            clientes={todosClientes}
+            tenants={tenants}
+            selectedTenantId={selectedTenantId}
+            selectedClientId={clienteSelecionado?.id}
+            themeTokens={themeTokens}
+            onSelectClient={(client) => {
+              setSelectedClienteId(client.id);
+              requestAnimationFrame(() => {
+                detailRef.current?.scrollIntoView({
+                  behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+                  block: 'start'
+                });
+                detailRef.current?.focus({ preventScroll: true });
+              });
+            }}
+            onOpenAddClient={() => {
+              setModalClienteMode('create');
+              setModalClienteOpen(true);
+            }}
+          />
 
-  const statusMeta = getStatusTokens(clienteSelecionado?.statusSaude);
-  const histScore = clienteSelecionado?.historicoScore || [];
-  const deltaScore =
-    histScore.length >= 2
-      ? histScore[histScore.length - 1].score - histScore[0].score
-      : 0;
-
-  return (
-    <div className="clientes-container">
-
-      <ClientDirectory
-        clientes={todosClientes}
-        tenants={tenants}
-        selectedTenantId={selectedTenantId}
-        selectedClientId={clienteSelecionado?.id}
-        themeTokens={themeTokens}
-        onSelectClient={(client) => {
-          setSelectedClienteId(client.id);
-          requestAnimationFrame(() => {
-            detailRef.current?.scrollIntoView({
-              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-              block: 'start'
-            });
-            detailRef.current?.focus({ preventScroll: true });
-          });
-        }}
-        onOpenAddClient={() => {
-          setModalClienteMode('create');
-          setModalClienteOpen(true);
-        }}
-      />
-
-      {clienteSelecionado && (
+          {clienteSelecionado && (
         <React.Fragment key={clienteSelecionado.id}>
           <div className="client-detail-toolbar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
             <a className="flat-action-btn" href="#regional-clients-heading">Trocar cliente</a>
@@ -718,6 +753,17 @@ export default function HistoricoClientes({
                   />
 
                   <Button
+                    size="small"
+                    icon={<DownloadOutlined />}
+                    disabled={eventosOrdenados.length === 0}
+                    onClick={() => exportarTimelineClienteCsv(clienteSelecionado, eventosOrdenados)}
+                    title="Exportar timeline filtrada em CSV"
+                    style={{ borderRadius: 6 }}
+                  >
+                    Exportar CSV
+                  </Button>
+
+                  <Button
                     type="primary"
                     size="small"
                     icon={<PlusOutlined />}
@@ -733,21 +779,33 @@ export default function HistoricoClientes({
                 </div>
               </div>
 
-              {eventosOrdenados.length === 0 ? (
+              {eventosPorDia.length === 0 ? (
                 <div style={{ padding: '24px 0' }}>
                   <Empty description="Nenhum evento registrado para esta categoria." />
                 </div>
               ) : (
                 <div className="custom-timeline-container">
-                  <Timeline
-                    items={eventosOrdenados.map(getTimelineItemProps)}
-                    className="antd-events-timeline"
-                  />
+                  {eventosPorDia.map((grupo) => (
+                    <div key={grupo.diaChave} className="timeline-day-group">
+                      <div className="timeline-day-header">
+                        <time dateTime={grupo.diaChave}>{grupo.dataLabel}</time>
+                        <span className="timeline-day-count tabular-nums">
+                          {grupo.eventos.length} {grupo.eventos.length === 1 ? 'evento' : 'eventos'}
+                        </span>
+                      </div>
+                      <Timeline
+                        items={grupo.eventos.map((evt, idx) => getTimelineItemProps(evt, idx))}
+                        className="antd-events-timeline"
+                      />
+                    </div>
+                  ))}
                 </div>
               )}
             </ExecutivePanel>
           </div>
         </React.Fragment>
+      )}
+        </>
       )}
 
       {/* Modais de Gestão (Clientes, Eventos, Meses) */}
@@ -755,6 +813,7 @@ export default function HistoricoClientes({
         open={modalClienteOpen}
         mode={modalClienteMode}
         initialValues={modalClienteMode === 'edit' ? clienteSelecionado : null}
+        defaultTenantId={selectedTenantId !== 'todos' ? selectedTenantId : null}
         tenants={tenants}
         onClose={() => setModalClienteOpen(false)}
         onSubmit={(vals) => {
@@ -793,8 +852,41 @@ export default function HistoricoClientes({
         onDeleteMes={(periodo) => onDeleteMesScore?.(clienteSelecionado.id, periodo)}
       />
 
-      {/* Link de auditoria discreto exclusivo da Jornada de Clientes */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16, padding: '4px 0' }}>
+      {/* Links de auditoria discretos exclusivos da Jornada de Clientes */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 16, flexWrap: 'wrap', marginTop: 16, padding: '4px 0' }}>
+        {onRestaurarDadosApi && (
+          <Popconfirm
+            title="Restaurar dados originais da API?"
+            description="Isso limpará as alterações salvas apenas no navegador (cache local) e recarregará os dados da API."
+            okText="Restaurar"
+            cancelText="Cancelar"
+            onConfirm={onRestaurarDadosApi}
+          >
+            <button
+              type="button"
+              style={{
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                fontSize: 11,
+                color: 'var(--text-muted)',
+                opacity: 0.45,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                textDecoration: 'none',
+                transition: 'opacity 0.2s ease'
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.85'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.opacity = '0.45'; }}
+              title="Limpar cache local e recarregar dados da API"
+            >
+              <SyncOutlined style={{ fontSize: 10 }} />
+              <span>Restaurar dados da API</span>
+            </button>
+          </Popconfirm>
+        )}
         <button
           type="button"
           onClick={() => setModalLixeiraOpen(true)}

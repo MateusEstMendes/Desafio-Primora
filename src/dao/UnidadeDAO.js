@@ -5,8 +5,8 @@ export class UnidadeDAO {
   #consultar;
   // Permite injetar o cliente HTTP; a execução normal sempre consulta a API.
   constructor(consultar = consultarArray) { this.#consultar = consultar; }
-  async listar() {
-    const registros = await this.#consultar('/unidades');
+  async listar(opcoes = undefined) {
+    const registros = await this.#consultar('/unidades', opcoes);
     if (!Array.isArray(registros)) throw new TypeError('A API deve retornar um array.');
     return registros.map(item => new Unidade(item));
   }

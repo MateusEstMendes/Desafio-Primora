@@ -22,8 +22,9 @@ Este guia orienta a criação do banco de dados na nuvem com **PostgreSQL** no S
 2. Clique em **"New Query"**.
 3. Abra o arquivo [`supabase/schema_completo.sql`](./schema_completo.sql) deste projeto, copie todo o conteúdo e cole no editor do Supabase.
 4. Clique no botão verde **"RUN"** (ou aperte `Ctrl + Enter`).
-5. Pronto! Todas as tabelas (`tenants`, `clientes`, `cliente_historico_saude`, `cliente_eventos`), índices, políticas RLS e os dados oficiais foram criados com sucesso.
+5. Pronto! Todas as tabelas (`tenants`, `clientes`, `cliente_historico_saude`, `cliente_eventos`), índices, políticas RLS (restritas a `authenticated` com `auth.uid()`) e os dados oficiais foram criados com sucesso.
    * Você pode conferir os dados clicando em **"Table Editor"** no menu lateral.
+   * **Segurança (RLS):** Não há acesso anônimo (`anon`) permitido. Para gravar ou consultar dados no Supabase pelo frontend, é necessário autenticar o usuário via **Supabase Auth** (enquanto isso, o painel continua funcionando localmente em modo *offline-first* via `localStorage`).
 
 ---
 

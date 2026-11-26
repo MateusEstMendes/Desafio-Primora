@@ -19,7 +19,7 @@ O **Painel Vetor** é uma aplicação web de inteligência comercial e acompanha
 
 | Recurso | Endereço | Situação |
 | --- | --- | --- |
-| **Frontend (aplicação web)** | *Não publicado publicamente nesta entrega* (há configuração pronta em [vercel.json](vercel.json) e [api/index.js](api/index.js) para deploy na Vercel) | Não publicado |
+| **Frontend (aplicação web — Vercel)** | `https://desafio-primora.vercel.app` | Publicado |
 | **API REST — Unidades (n8n Produção)** | `https://n8n.incluc0de.com.br/webhook/primora/v1/unidades` | Publicado (`GET`) |
 | **API REST — Clientes (n8n Produção)** | `https://n8n.incluc0de.com.br/webhook/primora/v1/clientes` | Publicado (`GET`) |
 | **API Local de desenvolvimento (Express 5)** | `http://localhost:3001/api/v1` | Execução local |
@@ -42,9 +42,13 @@ O **Painel Vetor** é uma aplicação web de inteligência comercial e acompanha
   - `RegistroSaude` (série histórica de pontuação de saúde `0..100` do cliente).
 - **Objetivo:** Permitir a consulta consolidada e por unidade dos indicadores de carteira, o ranqueamento comparativo entre unidades e a inspeção detalhada da linha do tempo e score de cada cliente.
 - **Origem e persistência dos dados:**
-  - Os dados da aplicação são **simulados** e obtidos via consultas **somente leitura (`GET`)** na API REST (endpoints n8n de produção ou servidor Express local baseado em [server/data/dataset_painel_multitenant.json](server/data/dataset_painel_multitenant.json)).
-  - **Não há persistência de escrita no backend** (`POST`, `PUT` ou `DELETE` não existem).
-  - No navegador, apenas a preferência de tema (`light` / `dark`) é salva em `localStorage` (`color-scheme`).
+  - Os dados iniciais da aplicação são **simulados** e obtidos via consultas **somente leitura (`GET`)** na API REST (endpoints n8n de produção, função serverless na Vercel em [api/index.js](api/index.js) ou servidor Express local baseado em [server/data/dataset_painel_multitenant.json](server/data/dataset_painel_multitenant.json)).
+  - Alterações operacionais de clientes, eventos e histórico de saúde feitas no painel são persistidas localmente em `localStorage` (com lixeira e carência de 15 dias) e sincronizadas em modo *offline-first* com o Supabase ([src/services/supabaseSync.js](src/services/supabaseSync.js)) quando configurado.
+  - A preferência de tema (`light` / `dark`) é salva em `localStorage` (`color-scheme`) e o filtro de unidade/aba ativa é sincronizado com a URL (`?tenant=...&tab=...`).
+
+### Decisões de Arquitetura (Adequação ao Desafio 2)
+- **React + Vite + Ant Design (em vez de Next.js App Router + shadcn/ui):** Como o desafio lista a stack como referência e o painel consome endpoints REST estritamente client-side (`GET`), a equipe adotou **Vite + React 18 + Ant Design + Recharts** com função serverless Express na Vercel ([vercel.json](vercel.json)), reduzindo complexidade de SSR desnecessária para dados simulados e mantendo componentização modular por domínio.
+- **Filtro por Unidade (Cliente + URL):** O filtro global de `ScopeSelector` é resolvido no cliente sobre as coleções carregadas via `Promise.all` (baixo volume de tenants, resposta instantânea sem novas requisições) e refletido na query string (`?tenant=...`), garantindo previsibilidade ao recarregar ou compartilhar links.
 
 ---
 
@@ -66,15 +70,15 @@ Comprovadas em [package.json](package.json):
 ## 6. Desafio Atendido
 
 ### Funcionalidades efetivamente implementadas
-- Carregamento paralelo de unidades e clientes (`Promise.all` em [src/App.jsx](src/App.jsx)), exibindo estado de carregamento (`Spin`), tratamento de erro com botão **Tentar novamente** e estado vazio (`Empty`).
-- Seletor global de escopo por unidade (`Todas as unidades` ou unidade específica) em [src/components/ScopeSelector.jsx](src/components/ScopeSelector.jsx).
-- **Visão Executiva** ([src/pages/VisaoGeral.jsx](src/pages/VisaoGeral.jsx)): KPIs consolidados, distribuição de saúde da carteira, funil de 90 dias, taxa de conversão e séries de tendência.
-- **Comparativo Regional** ([src/pages/Comparativo.jsx](src/pages/Comparativo.jsx)): ranking de criticidade, gráficos comparativos (composto, barras, donut de concentração por risco ou carteira) e cards expansíveis por unidade.
-- **Jornada de Clientes** ([src/pages/HistoricoClientes.jsx](src/pages/HistoricoClientes.jsx)): diretório de clientes filtrável por unidade, evolução histórica do score de saúde e linha do tempo de eventos filtrável por categoria.
+- Carregamento paralelo de unidades e clientes (`Promise.all` em [src/App.jsx](src/App.jsx)), exibindo estado de carregamento (`Spin`), tratamento de erro com botão **Tentar novamente** (ou fallback local controlado) e estado vazio (`Empty`).
+- Seletor global de escopo por unidade (`Todas as regionais` ou unidade específica) em [src/components/ScopeSelector.jsx](src/components/ScopeSelector.jsx) sincronizado com a URL (`?tenant=...`).
+- **Visão Executiva** ([src/pages/VisaoGeral.jsx](src/pages/VisaoGeral.jsx)): KPIs consolidados, funil de tarefas em 3 estágios (`Geradas → Vistas → Sucesso`), distribuição visual da saúde da carteira (`Saudável / Atenção / Risco / Crítico`), distribuição regional e séries de tendência.
+- **Comparativo Regional** ([src/pages/Comparativo.jsx](src/pages/Comparativo.jsx)): ranking de criticidade por risco proporcional (com suporte opcional a normalização por receita 90d e exibição de `riscoDrivers`), gráficos comparativos (composto, barras, donut de concentração) e matriz tabular responsiva com justificativa escrita de **Gráfico vs. Tabela** e filtro via URL.
+- **Jornada de Clientes** ([src/pages/HistoricoClientes.jsx](src/pages/HistoricoClientes.jsx)): diretório de clientes filtrável e paginado, evolução histórica do score de saúde, linha do tempo de eventos **agrupada por dia** com filtro por categoria e gestão completa de contas/eventos/meses (com lixeira de 15 dias e sync Supabase).
 - Alternância entre **tema claro e escuro** persistida no navegador.
 
 ### Limitações conhecidas
-- **Operações somente leitura (`GET`):** não existem rotas nem telas para criação (`POST`), edição (`PUT`/`PATCH`) ou exclusão (`DELETE`) de unidades ou clientes.
+- **API REST de consulta (`GET`):** os endpoints REST em [server/app.js](server/app.js) e no n8n atendem apenas consultas `GET`; operações de escrita ocorrem via `localStorage` + sincronização *offline-first* com Supabase ([src/services/supabaseSync.js](src/services/supabaseSync.js)).
 - **Dados simulados:** o dataset possui 4 unidades (`Sudeste`, `Sul`, `Nordeste`, `Centro-Oeste`) e 3 clientes (`CLI-001`, `CLI-002`, `CLI-003`); a unidade `Sul` não possui clientes diretos vinculados no dataset de exemplo.
 - **Campos ausentes:** quando métricas como `receitaCarteira90d`, `engagementEvents7d` ou `activeUsers7d` não vêm no JSON, permanecem `null` sem estimativas artificiais.
 
@@ -339,7 +343,7 @@ npm run build
 
 ## 15. Considerações Finais
 
-- **Resultados:** Foi entregue uma aplicação modular em ReactJS + Ant Design com separação em camadas (`config`, `dao`, `models`, `pages`), encapsulamento rigoroso de domínio e cobertura automatizada de testes (`test-metrics.js`, `test-sprint5.js` e `test-api.js`) e build Vite validados.
-- **Dificuldades:** Alinhar contratos e aliases entre o dataset original, os endpoints REST (`GET`) e os componentes de visualização sem introduzir estimativas ou dados fictícios ausentes na fonte.
-- **Limitações:** Aplicação estritamente de consulta (`GET`), com dataset simulado reduzido (4 unidades e 3 clientes) e sem publicação ativa do frontend em produção até o momento.
-- **Possíveis melhorias:** Publicar o frontend na Vercel utilizando a configuração já preparada em [vercel.json](vercel.json), ampliar o volume de clientes por unidade, implementar paginação/filtros server-side e adicionar novas capturas de tela das 3 abas em [docs/imagens/](docs/imagens/).
+- **Resultados:** Aplicação publicada em `https://desafio-primora.vercel.app`, modularizada em ReactJS + Ant Design com separação em camadas (`config`, `dao`, `models`, `pages`, `services`, `utils`), encapsulamento de domínio, timeline agrupada por dia, sincronização de filtro na URL, funil de 3 estágios e suíte automatizada (`test-metrics.js`, `test-sprint5.js`, `test-api.js` e testes de componentes React).
+- **Dificuldades:** Alinhar contratos e aliases entre o dataset original do desafio, os endpoints REST (`GET`) e os componentes de visualização sem introduzir estimativas ou dados fictícios ausentes na fonte.
+- **Limitações:** Endpoints REST de consulta (`GET`) sobre dataset simulado reduzido (4 unidades e 3 clientes), com escrita persistida em `localStorage` e Supabase em modo de demonstração.
+- **Possíveis melhorias:** Restringir políticas RLS do Supabase com autenticação (`auth.uid()`), ampliar o volume de clientes com paginação/filtros server-side e atualizar capturas de tela das 3 abas em [docs/imagens/](docs/imagens/).

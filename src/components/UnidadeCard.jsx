@@ -36,9 +36,14 @@ export default function UnidadeCard({
     carteiraTotalClientes = 0,
     engajamentoMedio = 0,
     funnel90d = { gerada: 0, vista: 0, sucesso: 0 },
-    saudeCarteira = { saudavel: 0, atencao: 0, risco: 0, critico: 0 },
     riscoAbsoluto = 0
   } = unidade;
+  const saudeCarteira = unidade.saudeCarteira || unidade.healthDistribution || {
+    saudavel: 0,
+    atencao: 0,
+    risco: 0,
+    critico: 0
+  };
 
   // Cálculo da conversão do funil
   const taxaConversao =

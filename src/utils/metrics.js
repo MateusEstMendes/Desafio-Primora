@@ -98,3 +98,51 @@ export function formatarPercentual(num) {
   return `${num.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 })}%`;
 }
 
+/**
+ * Calcula exposição de risco por R$ 100 mil de receita na carteira (normalização financeira alternativa).
+ * Retorna null quando receitaCarteira90d não está disponível.
+ */
+export function calcularRiscoPorReceita(saudeCarteira, receitaCarteira90d) {
+  if (!receitaCarteira90d || typeof receitaCarteira90d !== 'number' || receitaCarteira90d <= 0) {
+    return null;
+  }
+  const absoluto = calcularRiscoAbsoluto(saudeCarteira);
+  return Number(((absoluto / (receitaCarteira90d / 100000))).toFixed(2));
+}
+
+/**
+ * Agrupa eventos cronológicos por dia civil (YYYY-MM-DD), preservando ordenação.
+ * @param {Array} eventos
+ * @returns {Array<{ diaChave: string, dataLabel: string, eventos: Array }>}
+ */
+export function agruparEventosPorDia(eventos = []) {
+  if (!Array.isArray(eventos) || eventos.length === 0) return [];
+  const obterTimestamp = (valor) => {
+    const ms = new Date(valor).getTime();
+    return Number.isNaN(ms) ? Number.POSITIVE_INFINITY : ms;
+  };
+  const ordenados = [...eventos].sort(
+    (a, b) => obterTimestamp(a.data) - obterTimestamp(b.data)
+  );
+
+  const grupos = new Map();
+  for (const evt of ordenados) {
+    const dt = new Date(evt.data);
+    const valido = !Number.isNaN(dt.getTime());
+    const diaChave = valido
+      ? `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
+      : 'sem-data';
+    const dataLabel = valido
+      ? dt.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+      : 'Data não informada';
+
+    if (!grupos.has(diaChave)) {
+      grupos.set(diaChave, { diaChave, dataLabel, eventos: [] });
+    }
+    grupos.get(diaChave).eventos.push(evt);
+  }
+
+  return Array.from(grupos.values());
+}
+
+

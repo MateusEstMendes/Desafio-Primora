@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { BarChartOutlined, BuildOutlined, TeamOutlined, MoonOutlined, SunOutlined } from '@ant-design/icons';
+import { BarChartOutlined, BuildOutlined, TeamOutlined, MoonOutlined, SunOutlined, CloudOutlined, UserOutlined } from '@ant-design/icons';
 import ScopeSelector from './ScopeSelector';
 import { PILL_TRANSITION } from './MotionPrimitives';
 import './componentsCSS/TopBar.css';
@@ -19,7 +19,9 @@ export default function TopBar({
   onTenantChange,
   tenants = [],
   themeMode,
-  onToggleTheme
+  onToggleTheme,
+  authSession = null,
+  onOpenAuthModal
 }) {
   const logoSrc = themeMode === 'light' ? '/primora-logo.png' : '/primora-logo-white.png';
   const brand = (
@@ -43,6 +45,21 @@ export default function TopBar({
   );
 
 
+  const authButton = onOpenAuthModal ? (
+    <button
+      type="button"
+      className={`reference-theme reference-auth-btn${authSession ? ' is-authenticated' : ''}`}
+      onClick={onOpenAuthModal}
+      aria-label={authSession ? `Conta conectada: ${authSession.user?.email || 'Supabase'}` : 'Entrar no Supabase'}
+      title={authSession ? `Conectado: ${authSession.user?.email || 'Supabase Auth'}` : 'Entrar / Criar conta para sincronizar no Supabase'}
+    >
+      {authSession ? <UserOutlined /> : <CloudOutlined />}
+      <span className="auth-btn-label">
+        {authSession ? (authSession.user?.email?.split('@')[0] || 'Conectado') : 'Nuvem (Login)'}
+      </span>
+    </button>
+  ) : null;
+
   if (isMobile) {
     return (
       <>
@@ -65,6 +82,7 @@ export default function TopBar({
               tenants={tenants}
               isMobile={true}
             />
+            {authButton}
             {themeButton}
           </div>
         </header>
@@ -144,6 +162,7 @@ export default function TopBar({
       </div>
 
       <div className="reference-sidebar-bottom">
+        {authButton}
         {themeButton}
       </div>
     </aside>

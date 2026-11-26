@@ -172,7 +172,7 @@ export default function ModalHistoricoMeses({
         </Button>
       ]}
       afterOpenChange={(isOpen) => isOpen && handleOpenModal()}
-      destroyOnClose
+      destroyOnHidden
       width={640}
     >
       <div style={{ padding: '8px 0' }}>

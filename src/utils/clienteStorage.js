@@ -49,19 +49,19 @@ export function classificarSaudePorScore(score) {
 }
 
 /**
- * Gera um novo ID sequencial para cliente (ex: CLI-004, CLI-005)
+ * Gera um ID único resistente a colisões para cliente (ex: CLI-A1B2C3D4)
  */
 export function gerarProximoIdCliente(clientesExistentes = []) {
-  let maiorNumero = 0;
-  for (const c of clientesExistentes) {
-    const match = String(c.id).match(/^CLI-(\d+)$/i);
-    if (match) {
-      const num = parseInt(match[1], 10);
-      if (num > maiorNumero) maiorNumero = num;
-    }
+  const existentes = new Set(clientesExistentes.map((c) => String(c?.id || '')));
+  for (let tentativa = 0; tentativa < 5; tentativa++) {
+    const sufixo =
+      typeof globalThis.crypto?.randomUUID === 'function'
+        ? globalThis.crypto.randomUUID().slice(0, 8).toUpperCase()
+        : `${Date.now().toString(36)}${Math.floor(Math.random() * 4096).toString(36)}`.slice(-8).toUpperCase();
+    const candidato = `CLI-${sufixo}`;
+    if (!existentes.has(candidato)) return candidato;
   }
-  const proximo = maiorNumero + 1;
-  return `CLI-${String(proximo).padStart(3, '0')}`;
+  return `CLI-${Date.now().toString(36).toUpperCase()}`;
 }
 
 /**

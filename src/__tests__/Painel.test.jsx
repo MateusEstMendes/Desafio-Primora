@@ -1,0 +1,284 @@
+import React from 'react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { ConfigProvider } from 'antd';
+import ptBR from 'antd/locale/pt_BR';
+import { MotionConfig } from 'motion/react';
+import { THEME_TOKENS } from '../utils/themeTokens';
+import ScopeSelector from '../components/ScopeSelector';
+import VisaoGeral from '../pages/VisaoGeral';
+import Comparativo from '../pages/Comparativo';
+import HistoricoClientes from '../pages/HistoricoClientes';
+import ModalAuthSupabase from '../components/ModalAuthSupabase';
+import { gerarCsv, exportarRankingComparativoCsv, exportarTimelineClienteCsv } from '../utils/csvExport';
+
+const themeTokens = THEME_TOKENS.light;
+
+const mockDataset = {
+  tenants: [
+    {
+      id: 'tenant-sudeste',
+      nome: 'Unidade Sudeste (Matriz)',
+      porte: 'Grande',
+      regiao: 'Sudeste',
+      carteiraTotalClientes: 1200,
+      receitaCarteira90d: 4000000,
+      riscoAbsoluto: 100,
+      saudeCarteira: { saudavel: 960, atencao: 140, risco: 70, critico: 30 },
+      funnel90d: { gerada: 450, vista: 380, sucesso: 285 },
+      engajamentoMedio: 82.5,
+      historicoTendencia: [
+        { mes: 'Set/2026', engajamento: 81.8, sucessoFunil: 62.9 },
+        { mes: 'Out/2026', engajamento: 82.5, sucessoFunil: 63.3 }
+      ],
+      riscoDrivers: []
+    },
+    {
+      id: 'tenant-centro-oeste',
+      nome: 'Unidade Centro-Oeste',
+      porte: 'Pequeno',
+      regiao: 'Centro-Oeste',
+      carteiraTotalClientes: 150,
+      receitaCarteira90d: 500000,
+      riscoAbsoluto: 35,
+      saudeCarteira: { saudavel: 80, atencao: 35, risco: 22, critico: 13 },
+      funnel90d: { gerada: 70, vista: 45, sucesso: 24 },
+      engajamentoMedio: 58.8,
+      historicoTendencia: [
+        { mes: 'Set/2026', engajamento: 59.2, sucessoFunil: 34.8 },
+        { mes: 'Out/2026', engajamento: 58.8, sucessoFunil: 34.3 }
+      ],
+      riscoDrivers: ['Queda recorrente no funil de conversão']
+    }
+  ],
+  clientes: [
+    {
+      id: 'CLI-001',
+      nome: 'Supermercado Alvorada Ltda',
+      tenantId: 'tenant-sudeste',
+      unidadeNome: 'Unidade Sudeste (Matriz)',
+      segmento: 'Supermercado Regional',
+      statusSaude: 'Saudável',
+      scoreSaudeAtual: 92,
+      tempoContratoMeses: 28,
+      ticketMedioMensal: 'R$ 48.500,00',
+      historicoScore: [
+        { periodo: 'Set/2026', score: 90 },
+        { periodo: 'Out/2026', score: 92 }
+      ],
+      eventos: [
+        {
+          id: 'EVT-1',
+          data: '2026-10-15T09:00:00Z',
+          tipo: 'Reunião Comercial',
+          categoria: 'comercial',
+          descricao: 'Alinhamento de mix regional.'
+        },
+        {
+          id: 'EVT-2',
+          data: '2026-10-15T15:30:00Z',
+          tipo: 'Renovação de Contrato',
+          categoria: 'sucesso',
+          descricao: 'Aditivo anual assinado.'
+        },
+        {
+          id: 'EVT-3',
+          data: '2026-10-18T11:00:00Z',
+          tipo: 'Alerta de Estoque',
+          categoria: 'critico',
+          descricao: 'Ruptura pontual sinalizada.'
+        }
+      ]
+    }
+  ]
+};
+
+function renderWithProvider(ui) {
+  return render(
+    <MotionConfig reducedMotion="always">
+      <ConfigProvider locale={ptBR}>{ui}</ConfigProvider>
+    </MotionConfig>
+  );
+}
+
+describe('Painel Vetor — Testes de Componentes', () => {
+  it('ScopeSelector permite selecionar uma unidade regional', () => {
+    const onChange = vi.fn();
+    renderWithProvider(
+      <ScopeSelector value="todos" onChange={onChange} tenants={mockDataset.tenants} />
+    );
+
+    const trigger = screen.getByRole('button', { name: /filtrar por unidade regional/i });
+    fireEvent.click(trigger);
+
+    const option = screen.getByRole('option', { name: /centro-oeste/i });
+    fireEvent.click(option);
+
+    expect(onChange).toHaveBeenCalledWith('tenant-centro-oeste');
+  });
+
+  it('VisaoGeral exibe os 3 estágios do funil e alterna distribuição para Saúde', () => {
+    const onSelectTenant = vi.fn();
+    renderWithProvider(
+      <VisaoGeral
+        dataset={mockDataset}
+        selectedTenantId="todos"
+        onSelectTenant={onSelectTenant}
+        onNavigateTab={vi.fn()}
+        themeTokens={themeTokens}
+      />
+    );
+
+    expect(screen.getByText('1. Geradas')).toBeInTheDocument();
+    expect(screen.getByText('2. Vistas')).toBeInTheDocument();
+    expect(screen.getByText('3. Sucesso')).toBeInTheDocument();
+
+    const btnSaude = screen.getByRole('radio', { name: 'Saúde' });
+    fireEvent.click(btnSaude);
+
+    expect(screen.getByRole('heading', { name: 'Saúde da carteira' })).toBeInTheDocument();
+    expect(screen.getByText('Saudável')).toBeInTheDocument();
+
+    const btnUnidades = screen.getByRole('radio', { name: 'Por Unidade' });
+    fireEvent.click(btnUnidades);
+
+    expect(screen.getByText('Unidade Sudeste (Matriz)')).toBeInTheDocument();
+    expect(screen.getByText('Unidade Centro-Oeste')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Unidade Centro-Oeste'));
+    expect(onSelectTenant).toHaveBeenCalledWith('tenant-centro-oeste');
+  });
+
+  it('Comparativo ordena por risco proporcional, exibe drivers e mostra notas metodológicas', () => {
+    renderWithProvider(
+      <Comparativo
+        dataset={mockDataset}
+        selectedTenantId="todos"
+        onSelectTenant={vi.fn()}
+        themeTokens={themeTokens}
+      />
+    );
+
+    expect(screen.getByText('Queda recorrente no funil de conversão')).toBeInTheDocument();
+    const btnReceita = screen.getByRole('radio', { name: 'Por Receita 90d' });
+    fireEvent.click(btnReceita);
+    expect(screen.getAllByText(/\/100k/).length).toBeGreaterThanOrEqual(2);
+
+    const expandBtn = screen.getByRole('button', { name: /expandir notas/i });
+    fireEvent.click(expandBtn);
+
+    expect(screen.getByText(/Quando utilizar Gráfico vs\. Tabela\?/i)).toBeInTheDocument();
+    expect(screen.getByText(/Filtro por Unidade \(Cliente \+ URL\)/i)).toBeInTheDocument();
+  });
+
+  it('HistoricoClientes agrupa eventos por dia e filtra por categoria', () => {
+    const { container } = renderWithProvider(
+      <HistoricoClientes
+        dataset={mockDataset}
+        selectedTenantId="todos"
+        onSelectTenant={vi.fn()}
+        themeTokens={themeTokens}
+      />
+    );
+
+    const dayHeaders = container.querySelectorAll('.timeline-day-header');
+    expect(dayHeaders).toHaveLength(2);
+    expect(screen.getByText('2 eventos')).toBeInTheDocument();
+    expect(screen.getByText('1 evento')).toBeInTheDocument();
+
+    const filtroCriticos = screen.getByRole('radio', { name: 'Críticos' });
+    fireEvent.click(filtroCriticos);
+
+    expect(container.querySelectorAll('.timeline-day-header')).toHaveLength(1);
+    expect(screen.getByText('Alerta de Estoque')).toBeInTheDocument();
+    expect(screen.queryByText('Reunião Comercial')).not.toBeInTheDocument();
+  });
+
+  it('ModalAuthSupabase exibe estado autenticado com UID e permite alternar entre Entrar e Criar conta', () => {
+    renderWithProvider(
+      <ModalAuthSupabase
+        open={true}
+        sessao={{ access_token: 'jwt', user: { id: 'user-123', email: 'gestor@primora.com' } }}
+        onClose={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText(/Conta Conectada \(Supabase\)/i)).toBeInTheDocument();
+    expect(screen.getByText('gestor@primora.com')).toBeInTheDocument();
+    expect(screen.getByText('user-123')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Sair da conta/i })).toBeInTheDocument();
+  });
+
+  it('HistoricoClientes permite criar cliente, abrir lixeira e restaurar API quando unidade está sem contas', () => {
+    renderWithProvider(
+      <HistoricoClientes
+        dataset={mockDataset}
+        selectedTenantId="tenant-centro-oeste"
+        onSelectTenant={vi.fn()}
+        themeTokens={themeTokens}
+        clientesDesativados={[]}
+        onRestaurarDadosApi={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText(/não possui contas individuais/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Contas em desativação \(0\)/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Restaurar dados da API/i })).toBeInTheDocument();
+
+    const btnNovo = screen.getByRole('button', { name: /Novo Cliente/i });
+    fireEvent.click(btnNovo);
+    expect(screen.getByText(/Cadastrar Novo Cliente B2B/i)).toBeInTheDocument();
+  });
+
+  it('Exportação CSV gera saída escapada e botões estão disponíveis no Comparativo e na Jornada', () => {
+    const csvBruto = gerarCsv(
+      [
+        { header: 'Nome', accessor: (r) => r.nome },
+        { header: 'Obs', accessor: (r) => r.obs }
+      ],
+      [{ nome: 'Vetor;Sul', obs: 'Texto "especial"' }]
+    );
+    expect(csvBruto).toBe('Nome;Obs\r\n"Vetor;Sul";"Texto ""especial"""');
+
+    const csvRanking = exportarRankingComparativoCsv([
+      {
+        posicaoRankingRisco: 1,
+        nome: 'Unidade Centro-Oeste',
+        regiao: 'Centro-Oeste',
+        porte: 'Pequeno',
+        carteiraTotalClientes: 150,
+        saudeCarteira: { saudavel: 80, atencao: 35, risco: 22, critico: 13 },
+        riscoAbsolutoCalculado: 35,
+        taxaRiscoProporcional: 23.33,
+        taxaConversaoFunil: 34.29,
+        engajamentoMedio: 58.8,
+        riscoDrivers: ['Queda recorrente']
+      }
+    ]);
+    expect(csvRanking).toContain('Unidade Centro-Oeste');
+    expect(csvRanking).toContain('23.33');
+
+    const csvTimeline = exportarTimelineClienteCsv(mockDataset.clientes[0], mockDataset.clientes[0].eventos);
+    expect(csvTimeline).toContain('CLI-001');
+    expect(csvTimeline).toContain('Reunião Comercial');
+
+    renderWithProvider(
+      <Comparativo
+        dataset={mockDataset}
+        selectedTenantId="todos"
+        onSelectTenant={vi.fn()}
+        themeTokens={themeTokens}
+      />
+    );
+    expect(screen.getByRole('button', { name: /Exportar CSV/i })).toBeInTheDocument();
+
+    renderWithProvider(
+      <HistoricoClientes
+        dataset={mockDataset}
+        selectedTenantId="todos"
+        onSelectTenant={vi.fn()}
+        themeTokens={themeTokens}
+      />
+    );
+    expect(screen.getAllByRole('button', { name: /Exportar CSV/i }).length).toBeGreaterThanOrEqual(2);
+  });
+});

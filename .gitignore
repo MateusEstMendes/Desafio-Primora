@@ -36,6 +36,7 @@ dist-ssr/
 .agents/
 .gemini/
 prompt.md
+supabase/.temp/
 
 PROJETO_CONSOLIDADO_IA.md
 repomix-output.*

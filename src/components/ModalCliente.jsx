@@ -18,6 +18,7 @@ export default function ModalCliente({
   open,
   mode = 'create', // 'create' | 'edit'
   initialValues = null,
+  defaultTenantId = null,
   tenants = [],
   onClose,
   onSubmit
@@ -39,7 +40,7 @@ export default function ModalCliente({
       } else {
         form.resetFields();
         form.setFieldsValue({
-          tenantId: tenants[0]?.id || 'tenant-sudeste',
+          tenantId: defaultTenantId || tenants[0]?.id || 'tenant-sudeste',
           tempoContratoMeses: 12,
           scoreSaudeAtual: 80,
           ticketMedioMensal: 'R$ 35.000 / mês',
@@ -47,7 +48,7 @@ export default function ModalCliente({
         });
       }
     }
-  }, [open, isEdit, initialValues, tenants, form]);
+  }, [open, isEdit, initialValues, defaultTenantId, tenants, form]);
 
   const handleOk = async () => {
     try {
@@ -67,7 +68,7 @@ export default function ModalCliente({
       onCancel={onClose}
       okText={isEdit ? 'Salvar Alterações' : 'Criar Cliente'}
       cancelText="Cancelar"
-      destroyOnClose
+      destroyOnHidden
       width={600}
       okButtonProps={{ style: { fontWeight: 600 } }}
     >
@@ -147,6 +148,7 @@ export default function ModalCliente({
                 style={{ width: '100%' }}
                 min={1}
                 max={240}
+                inputMode="numeric"
                 prefix={<ClockCircleOutlined style={{ color: 'var(--text-muted)' }} />}
                 addonAfter="meses"
               />

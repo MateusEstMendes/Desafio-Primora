@@ -11,7 +11,7 @@
       } catch (e) {}
     </script>
     <link rel="icon" type="image/png" href="/primora-logo.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>Painel Executivo Multi-Tenant — Distribuidora Vetor | Primora</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -43,8 +43,9 @@
         margin: 0;
         padding: 0;
         width: 100%;
+        min-height: 100dvh;
         max-width: 100vw;
-        overflow-x: hidden;
+        overflow-x: clip;
         background-color: var(--bg-canvas, #f4f6fa);
         color: var(--text-primary, #17243b);
         font-family: var(--font-suisse-intl);
@@ -98,6 +99,8 @@
         select,
         textarea,
         .ant-input,
+        .ant-input-number-input,
+        .ant-picker-input > input,
         .ant-select-selection-item {
           font-size: 16px !important;
         }

@@ -43,6 +43,7 @@ CREATE TABLE clientes (
     ativo BOOLEAN NOT NULL DEFAULT TRUE,
     desativado_em TIMESTAMPTZ DEFAULT NULL,
     excluir_em TIMESTAMPTZ DEFAULT NULL,
+    owner_id UUID REFERENCES auth.users(id) DEFAULT auth.uid(),
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -70,30 +71,163 @@ CREATE TABLE cliente_eventos (
 
 -- 5. ÍNDICES DE PERFORMANCE
 CREATE INDEX idx_clientes_tenant_id ON clientes(tenant_id);
+CREATE INDEX idx_clientes_owner_id ON clientes(owner_id);
 CREATE INDEX idx_historico_cliente_id ON cliente_historico_saude(cliente_id);
 CREATE INDEX idx_eventos_cliente_id ON cliente_eventos(cliente_id);
 
--- 6. HABILITAR ROW LEVEL SECURITY (RLS)
+-- 6. HABILITAR ROW LEVEL SECURITY (RLS) E PRIVILÉGIOS MÍNIMOS
 ALTER TABLE tenants ENABLE ROW LEVEL SECURITY;
 ALTER TABLE clientes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE cliente_historico_saude ENABLE ROW LEVEL SECURITY;
 ALTER TABLE cliente_eventos ENABLE ROW LEVEL SECURITY;
 
--- 7. POLÍTICAS DE ACESSO (LEITURA E ESCRITA PÚBLICA PARA DEMONSTRAÇÃO)
-CREATE POLICY "Permitir leitura pública de tenants" ON tenants FOR SELECT USING (true);
-CREATE POLICY "Permitir inserção de tenants" ON tenants FOR INSERT WITH CHECK (true);
-CREATE POLICY "Permitir atualização de tenants" ON tenants FOR UPDATE USING (true);
+REVOKE ALL ON TABLE tenants, clientes, cliente_historico_saude, cliente_eventos FROM anon, authenticated;
+GRANT SELECT ON TABLE tenants TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE clientes, cliente_historico_saude, cliente_eventos TO authenticated;
+GRANT USAGE, SELECT ON SEQUENCE cliente_historico_saude_id_seq TO authenticated;
 
-CREATE POLICY "Permitir leitura pública de clientes" ON clientes FOR SELECT USING (true);
-CREATE POLICY "Permitir inserção de clientes" ON clientes FOR INSERT WITH CHECK (true);
-CREATE POLICY "Permitir atualização de clientes" ON clientes FOR UPDATE USING (true);
-CREATE POLICY "Permitir exclusão de clientes" ON clientes FOR DELETE USING (true);
+-- 7. POLÍTICAS DE ACESSO RESTRITAS A USUÁRIOS AUTENTICADOS (SUPABASE AUTH)
+-- Nenhum acesso anônimo (anon) é permitido para leitura ou escrita.
+-- Registros iniciais do seed (owner_id IS NULL) ficam acessíveis apenas para leitura a usuários autenticados;
+-- novos registros pertencem ao auth.uid() do usuário criador.
 
-CREATE POLICY "Permitir leitura pública de historico" ON cliente_historico_saude FOR SELECT USING (true);
-CREATE POLICY "Permitir inserção de historico" ON cliente_historico_saude FOR INSERT WITH CHECK (true);
+CREATE POLICY "Tenants: leitura autenticada"
+ON tenants FOR SELECT
+TO authenticated
+USING ((select auth.uid()) IS NOT NULL);
 
-CREATE POLICY "Permitir leitura pública de eventos" ON cliente_eventos FOR SELECT USING (true);
-CREATE POLICY "Permitir inserção de eventos" ON cliente_eventos FOR INSERT WITH CHECK (true);
+CREATE POLICY "Clientes: leitura autenticada do proprietário ou seed"
+ON clientes FOR SELECT
+TO authenticated
+USING ((select auth.uid()) IS NOT NULL AND (owner_id = (select auth.uid()) OR owner_id IS NULL));
+
+CREATE POLICY "Clientes: inserção autenticada pelo proprietário"
+ON clientes FOR INSERT
+TO authenticated
+WITH CHECK ((select auth.uid()) IS NOT NULL AND owner_id = (select auth.uid()));
+
+CREATE POLICY "Clientes: atualização autenticada pelo proprietário"
+ON clientes FOR UPDATE
+TO authenticated
+USING ((select auth.uid()) IS NOT NULL AND owner_id = (select auth.uid()))
+WITH CHECK ((select auth.uid()) IS NOT NULL AND owner_id = (select auth.uid()));
+
+CREATE POLICY "Clientes: exclusão autenticada pelo proprietário"
+ON clientes FOR DELETE
+TO authenticated
+USING ((select auth.uid()) IS NOT NULL AND owner_id = (select auth.uid()));
+
+CREATE POLICY "Histórico: leitura autenticada vinculada ao cliente"
+ON cliente_historico_saude FOR SELECT
+TO authenticated
+USING (
+    EXISTS (
+        SELECT 1 FROM clientes c
+        WHERE c.id = cliente_id
+          AND (select auth.uid()) IS NOT NULL
+          AND (c.owner_id = (select auth.uid()) OR c.owner_id IS NULL)
+    )
+);
+
+CREATE POLICY "Histórico: inserção autenticada vinculada ao cliente"
+ON cliente_historico_saude FOR INSERT
+TO authenticated
+WITH CHECK (
+    EXISTS (
+        SELECT 1 FROM clientes c
+        WHERE c.id = cliente_id
+          AND (select auth.uid()) IS NOT NULL
+          AND c.owner_id = (select auth.uid())
+    )
+);
+
+CREATE POLICY "Histórico: atualização autenticada vinculada ao cliente"
+ON cliente_historico_saude FOR UPDATE
+TO authenticated
+USING (
+    EXISTS (
+        SELECT 1 FROM clientes c
+        WHERE c.id = cliente_id
+          AND (select auth.uid()) IS NOT NULL
+          AND c.owner_id = (select auth.uid())
+    )
+)
+WITH CHECK (
+    EXISTS (
+        SELECT 1 FROM clientes c
+        WHERE c.id = cliente_id
+          AND (select auth.uid()) IS NOT NULL
+          AND c.owner_id = (select auth.uid())
+    )
+);
+
+CREATE POLICY "Histórico: exclusão autenticada vinculada ao cliente"
+ON cliente_historico_saude FOR DELETE
+TO authenticated
+USING (
+    EXISTS (
+        SELECT 1 FROM clientes c
+        WHERE c.id = cliente_id
+          AND (select auth.uid()) IS NOT NULL
+          AND c.owner_id = (select auth.uid())
+    )
+);
+
+CREATE POLICY "Eventos: leitura autenticada vinculada ao cliente"
+ON cliente_eventos FOR SELECT
+TO authenticated
+USING (
+    EXISTS (
+        SELECT 1 FROM clientes c
+        WHERE c.id = cliente_id
+          AND (select auth.uid()) IS NOT NULL
+          AND (c.owner_id = (select auth.uid()) OR c.owner_id IS NULL)
+    )
+);
+
+CREATE POLICY "Eventos: inserção autenticada vinculada ao cliente"
+ON cliente_eventos FOR INSERT
+TO authenticated
+WITH CHECK (
+    EXISTS (
+        SELECT 1 FROM clientes c
+        WHERE c.id = cliente_id
+          AND (select auth.uid()) IS NOT NULL
+          AND c.owner_id = (select auth.uid())
+    )
+);
+
+CREATE POLICY "Eventos: atualização autenticada vinculada ao cliente"
+ON cliente_eventos FOR UPDATE
+TO authenticated
+USING (
+    EXISTS (
+        SELECT 1 FROM clientes c
+        WHERE c.id = cliente_id
+          AND (select auth.uid()) IS NOT NULL
+          AND c.owner_id = (select auth.uid())
+    )
+)
+WITH CHECK (
+    EXISTS (
+        SELECT 1 FROM clientes c
+        WHERE c.id = cliente_id
+          AND (select auth.uid()) IS NOT NULL
+          AND c.owner_id = (select auth.uid())
+    )
+);
+
+CREATE POLICY "Eventos: exclusão autenticada vinculada ao cliente"
+ON cliente_eventos FOR DELETE
+TO authenticated
+USING (
+    EXISTS (
+        SELECT 1 FROM clientes c
+        WHERE c.id = cliente_id
+          AND (select auth.uid()) IS NOT NULL
+          AND c.owner_id = (select auth.uid())
+    )
+);
 
 -- ==============================================================================
 -- 8. POVOAMENTO INICIAL (SEED) A PARTIR DO DATASET OFICIAL

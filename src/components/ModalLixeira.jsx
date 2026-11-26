@@ -87,7 +87,7 @@ export default function ModalLixeira({
         </Button>
       ]}
       width={720}
-      destroyOnClose
+      destroyOnHidden
     >
       <div style={{ padding: '8px 0' }}>
         <Alert

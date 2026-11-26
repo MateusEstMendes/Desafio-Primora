@@ -4,12 +4,14 @@ import { Empty } from 'antd';
 import { motion } from 'motion/react';
 import { RightOutlined } from '@ant-design/icons';
 import { ResponsiveContainer, AreaChart, Area, PieChart, Pie, Cell, Tooltip, XAxis, YAxis, CartesianGrid } from 'recharts';
-import { calcularRiscoAbsoluto, calcularTaxaConversaoFunil, formatarNumero, formatarPercentual } from '../utils/metrics';
+import { calcularRiscoAbsoluto, calcularTaxaConversaoFunil, calcularTaxaVisualizacaoFunil, formatarNumero, formatarPercentual } from '../utils/metrics';
 import { getRegionalColors, getTrendTone } from '../utils/themeTokens';
 import { useChartAutoReset } from '../utils/useChartAutoReset';
 import { PILL_TRANSITION } from '../components/MotionPrimitives';
 import { ExecutiveKpiGrid, ExecutivePanel } from '../components/ExecutiveKpiGrid';
 import ExecutiveChartTooltip, { usePieSliceRenderer } from '../components/ExecutiveChartTooltip';
+import SegmentedPill from '../components/SegmentedPill';
+import UnidadeCard from '../components/UnidadeCard';
 import '../components/componentsCSS/VisaoGeral.css';
 
 function Sparkline({ data, dataKey, color, label, isPercent = false, full = false, themeTokens }) {
@@ -56,17 +58,42 @@ function Sparkline({ data, dataKey, color, label, isPercent = false, full = fals
 
 export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId = 'todos', onSelectTenant, onNavigateTab, themeTokens, onOpenClient }) {
   const chartMotion = useChartMotion();
+  const [viewMode, setViewMode] = useState('consolidado');
   const [period, setPeriod] = useState(3);
+  const [distributionView, setDistributionView] = useState('regioes');
   const donutReset = useChartAutoReset(3000);
-  const pieSliceRenderer = usePieSliceRenderer(selectedTenantId, donutReset.tooltipProps.active === false);
+  const pieSliceRenderer = usePieSliceRenderer(
+    distributionView === 'regioes' ? selectedTenantId : distributionView,
+    donutReset.tooltipProps.active === false
+  );
   const tenants = dataset?.tenants || [];
   const selected = tenants.filter(t => selectedTenantId === 'todos' || t.id === selectedTenantId);
   if (!selected.length) return <Empty description="Nenhuma unidade encontrada." />;
   const total = selected.reduce((sum, t) => sum + t.carteiraTotalClientes, 0);
-  const risk = selected.reduce((sum, t) => sum + calcularRiscoAbsoluto(t.saudeCarteira), 0);
+  const risk = selected.reduce((sum, t) => sum + calcularRiscoAbsoluto(t.saudeCarteira || t.healthDistribution), 0);
+  const healthTotals = selected.reduce(
+    (acc, t) => {
+      const h = t.saudeCarteira || t.healthDistribution || {};
+      return {
+        saudavel: acc.saudavel + (h.saudavel || 0),
+        atencao: acc.atencao + (h.atencao || 0),
+        risco: acc.risco + (h.risco || 0),
+        critico: acc.critico + (h.critico || 0)
+      };
+    },
+    { saudavel: 0, atencao: 0, risco: 0, critico: 0 }
+  );
+  const healthSlices = [
+    { id: 'saudavel', label: 'Saudável', value: healthTotals.saudavel, color: themeTokens.statusSuccess },
+    { id: 'atencao', label: 'Atenção', value: healthTotals.atencao, color: themeTokens.statusWarning },
+    { id: 'risco', label: 'Risco', value: healthTotals.risco, color: themeTokens.statusRisk || '#F97316' },
+    { id: 'critico', label: 'Crítico', value: healthTotals.critico, color: themeTokens.statusCritical }
+  ];
+  const healthTotalSum = healthSlices.reduce((s, item) => s + item.value, 0);
   const funnel = selected.reduce((sum, t) => ({ gerada: sum.gerada + t.funnel90d.gerada, vista: sum.vista + t.funnel90d.vista, sucesso: sum.sucesso + t.funnel90d.sucesso }), { gerada: 0, vista: 0, sucesso: 0 });
   const conversion = calcularTaxaConversaoFunil(funnel);
-  const engagement = selected.reduce((sum, t) => sum + t.engajamentoMedio, 0) / selected.length;
+  const vistaRate = calcularTaxaVisualizacaoFunil(funnel);
+  const engagement = selected.reduce((sum, t) => sum + (t.engajamentoMedio ?? 0), 0) / selected.length;
   // Combina somente amostras existentes; o dataset não contém evolução da carteira.
   const history = (selected[0]?.historicoTendencia || []).map(h => {
     const amostras = selected.map(t => t.historicoTendencia.find(p => p.mes === h.mes)).filter(Boolean);
@@ -99,26 +126,54 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
   return <div className={`executive-dashboard${client ? '' : ' executive-dashboard--without-client'}`}>
     <div className="executive-heading">
       <h2 className="section-caption">Indicadores da operação</h2>
-      <div className="period-control" role="group" aria-label="Período das tendências">
-        {[{ value: 1, label: '30 dias' }, { value: 3, label: '90 dias' }, { value: 6, label: '6 meses' }].map(p => {
-          const isActive = period === p.value;
-          return (
-            <button type="button" key={p.value} aria-pressed={isActive} onClick={() => setPeriod(p.value)}>
-              {isActive && (
-                <motion.span
-                  layoutId="period-pill"
-                  className="period-pill-bg"
-                  transition={PILL_TRANSITION}
-                  aria-hidden="true"
-                />
-              )}
-              {p.label}
-            </button>
-          );
-        })}
+      <div className="executive-heading-controls">
+        <SegmentedPill
+          size="sm"
+          ariaLabel="Modo de visualização da Visão Executiva"
+          value={viewMode}
+          onChange={setViewMode}
+          options={[
+            { value: 'consolidado', label: 'Consolidado' },
+            { value: 'unidades', label: 'Por Unidade' }
+          ]}
+        />
+        {viewMode === 'consolidado' && (
+          <div className="period-control" role="group" aria-label="Período das tendências">
+            {[{ value: 1, label: '30 dias' }, { value: 3, label: '90 dias' }, { value: 6, label: '6 meses' }].map(p => {
+              const isActive = period === p.value;
+              return (
+                <button type="button" key={p.value} aria-pressed={isActive} onClick={() => setPeriod(p.value)}>
+                  {isActive && (
+                    <motion.span
+                      layoutId="period-pill"
+                      className="period-pill-bg"
+                      transition={PILL_TRANSITION}
+                      aria-hidden="true"
+                    />
+                  )}
+                  {p.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
     <ExecutiveKpiGrid metrics={metrics} ariaLabel="Indicadores executivos" />
+    {viewMode === 'unidades' ? (
+      <section className="unidades-cards-grid" aria-label="Cartões por unidade regional">
+        {selected.map((unidade) => (
+          <UnidadeCard
+            key={unidade.id}
+            unidade={unidade}
+            isSelected={selectedTenantId === unidade.id}
+            onSelect={(id) => onSelectTenant(selectedTenantId === id ? 'todos' : id)}
+            themeTokens={themeTokens}
+          />
+        ))}
+      </section>
+    ) : (
+      <>
     <ExecutivePanel className="reference-panel pulse-panel" delay={0.14} tabIndex={0} aria-labelledby="pulse-title">
       <h2 id="pulse-title">Pulso da operação</h2>
       {[
@@ -132,22 +187,53 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
         </div>
       ))}
       <p className="chart-context">Histórico de engajamento e conversão · {period === 1 ? 'Último mês vs. anterior' : 'Últimas ' + period + ' amostras mensais'} ({series[0]?.mes} a {series.at(-1)?.mes}).</p>
+      <div className="funnel-stages-strip" aria-label="Funil de tarefas comerciais em 3 estágios">
+        {[
+          { step: '1. Geradas', value: funnel.gerada, pct: funnel.gerada > 0 ? 100 : 0, color: themeTokens.brandPrimary },
+          { step: '2. Vistas', value: funnel.vista, pct: vistaRate, color: themeTokens.brandCyan },
+          { step: '3. Sucesso', value: funnel.sucesso, pct: conversion, color: themeTokens.statusSuccess }
+        ].map(stage => (
+          <div className="funnel-stage-item" key={stage.step}>
+            <div className="funnel-stage-head">
+              <span>{stage.step}</span>
+              <strong className="tabular-nums">{formatarNumero(stage.value)} <small>({formatarPercentual(stage.pct)})</small></strong>
+            </div>
+            <div className="funnel-stage-track" aria-hidden="true">
+              <div className="funnel-stage-fill" style={{ width: `${Math.min(100, Math.max(0, stage.pct))}%`, background: stage.color }} />
+            </div>
+          </div>
+        ))}
+      </div>
     </ExecutivePanel>
     <div className="reference-middle-grid">
-      <section className="reference-panel territories-panel" tabIndex={0} aria-labelledby="territories-title"><h2 id="territories-title">Distribuição da carteira</h2><div className="reference-territories">
+      <section className="reference-panel territories-panel" tabIndex={0} aria-labelledby="territories-title">
+        <div className="reference-panel-heading">
+          <h2 id="territories-title">{distributionView === 'regioes' ? 'Distribuição da carteira' : 'Saúde da carteira'}</h2>
+          <SegmentedPill
+            size="sm"
+            ariaLabel="Visualização da distribuição"
+            value={distributionView}
+            onChange={setDistributionView}
+            options={[
+              { value: 'regioes', label: 'Regionais' },
+              { value: 'saude', label: 'Saúde' }
+            ]}
+          />
+        </div>
+        <div className="reference-territories">
         <div
           ref={donutReset.containerRef}
           className="reference-donut"
           role="img"
-          aria-label={'Distribuição da carteira: ' + formatarNumero(nationalTotal) + ' contas'}
+          aria-label={distributionView === 'regioes' ? 'Distribuição da carteira: ' + formatarNumero(nationalTotal) + ' contas' : 'Saúde da carteira: ' + formatarNumero(healthTotalSum) + ' contas'}
           {...donutReset.interactionProps}
         >
           <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
             <PieChart accessibilityLayer={false}>
               <Pie
-                data={regions}
+                data={distributionView === 'regioes' ? regions : healthSlices}
                 dataKey="value"
-                nameKey="regiao"
+                nameKey={distributionView === 'regioes' ? 'regiao' : 'label'}
                 innerRadius={0}
                 outerRadius="86%"
                 startAngle={90}
@@ -157,14 +243,18 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
                 shape={pieSliceRenderer}
                 activeShape={pieSliceRenderer}
                 {...chartMotion}
-                onClick={entry => onSelectTenant(selectedTenantId === entry.id ? 'todos' : entry.id)}
+                onClick={entry => {
+                  if (distributionView === 'regioes') {
+                    onSelectTenant(selectedTenantId === entry.id ? 'todos' : entry.id);
+                  }
+                }}
               >
-                {regions.map(t => (
+                {(distributionView === 'regioes' ? regions : healthSlices).map(item => (
                   <Cell
-                    key={t.id}
-                    fill={t.color}
-                    cursor="pointer"
-                    opacity={selectedTenantId === 'todos' || selectedTenantId === t.id ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.3)}
+                    key={item.id}
+                    fill={item.color}
+                    cursor={distributionView === 'regioes' ? 'pointer' : 'default'}
+                    opacity={distributionView === 'saude' || selectedTenantId === 'todos' || selectedTenantId === item.id ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.3)}
                   />
                 ))}
               </Pie>
@@ -182,8 +272,28 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
             </PieChart>
           </ResponsiveContainer>
         </div>
-        <div className="territory-list">{regions.map(t => <button type="button" key={t.id} aria-pressed={selectedTenantId === t.id} aria-label={`${t.regiao}: ${formatarNumero(t.value)} contas, ${formatarPercentual(nationalTotal ? t.value / nationalTotal * 100 : 0)}`} onClick={() => onSelectTenant(selectedTenantId === t.id ? 'todos' : t.id)}><span className="territory-dot" style={{ background: t.color }} /><span>{t.regiao}</span><strong>{formatarPercentual(nationalTotal ? t.value / nationalTotal * 100 : 0)}</strong></button>)}</div>
-      </div><p className="chart-context">Total: {formatarNumero(nationalTotal)} contas · toque em uma regional para filtrar.</p></section>
+        {distributionView === 'regioes' ? (
+          <div className="territory-list">{regions.map(t => <button type="button" key={t.id} aria-pressed={selectedTenantId === t.id} aria-label={`${t.regiao}: ${formatarNumero(t.value)} contas, ${formatarPercentual(nationalTotal ? t.value / nationalTotal * 100 : 0)}`} onClick={() => onSelectTenant(selectedTenantId === t.id ? 'todos' : t.id)}><span className="territory-dot" style={{ background: t.color }} /><span>{t.regiao}</span><strong>{formatarPercentual(nationalTotal ? t.value / nationalTotal * 100 : 0)}</strong></button>)}</div>
+        ) : (
+          <div className="territory-list territory-list--static">{healthSlices.map(h => <div className="health-legend-row" key={h.id}><span className="territory-dot" style={{ background: h.color }} /><span>{h.label}</span><strong className="tabular-nums">{formatarNumero(h.value)} ({formatarPercentual(healthTotalSum ? (h.value / healthTotalSum) * 100 : 0)})</strong></div>)}</div>
+        )}
+      </div>
+      {distributionView === 'saude' ? (
+        <div className="health-stacked-strip" aria-label="Resumo visual de saúde da carteira">
+          <div className="health-stacked-bar" aria-hidden="true">
+            {healthSlices.map(h => {
+              const pct = healthTotalSum > 0 ? (h.value / healthTotalSum) * 100 : 0;
+              return pct > 0 ? <span key={h.id} style={{ width: `${pct}%`, background: h.color }} title={`${h.label}: ${formatarNumero(h.value)}`} /> : null;
+            })}
+          </div>
+          <p className="chart-context">
+            Saúde no escopo: {formatarNumero(healthTotals.saudavel)} saudáveis · {formatarNumero(healthTotals.risco + healthTotals.critico)} em risco/crítico.
+          </p>
+        </div>
+      ) : (
+        <p className="chart-context">Total: {formatarNumero(nationalTotal)} contas · toque em uma regional para filtrar.</p>
+      )}
+      </section>
       <section className="reference-panel changes-panel" tabIndex={0} aria-labelledby="changes-title"><div className="reference-panel-heading"><h2 id="changes-title">Maiores mudanças</h2><span className="period-badge">{period === 6 ? '6 meses' : period * 30 + ' dias'}</span></div>
         {changes.map(t => {
           const tone = getTrendTone(t.change);
@@ -204,5 +314,7 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
     {client && <section className="reference-panel company-panel" tabIndex={0} aria-labelledby="company-title"><button type="button" className="company-heading" onClick={openClient}><div><h2 id="company-title">Empresa em foco</h2><p>{client.nome}<span className="company-region">{tenants.find(t => t.id === client.tenantId)?.regiao}</span></p></div><span className={'mobile-focus-score ' + (client.scoreSaudeAtual >= 70 ? 'is-positive' : 'is-negative')}>{client.scoreSaudeAtual}/100</span><RightOutlined /></button>
       {!isMobile && <div className="company-details"><Sparkline data={client.historicoScore || []} dataKey="score" color={themeTokens.brandPrimary} label="Score de saúde" full themeTokens={themeTokens} /><div className="company-facts"><div className="company-metrics"><div className="score-ring" style={{ '--score': Math.min(100, Math.max(0, client.scoreSaudeAtual)) + '%' }}><strong>{client.scoreSaudeAtual}</strong></div><div><span>Score da conta</span><strong>{client.scoreSaudeAtual}/100</strong></div><div><span>Ticket médio</span><strong>{client.ticketMedioMensal}</strong></div></div><ul>{events.map(e => <li key={e.id}><span className="territory-dot" style={{ background: e.categoria === 'sucesso' ? themeTokens.statusSuccess : themeTokens.brandCyan }} /><span>{e.tipo}</span><time dateTime={e.data}>{new Date(e.data).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</time></li>)}</ul></div></div>}
     </section>}
+      </>
+    )}
   </div>;
 }
