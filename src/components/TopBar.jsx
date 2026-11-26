@@ -1,6 +1,6 @@
 import React from 'react';
-import { motion } from 'motion/react';
-import { BarChartOutlined, BuildOutlined, TeamOutlined, MoonOutlined, SunOutlined, CloudOutlined, UserOutlined } from '@ant-design/icons';
+import { m } from 'motion/react';
+import { BarChartOutlined, BuildOutlined, TeamOutlined, MoonOutlined, SunOutlined, CloudOutlined, UserOutlined, SearchOutlined } from '@ant-design/icons';
 import ScopeSelector from './ScopeSelector';
 import { PILL_TRANSITION } from './MotionPrimitives';
 import './componentsCSS/TopBar.css';
@@ -21,7 +21,8 @@ export default function TopBar({
   themeMode,
   onToggleTheme,
   authSession = null,
-  onOpenAuthModal
+  onOpenAuthModal,
+  onOpenCommandPalette
 }) {
   const logoSrc = themeMode === 'light' ? '/primora-logo.png' : '/primora-logo-white.png';
   const brand = (
@@ -60,6 +61,19 @@ export default function TopBar({
     </button>
   ) : null;
 
+  const commandButton = onOpenCommandPalette ? (
+    <button
+      type="button"
+      className="reference-theme"
+      onClick={onOpenCommandPalette}
+      aria-label="Abrir busca rápida (Ctrl+K)"
+      title="Busca rápida (Ctrl+K)"
+    >
+      <SearchOutlined />
+      <span>Buscar (Ctrl+K)</span>
+    </button>
+  ) : null;
+
   if (isMobile) {
     return (
       <>
@@ -82,6 +96,7 @@ export default function TopBar({
               tenants={tenants}
               isMobile={true}
             />
+            {commandButton}
             {authButton}
             {themeButton}
           </div>
@@ -138,7 +153,7 @@ export default function TopBar({
           {navItems.map((item) => {
             const isActive = currentTab === item.key;
             return (
-              <motion.button
+              <m.button
                 type="button"
                 key={item.key}
                 whileTap={{ scale: 0.985 }}
@@ -146,7 +161,7 @@ export default function TopBar({
                 aria-current={isActive ? 'page' : undefined}
               >
                 {isActive && (
-                  <motion.span
+                  <m.span
                     layoutId="sidebar-nav-pill"
                     className="sidebar-nav-pill"
                     transition={PILL_TRANSITION}
@@ -155,13 +170,14 @@ export default function TopBar({
                 )}
                 <span className="nav-icon" aria-hidden="true">{item.icon}</span>
                 {item.label}
-              </motion.button>
+              </m.button>
             );
           })}
         </nav>
       </div>
 
       <div className="reference-sidebar-bottom">
+        {commandButton}
         {authButton}
         {themeButton}
       </div>

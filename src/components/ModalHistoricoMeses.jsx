@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Modal, Form, Input, InputNumber, Button, Table, Tag, Popconfirm, Slider, Typography, Divider, message } from 'antd';
+import { Modal, Form, Input, InputNumber, Button, Table, Tag, Popconfirm, Slider, Typography, Divider } from 'antd';
+import { toast } from 'sonner';
 import { PlusOutlined, DeleteOutlined, CalendarOutlined, HeartOutlined, EditOutlined } from '@ant-design/icons';
 
 const MESES_ABREV = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
@@ -55,7 +56,7 @@ export default function ModalHistoricoMeses({
         periodo: values.periodo.trim(),
         score: Number(values.score)
       });
-      message.success(`Mês ${values.periodo} adicionado ao histórico!`);
+      toast.success(`Mês ${values.periodo} adicionado ao histórico!`);
       // Prepara o formulário para o mês seguinte
       const novoProximo = sugerirProximoPeriodo([...historico, { periodo: values.periodo, score: values.score }]);
       form.setFieldsValue({ periodo: novoProximo });
@@ -69,7 +70,7 @@ export default function ModalHistoricoMeses({
       periodo,
       score: Number(editingScore)
     });
-    message.success(`Score de ${periodo} atualizado para ${editingScore} pts!`);
+    toast.success(`Score de ${periodo} atualizado para ${editingScore} pts!`);
     setEditingPeriodo(null);
   };
 
@@ -146,7 +147,7 @@ export default function ModalHistoricoMeses({
             okButtonProps={{ danger: true }}
             onConfirm={() => {
               onDeleteMes(r.periodo);
-              message.success(`Mês ${r.periodo} removido do histórico.`);
+              toast.success(`Mês ${r.periodo} removido do histórico.`);
             }}
           >
             <Button size="small" danger icon={<DeleteOutlined />} title="Excluir período" />

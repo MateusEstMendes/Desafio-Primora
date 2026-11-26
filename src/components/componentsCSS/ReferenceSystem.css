@@ -73,7 +73,19 @@
 .exec-segmented-pill { position: absolute; inset: 0; border-radius: 8px; background: var(--brand-solid); z-index: 0; }
 .exec-segmented-btn:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 
-.exec-chart-tooltip { background: var(--chart-tooltip-bg); color: var(--text-primary); border: 0; border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow-card); pointer-events: none; min-width: 148px; }
+.exec-chart-tooltip {
+  background: var(--chart-tooltip-bg);
+  background: color-mix(in srgb, var(--chart-tooltip-bg) 88%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow-card);
+  pointer-events: none;
+  min-width: 148px;
+}
 .exec-chart-tooltip-label { font-family: var(--font-suisse-intl); font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; }
 .exec-chart-tooltip-items { display: flex; flex-direction: column; gap: 6px; }
 .exec-chart-tooltip-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }

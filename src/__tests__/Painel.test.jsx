@@ -10,6 +10,7 @@ import VisaoGeral from '../pages/VisaoGeral';
 import Comparativo from '../pages/Comparativo';
 import HistoricoClientes from '../pages/HistoricoClientes';
 import ModalAuthSupabase from '../components/ModalAuthSupabase';
+import CommandPalette from '../components/CommandPalette';
 import { gerarCsv, exportarRankingComparativoCsv, exportarTimelineClienteCsv } from '../utils/csvExport';
 
 const themeTokens = THEME_TOKENS.light;
@@ -280,5 +281,28 @@ describe('Painel Vetor — Testes de Componentes', () => {
       />
     );
     expect(screen.getAllByRole('button', { name: /Exportar CSV/i }).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('CommandPalette lista telas, regionais, clientes e dispara navegação', () => {
+    const onNavigateTab = vi.fn();
+    const onOpenChange = vi.fn();
+    renderWithProvider(
+      <CommandPalette
+        open={true}
+        onOpenChange={onOpenChange}
+        tenants={mockDataset.tenants}
+        clientes={mockDataset.clientes}
+        themeMode="light"
+        onNavigateTab={onNavigateTab}
+        onSelectTenant={vi.fn()}
+        onOpenClient={vi.fn()}
+        onToggleTheme={vi.fn()}
+      />
+    );
+
+    expect(screen.getByPlaceholderText(/Buscar tela, regional, cliente/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Comparativo Regional'));
+    expect(onNavigateTab).toHaveBeenCalledWith('comparativo');
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });

@@ -1,6 +1,7 @@
 import { useChartMotion, activeChartDot } from '../utils/chartMotion';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
+import { toast } from 'sonner';
 import { EXECUTIVE_EASE } from '../components/MotionPrimitives';
 import { ExecutiveKpiGrid, ExecutivePanel } from '../components/ExecutiveKpiGrid';
 import ClientDirectory from '../components/ClientDirectory';
@@ -16,8 +17,7 @@ import {
   Empty,
   Tooltip,
   Button,
-  Popconfirm,
-  message
+  Popconfirm
 } from 'antd';
 import {
   CheckCircleOutlined,
@@ -224,7 +224,7 @@ export default function HistoricoClientes({
       color,
       dot: dotIcon,
       children: (
-        <motion.div
+        <m.div
           className="antd-timeline-card"
           initial={{ opacity: 0, x: -6 }}
           animate={{ opacity: 1, x: 0 }}
@@ -273,7 +273,7 @@ export default function HistoricoClientes({
                 onConfirm={(e) => {
                   e?.stopPropagation();
                   onDeleteEvento?.(clienteSelecionado.id, evt.id);
-                  message.success('Evento removido da jornada.');
+                  toast.success('Evento removido da jornada.');
                 }}
               >
                 <Button
@@ -290,7 +290,7 @@ export default function HistoricoClientes({
           <Typography.Paragraph type="secondary" className="antd-timeline-desc">
             {evt.descricao}
           </Typography.Paragraph>
-        </motion.div>
+        </m.div>
       )
     };
   };

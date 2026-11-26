@@ -1,7 +1,7 @@
 import { useChartMotion, activeChartDot } from '../utils/chartMotion';
 import React, { useId, useState } from 'react';
 import { Empty } from 'antd';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { RightOutlined } from '@ant-design/icons';
 import { ResponsiveContainer, AreaChart, Area, PieChart, Pie, Cell, Tooltip, XAxis, YAxis, CartesianGrid } from 'recharts';
 import { calcularRiscoAbsoluto, calcularTaxaConversaoFunil, calcularTaxaVisualizacaoFunil, formatarNumero, formatarPercentual } from '../utils/metrics';
@@ -123,7 +123,7 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
     { title: 'Engajamento médio', rawValue: engagement, isPercent: true, note: (deltaEngagement > 0 ? '+' : '') + deltaEngagement.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' p.p.', trend: deltaEngagement, color: themeTokens.brandPrimary },
     { title: 'Carteira ativa', rawValue: total, isPercent: false, note: selected.length + (selected.length === 1 ? ' regional' : ' regionais'), color: themeTokens.textSecondary }
   ];
-  return <div className={`executive-dashboard${client ? '' : ' executive-dashboard--without-client'}`}>
+  return <div className={`executive-dashboard${client ? '' : ' executive-dashboard--without-client'}${viewMode === 'unidades' ? ' executive-dashboard--unidades' : ''}`}>
     <div className="executive-heading">
       <h2 className="section-caption">Indicadores da operação</h2>
       <div className="executive-heading-controls">
@@ -144,7 +144,7 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
               return (
                 <button type="button" key={p.value} aria-pressed={isActive} onClick={() => setPeriod(p.value)}>
                   {isActive && (
-                    <motion.span
+                    <m.span
                       layoutId="period-pill"
                       className="period-pill-bg"
                       transition={PILL_TRANSITION}

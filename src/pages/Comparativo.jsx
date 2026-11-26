@@ -1,6 +1,6 @@
 import { useChartMotion, activeChartDot } from '../utils/chartMotion';
 import React, { useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import { Table, Tooltip, Typography } from 'antd';
 import SegmentedPill from '../components/SegmentedPill';
 import ExecutiveChartTooltip, { usePieSliceRenderer } from '../components/ExecutiveChartTooltip';
@@ -905,7 +905,7 @@ export default function Comparativo({
                   {/* Seção Expansível (Nível 2) */}
                   <AnimatePresence initial={false}>
                     {isExpanded && (
-                      <motion.div
+                      <m.div
                         id={`mobile-card-details-${record.id}`}
                         className="mobile-card-details"
                         onClick={(e) => e.stopPropagation()}
@@ -953,7 +953,7 @@ export default function Comparativo({
                             </span>
                           </div>
                         )}
-                      </motion.div>
+                      </m.div>
                     )}
                   </AnimatePresence>
                 </article>

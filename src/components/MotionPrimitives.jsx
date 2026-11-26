@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, animate, useReducedMotion } from 'motion/react';
+import { m, animate, useReducedMotion } from 'motion/react';
 import { CHART_TIMING } from '../utils/chartMotion';
 
 export const EXECUTIVE_EASE = [0.16, 1, 0.3, 1];
@@ -8,7 +8,7 @@ export const PILL_TRANSITION = { type: 'tween', duration: CHART_TIMING.navigatio
 
 export function PageTransition({ children, pageKey }) {
   return (
-    <motion.div
+    <m.div
       key={pageKey}
       className="page-transition"
       initial={{ opacity: 0, y: 8 }}
@@ -18,7 +18,7 @@ export function PageTransition({ children, pageKey }) {
       style={{ minWidth: 0 }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 

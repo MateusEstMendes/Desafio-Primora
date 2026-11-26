@@ -1,5 +1,5 @@
 import React, { useId } from 'react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { PILL_TRANSITION } from './MotionPrimitives';
 
 /**
@@ -33,7 +33,7 @@ export default function SegmentedPill({
             onClick={() => onChange(opt.value)}
           >
             {isActive && (
-              <motion.span
+              <m.span
                 layoutId={`seg-pill-${layoutGroupId}`}
                 className="exec-segmented-pill"
                 transition={PILL_TRANSITION}
