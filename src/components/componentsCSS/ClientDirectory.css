@@ -18,3 +18,104 @@
 .comparativo-clients-section .client-mini-card { cursor: pointer; min-width: 0; }
 .comparativo-clients-section .client-mini-name,
 .comparativo-clients-section .client-mini-segment { overflow-wrap: anywhere; }
+
+.client-directory-table-desktop {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .client-directory-table-desktop {
+    display: block;
+  }
+  .client-directory-cards-mobile {
+    display: none;
+  }
+}
+
+.dense-client-table .ant-table-tbody > tr > td {
+  border-bottom: 1px solid var(--border-subtle) !important;
+  padding: 10px 12px !important;
+}
+
+.dense-client-table .ant-table-tbody > tr.dense-client-row--selected > td {
+  background: var(--brand-primary-soft) !important;
+}
+
+.dense-client-cell-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.drawer-360-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.drawer-360-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.drawer-360-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.drawer-360-score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.drawer-360-score strong {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.drawer-360-score span {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.drawer-360-section h4 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.drawer-360-vector {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.drawer-360-events {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawer-360-events li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+}
