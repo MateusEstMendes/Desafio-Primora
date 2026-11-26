@@ -780,7 +780,24 @@ export default function HistoricoClientes({
 
               {eventosPorDia.length === 0 ? (
                 <div style={{ padding: '24px 0' }}>
-                  <Empty description="Nenhum evento registrado para esta categoria." />
+                  {(clienteSelecionado?.eventos?.length || 0) > 0 ? (
+                    <Empty description="Nenhum evento corresponde aos filtros ativos.">
+                      <Button size="small" onClick={() => setFiltroCategoriaEvento('todos')}>
+                        Limpar filtros
+                      </Button>
+                    </Empty>
+                  ) : (
+                    <Empty description="Esta conta ainda não possui interações registradas.">
+                      <Button
+                        type="primary"
+                        size="small"
+                        icon={<PlusOutlined />}
+                        onClick={() => setModalEventoOpen(true)}
+                      >
+                        Registrar primeira interação
+                      </Button>
+                    </Empty>
+                  )}
                 </div>
               ) : (
                 <div className="custom-timeline-container">
