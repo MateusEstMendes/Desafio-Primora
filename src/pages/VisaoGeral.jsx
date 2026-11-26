@@ -219,64 +219,60 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
             ]}
           />
         </div>
-        <div className="reference-territories">
-        <div
-          ref={donutReset.containerRef}
-          className="reference-donut"
-          role="img"
-          aria-label={distributionView === 'regioes' ? 'Distribuição da carteira: ' + formatarNumero(nationalTotal) + ' contas' : 'Saúde da carteira: ' + formatarNumero(healthTotalSum) + ' contas'}
-          {...donutReset.interactionProps}
-        >
-          <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-            <PieChart accessibilityLayer={false}>
-              <Pie
-                data={distributionView === 'regioes' ? regions : healthSlices}
-                dataKey="value"
-                nameKey={distributionView === 'regioes' ? 'regiao' : 'label'}
-                innerRadius={0}
-                outerRadius="86%"
-                startAngle={90}
-                endAngle={-270}
-                stroke={themeTokens.bgSurface}
-                strokeWidth={2}
-                shape={pieSliceRenderer}
-                activeShape={pieSliceRenderer}
-                {...chartMotion}
-                onClick={entry => {
-                  if (distributionView === 'regioes') {
-                    onSelectTenant(selectedTenantId === entry.id ? 'todos' : entry.id);
-                  }
-                }}
-              >
-                {(distributionView === 'regioes' ? regions : healthSlices).map(item => (
-                  <Cell
-                    key={item.id}
-                    fill={item.color}
-                    cursor={distributionView === 'regioes' ? 'pointer' : 'default'}
-                    opacity={distributionView === 'saude' || selectedTenantId === 'todos' || selectedTenantId === item.id ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.3)}
-                  />
-                ))}
-              </Pie>
-              <Tooltip
-                {...donutReset.tooltipProps}
-                isAnimationActive={false}
-                wrapperStyle={{ zIndex: 100, pointerEvents: 'none' }}
-                content={
-                  <ExecutiveChartTooltip
-                    anchorRef={donutReset.containerRef}
-                    valueFormatter={(value, name) => [`${formatarNumero(value)} contas`, name || 'Contas']}
-                  />
-                }
-              />
-            </PieChart>
-          </ResponsiveContainer>
+        <div className="horizontal-bars-list" role="region" aria-label={distributionView === 'regioes' ? 'Distribuição da carteira: ' + formatarNumero(nationalTotal) + ' contas' : 'Saúde da carteira: ' + formatarNumero(healthTotalSum) + ' contas'}>
+          {distributionView === 'regioes' ? (
+            [...regions]
+              .sort((a, b) => b.value - a.value)
+              .map(t => {
+                const pct = nationalTotal ? (t.value / nationalTotal) * 100 : 0;
+                const isSelected = selectedTenantId === t.id;
+                const isDimmed = selectedTenantId !== 'todos' && !isSelected;
+                return (
+                  <button
+                    type="button"
+                    key={t.id}
+                    className={`horizontal-bar-row${isSelected ? ' is-selected' : ''}${isDimmed ? ' is-dimmed' : ''}`}
+                    aria-pressed={isSelected}
+                    aria-label={`${t.regiao}: ${formatarNumero(t.value)} contas, ${pct.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`}
+                    onClick={() => onSelectTenant(isSelected ? 'todos' : t.id)}
+                  >
+                    <div className="horizontal-bar-head">
+                      <span className="horizontal-bar-label">
+                        <span className="territory-dot" style={{ background: t.color }} />
+                        <span>{t.regiao}</span>
+                      </span>
+                      <strong className="tabular-nums">
+                        {formatarNumero(t.value)} <small>({pct.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%)</small>
+                      </strong>
+                    </div>
+                    <div className="horizontal-bar-track" aria-hidden="true">
+                      <div className="horizontal-bar-fill" style={{ width: `${Math.min(100, Math.max(2, pct))}%`, background: t.color }} />
+                    </div>
+                  </button>
+                );
+              })
+          ) : (
+            healthSlices.map(h => {
+              const pct = healthTotalSum ? (h.value / healthTotalSum) * 100 : 0;
+              return (
+                <div className="horizontal-bar-row horizontal-bar-row--static" key={h.id}>
+                  <div className="horizontal-bar-head">
+                    <span className="horizontal-bar-label">
+                      <span className="territory-dot" style={{ background: h.color }} />
+                      <span>{h.label}</span>
+                    </span>
+                    <strong className="tabular-nums">
+                      {formatarNumero(h.value)} <small>({pct.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%)</small>
+                    </strong>
+                  </div>
+                  <div className="horizontal-bar-track" aria-hidden="true">
+                    <div className="horizontal-bar-fill" style={{ width: `${Math.min(100, Math.max(pct > 0 ? 2 : 0, pct))}%`, background: h.color }} />
+                  </div>
+                </div>
+              );
+            })
+          )}
         </div>
-        {distributionView === 'regioes' ? (
-          <div className="territory-list">{regions.map(t => <button type="button" key={t.id} aria-pressed={selectedTenantId === t.id} aria-label={`${t.regiao}: ${formatarNumero(t.value)} contas, ${formatarPercentual(nationalTotal ? t.value / nationalTotal * 100 : 0)}`} onClick={() => onSelectTenant(selectedTenantId === t.id ? 'todos' : t.id)}><span className="territory-dot" style={{ background: t.color }} /><span>{t.regiao}</span><strong>{formatarPercentual(nationalTotal ? t.value / nationalTotal * 100 : 0)}</strong></button>)}</div>
-        ) : (
-          <div className="territory-list territory-list--static">{healthSlices.map(h => <div className="health-legend-row" key={h.id}><span className="territory-dot" style={{ background: h.color }} /><span>{h.label}</span><strong className="tabular-nums">{formatarNumero(h.value)} ({formatarPercentual(healthTotalSum ? (h.value / healthTotalSum) * 100 : 0)})</strong></div>)}</div>
-        )}
-      </div>
       {distributionView === 'saude' ? (
         <div className="health-stacked-strip" aria-label="Resumo visual de saúde da carteira">
           <div className="health-stacked-bar" aria-hidden="true">
