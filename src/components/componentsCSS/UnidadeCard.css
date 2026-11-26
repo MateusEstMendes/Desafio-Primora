@@ -6,11 +6,20 @@
   border-radius: 16px !important;
   border: 1px solid var(--border-default, #2e2e2e) !important;
   background-color: var(--bg-surface, #181a1c) !important;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms ease, background-color 180ms ease !important;
   cursor: pointer;
   height: 100%;
   display: flex;
   flex-direction: column;
+}
+
+.unidade-card:active {
+  transform: scale(0.985);
+}
+
+.unidade-card:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
 }
 
 .unidade-card .ant-card-body {
@@ -30,10 +39,12 @@
   border-top-right-radius: 16px !important;
 }
 
-.unidade-card:hover {
-  border-color: var(--brand-primary, #2970ff) !important;
-  transform: translateY(-2px);
-  background-color: var(--bg-subtle, #222427) !important;
+@media (hover: hover) {
+  .unidade-card:hover {
+    border-color: var(--brand-primary, #2970ff) !important;
+    transform: translateY(-2px);
+    background-color: var(--bg-subtle, #222427) !important;
+  }
 }
 
 .unidade-card--selected {
@@ -54,6 +65,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
 }
 
 .unidade-card-name {
@@ -61,6 +75,7 @@
   font-size: 16px;
   font-weight: 500;
   color: var(--text-primary, #ffffff) !important;
+  overflow-wrap: anywhere;
 }
 
 .unidade-card-badges {
@@ -99,9 +114,8 @@
 }
 
 .stat-label {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 12px;
+  letter-spacing: 0;
   color: var(--text-secondary, #9f9fa0);
   font-weight: 500;
 }

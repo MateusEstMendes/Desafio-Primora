@@ -92,6 +92,18 @@
   font-size: 13px;
   color: var(--text-primary);
   cursor: pointer;
+  min-width: 0;
+}
+
+.cmdk-item > svg {
+  flex-shrink: 0;
+}
+
+.cmdk-item > span:first-of-type {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cmdk-item[data-selected='true'] {
@@ -101,6 +113,7 @@
 
 .cmdk-meta {
   margin-left: auto;
+  flex-shrink: 0;
   font-size: 11px;
   color: var(--text-muted);
 }

@@ -184,8 +184,6 @@ export default function App() {
         <ConfigProvider
           locale={ptBR}
           theme={{
-            cssVar: true,
-            hashed: false,
             algorithm:
               themeMode === 'dark' ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
         token: {
@@ -369,10 +367,20 @@ export default function App() {
             onToggleTheme={handleToggleTheme}
           />
         </Suspense>
-
-        <Toaster position="bottom-right" richColors theme={themeMode} />
         </div>
       </AntdApp>
+
+      <Toaster
+        position="bottom-right"
+        richColors
+        theme={themeMode}
+        offset={24}
+        mobileOffset={{
+          bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))',
+          right: '16px',
+          left: '16px'
+        }}
+      />
     </ConfigProvider>
       </LazyMotion>
     </MotionConfig>

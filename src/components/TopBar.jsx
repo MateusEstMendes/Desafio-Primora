@@ -64,13 +64,14 @@ export default function TopBar({
   const commandButton = onOpenCommandPalette ? (
     <button
       type="button"
-      className="reference-theme"
+      className="reference-theme reference-cmdk-btn"
       onClick={onOpenCommandPalette}
       aria-label="Abrir busca rápida (Ctrl+K)"
       title="Busca rápida (Ctrl+K)"
     >
       <SearchOutlined />
-      <span>Buscar (Ctrl+K)</span>
+      <span>Buscar</span>
+      <kbd className="sidebar-kbd" aria-hidden="true">Ctrl K</kbd>
     </button>
   ) : null;
 

@@ -11,7 +11,7 @@
   background: var(--bg-surface);
   padding: 20px !important;
   border-radius: var(--radius-cards) !important;
-  border: 0 !important;
+  border: 1px solid var(--border-subtle) !important;
   box-shadow: var(--shadow-card);
 }
 .app-main-content .flat-card:hover, .reference-panel:hover { box-shadow: var(--shadow-card); }
@@ -37,7 +37,7 @@
 .donut-center-value { font-family: var(--font-suisse-intl); font-size: 28px; font-weight: 700; color: var(--text-primary); line-height: 1.1; font-variant-numeric: tabular-nums; }
 .donut-center-sub { font-family: var(--font-suisse-intl); font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-top: 4px; }
 .reference-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; margin: 0; }
-.reference-kpi { position: relative; min-width: 0; padding: 18px; border: 0; background: var(--bg-surface); border-radius: var(--radius-cards); box-shadow: var(--shadow-card); }
+.reference-kpi { position: relative; min-width: 0; padding: 18px; border: 1px solid var(--border-subtle); background: var(--bg-surface); border-radius: var(--radius-cards); box-shadow: var(--shadow-card); }
 .reference-kpi h2 { margin: 0 0 14px; color: var(--text-secondary); font: 500 12px/1.5 var(--font-suisse-intl); letter-spacing: 0; }
 .reference-kpi-bottom { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .reference-kpi-bottom > strong { color: var(--metric-value-color, var(--text-primary)); font-size: clamp(26px, 3vw, 32px); line-height: 1.1; letter-spacing: -.04em; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -50,7 +50,6 @@
 .reference-kpi--negative { --metric-value-color: var(--status-critical-text); }
 .reference-kpi--positive { --metric-value-color: var(--status-success-text); }
 .reference-kpi--warning { --metric-value-color: var(--status-warning-text); }
-.reference-kpi--negative h2, .reference-kpi--positive h2, .reference-kpi--warning h2 { color: var(--metric-value-color); }
 .reference-kpi--negative .metric-note, .reference-kpi--positive .metric-note, .reference-kpi--warning .metric-note {
   background: var(--bg-elevated);
   color: var(--metric-value-color);
@@ -151,6 +150,22 @@
 .app-main-content .ant-input-search .ant-input-affix-wrapper,
 .app-main-content .ant-input-search .ant-input-search-button {
   box-shadow: none !important;
+}
+.app-main-content .ant-alert-info {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-default) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.app-main-content .ant-alert-info .ant-alert-icon {
+  color: var(--brand-primary) !important;
+}
+.app-main-content .ant-alert-info .ant-alert-message {
+  color: var(--text-primary) !important;
+  font-weight: 600;
+}
+.app-main-content .ant-alert-info .ant-alert-description {
+  color: var(--text-secondary) !important;
 }
 .app-main-content .ant-table-container { border: 0 !important; }
 .app-main-content :is(.ant-select-focused .ant-select-selector, .ant-input-affix-wrapper:focus-within),

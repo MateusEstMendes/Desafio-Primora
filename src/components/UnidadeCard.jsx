@@ -119,7 +119,7 @@ export default function UnidadeCard({
         <Col xs={24} sm={8}>
           <div className="unidade-stat-box">
             <Statistic
-              title={<span className="stat-label">Carteira de Clientes</span>}
+              title={<span className="stat-label">Carteira de clientes</span>}
               value={carteiraTotalClientes}
               formatter={(val) => formatarNumero(val)}
               suffix={<span className="stat-suffix">contas</span>}
@@ -134,7 +134,7 @@ export default function UnidadeCard({
         <Col xs={12} sm={8}>
           <div className="unidade-stat-box">
             <Statistic
-              title={<span className="stat-label">Engajamento Médio</span>}
+              title={<span className="stat-label">Engajamento médio</span>}
               value={engajamentoMedio}
               precision={1}
               suffix="%"
@@ -152,7 +152,7 @@ export default function UnidadeCard({
         <Col xs={12} sm={8}>
           <div className="unidade-stat-box">
             <Statistic
-              title={<span className="stat-label">Conversão Funil</span>}
+              title={<span className="stat-label">Conversão do funil</span>}
               value={taxaConversao}
               precision={1}
               suffix="%"

@@ -177,12 +177,11 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
     <ExecutivePanel className="reference-panel pulse-panel" delay={0.14} tabIndex={0} aria-labelledby="pulse-title">
       <h2 id="pulse-title">Pulso da operação</h2>
       {[
-        { key: 'engajamento', label: 'Engajamento médio', value: formatarPercentual(engagement), isPercent: true, color: themeTokens.brandPrimary },
-        { key: 'sucessoFunil', label: 'Conversão do funil', value: formatarPercentual(conversion), isPercent: true, color: themeTokens.brandCyan }
+        { key: 'engajamento', label: 'Tendência de engajamento', isPercent: true, color: themeTokens.brandPrimary },
+        { key: 'sucessoFunil', label: 'Tendência de conversão', isPercent: true, color: themeTokens.brandCyan }
       ].map(row => (
         <div className="pulse-row" key={row.key} style={{ '--metric-accent': row.color }}>
           <span className="signal-label">{row.label}</span>
-          <strong>{row.value}</strong>
           <Sparkline data={series} dataKey={row.key} color={row.color} label={row.label} isPercent={row.isPercent} themeTokens={themeTokens} />
         </div>
       ))}
@@ -196,7 +195,7 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
           <div className="funnel-stage-item" key={stage.step}>
             <div className="funnel-stage-head">
               <span>{stage.step}</span>
-              <strong className="tabular-nums">{formatarNumero(stage.value)} <small>({formatarPercentual(stage.pct)})</small></strong>
+              <strong className="tabular-nums">{formatarNumero(stage.value)} <small>({stage.pct.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%)</small></strong>
             </div>
             <div className="funnel-stage-track" aria-hidden="true">
               <div className="funnel-stage-fill" style={{ width: `${Math.min(100, Math.max(0, stage.pct))}%`, background: stage.color }} />
@@ -294,7 +293,7 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
         <p className="chart-context">Total: {formatarNumero(nationalTotal)} contas · toque em uma regional para filtrar.</p>
       )}
       </section>
-      <section className="reference-panel changes-panel" tabIndex={0} aria-labelledby="changes-title"><div className="reference-panel-heading"><h2 id="changes-title">Maiores mudanças</h2><span className="period-badge">{period === 6 ? '6 meses' : period * 30 + ' dias'}</span></div>
+      <section className="reference-panel changes-panel" tabIndex={0} aria-labelledby="changes-title"><div className="reference-panel-heading"><h2 id="changes-title">Maiores mudanças</h2></div>
         {changes.map(t => {
           const tone = getTrendTone(t.change);
           const color = tone === 'positive' ? themeTokens.statusSuccess : tone === 'negative' ? themeTokens.statusCritical : themeTokens.textMuted;

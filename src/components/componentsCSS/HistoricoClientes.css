@@ -73,7 +73,12 @@
   color: var(--text-secondary);
 }
 
+.account-ledger-cell {
+  min-width: 0;
+}
+
 .account-ledger-val {
+  overflow-wrap: anywhere;
   font-family: var(--font-suisse-intl);
   font-size: 15px;
   font-weight: 500;

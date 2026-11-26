@@ -731,9 +731,8 @@ export default function HistoricoClientes({
             <ExecutivePanel className="flat-card" delay={0.2} aria-labelledby="timeline-heading">
               <div className="flat-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
                 <div>
-                  <span className="flat-section-eyebrow">HISTÓRICO DE EVENTOS B2B</span>
                   <h2 id="timeline-heading" className="flat-card-title">
-                    Histórico Cronológico de Eventos
+                    Histórico cronológico de eventos
                   </h2>
                 </div>
 

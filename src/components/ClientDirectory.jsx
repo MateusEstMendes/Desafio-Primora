@@ -134,7 +134,7 @@ export default function ClientDirectory({
                   className={`client-mini-card ${selectedClientId === cli.id ? 'client-directory-card--selected' : ''} ${novo ? 'client-mini-card--novo' : ''}`}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-                    <div>
+                    <div style={{ minWidth: 0, flex: 1 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                         <span className="client-mini-code">{cli.id}</span>
                         {novo && <span className="badge-novo-cliente">✨ Novo</span>}
