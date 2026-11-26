@@ -35,6 +35,8 @@ export default function UnidadeCard({
     regiao,
     carteiraTotalClientes = 0,
     engajamentoMedio = 0,
+    engagementEvents7d = null,
+    activeUsers7d = null,
     funnel90d = { gerada: 0, vista: 0, sucesso: 0 },
     riscoAbsoluto = 0
   } = unidade;
@@ -140,7 +142,9 @@ export default function UnidadeCard({
               valueStyle={{ color: 'var(--brand-cyan, #00b3dd)' }}
             />
             <Text type="secondary" className="stat-sub">
-              Meta: &ge; 75%
+              {typeof engagementEvents7d === 'number'
+                ? `${formatarNumero(engagementEvents7d)} eventos 7d${typeof activeUsers7d === 'number' ? ` · ${formatarNumero(activeUsers7d)} ativos` : ''}`
+                : 'Meta: ≥ 75%'}
             </Text>
           </div>
         </Col>
@@ -171,6 +175,9 @@ export default function UnidadeCard({
           <span className="stage-pill">Vistas: <strong>{funnel90d.vista}</strong></span>
           <span className="stage-arrow">&rarr;</span>
           <span className="stage-pill stage-pill--highlight">Sucesso: <strong>{funnel90d.sucesso}</strong></span>
+          {typeof funnel90d.falha === 'number' && (
+            <span className="stage-pill">Falha: <strong>{funnel90d.falha}</strong></span>
+          )}
         </div>
 
         <div className="unidade-card-action-hint">

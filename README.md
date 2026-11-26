@@ -72,10 +72,10 @@ Comprovadas em [package.json](package.json):
 ### Funcionalidades efetivamente implementadas
 - Carregamento paralelo de unidades e clientes (`Promise.all` em [src/App.jsx](src/App.jsx)), exibindo estado de carregamento (`Spin`), tratamento de erro com botão **Tentar novamente** (ou fallback local controlado) e estado vazio (`Empty`).
 - Seletor global de escopo por unidade (`Todas as regionais` ou unidade específica) em [src/components/ScopeSelector.jsx](src/components/ScopeSelector.jsx) sincronizado com a URL (`?tenant=...`).
-- **Visão Executiva** ([src/pages/VisaoGeral.jsx](src/pages/VisaoGeral.jsx)): KPIs consolidados, funil de tarefas em 3 estágios (`Geradas → Vistas → Sucesso`), distribuição visual da saúde da carteira (`Saudável / Atenção / Risco / Crítico`), distribuição regional e séries de tendência.
-- **Comparativo Regional** ([src/pages/Comparativo.jsx](src/pages/Comparativo.jsx)): ranking de criticidade por risco proporcional (com suporte opcional a normalização por receita 90d e exibição de `riscoDrivers`), gráficos comparativos (composto, barras, donut de concentração) e matriz tabular responsiva com justificativa escrita de **Gráfico vs. Tabela** e filtro via URL.
-- **Jornada de Clientes** ([src/pages/HistoricoClientes.jsx](src/pages/HistoricoClientes.jsx)): diretório de clientes filtrável e paginado, evolução histórica do score de saúde, linha do tempo de eventos **agrupada por dia** com filtro por categoria e gestão completa de contas/eventos/meses (com lixeira de 15 dias e sync Supabase).
-- Alternância entre **tema claro e escuro** persistida no navegador.
+- **Visão Executiva** ([src/pages/VisaoGeral.jsx](src/pages/VisaoGeral.jsx)): KPIs consolidados, alternância **Consolidado / Por Unidade** (reutilizando [src/components/UnidadeCard.jsx](src/components/UnidadeCard.jsx)), funil de tarefas em 3 estágios (`Geradas → Vistas → Sucesso`), distribuição visual da saúde da carteira (`Saudável / Atenção / Risco / Crítico`), distribuição regional e séries de tendência.
+- **Comparativo Regional** ([src/pages/Comparativo.jsx](src/pages/Comparativo.jsx)): ranking de criticidade por risco proporcional (com suporte opcional a normalização por receita 90d e exibição de `riscoDrivers`), gráficos comparativos (composto, barras, donut de concentração), matriz tabular responsiva com filtro por porte normalizado, **exportação para CSV** e justificativa escrita de **Gráfico vs. Tabela** com filtro via URL.
+- **Jornada de Clientes** ([src/pages/HistoricoClientes.jsx](src/pages/HistoricoClientes.jsx)): diretório de clientes filtrável e paginado, evolução histórica do score de saúde, linha do tempo de eventos **agrupada por dia** com filtro por categoria, **exportação da timeline em CSV**, gestão completa de contas/eventos/meses (inclusive em unidades sem contas), botão **Restaurar dados da API**, lixeira de 15 dias e sync Supabase autenticado ([src/components/ModalAuthSupabase.jsx](src/components/ModalAuthSupabase.jsx)).
+- Alternância entre **tema claro e escuro** persistida no navegador e layout **Mobile-First** com barra de navegação inferior, alvos táteis `>= 44 px`, `overflow-x: clip` e compensação de teclado virtual (`useVirtualKeyboardInset`).
 
 ### Limitações conhecidas
 - **API REST de consulta (`GET`):** os endpoints REST em [server/app.js](server/app.js) e no n8n atendem apenas consultas `GET`; operações de escrita ocorrem via `localStorage` + sincronização *offline-first* com Supabase ([src/services/supabaseSync.js](src/services/supabaseSync.js)).
@@ -115,12 +115,19 @@ Comprovadas em [package.json](package.json):
 
 ## 9. Telas da Aplicação
 
-> **Nota sobre evidências:** abaixo estão as capturas atualmente armazenadas em [docs/imagens/](docs/imagens/). Recomenda-se complementar a pasta com capturas recentes de cada uma das 3 abas atuais (`Visão Executiva`, `Comparativo Regional` e `Jornada de Clientes`) antes da apresentação final.
-
-| Visão Desktop (Mobile First em modo PC) | Visão Mobile |
+| Visão Executiva (Desktop — Consolidado) | Visão Executiva (Mobile) |
 | :---: | :---: |
-| ![Dashboard Primora Desktop](docs/imagens/dashboard-desktop.png) | ![Dashboard Primora Mobile](docs/imagens/dashboard-mobile.png) |
-| *Layout do painel em resolução desktop* | *Layout responsivo adaptado para dispositivos móveis* |
+| ![Visão Executiva Desktop](docs/imagens/dashboard-desktop.png) | ![Visão Executiva Mobile](docs/imagens/dashboard-mobile.png) |
+| *Layout executivo consolidado em desktop (`1440×900`)* | *Layout Mobile-First com barra inferior (`390×844`)* |
+
+| Visão Executiva (Por Unidade) | Comparativo Regional |
+| :---: | :---: |
+| ![Visão Por Unidade](docs/imagens/visao-por-unidade.png) | ![Comparativo Regional](docs/imagens/comparativo-regional.png) |
+| *Cartões individuais por unidade regional (`UnidadeCard`)* | *Ranking de risco proporcional, gráficos e tabela comparativa* |
+
+### Jornada de Clientes
+![Jornada de Clientes](docs/imagens/jornada-clientes.png)
+*Diretório de clientes, evolução do score de saúde e timeline agrupada por dia*
 
 ---
 
@@ -253,7 +260,8 @@ Desafio-Primora/
 │   └── data/
 │       └── dataset_painel_multitenant.json
 ├── src/
-│   ├── components/              # TopBar, ScopeSelector, ClientDirectory, gráficos e CSS
+│   ├── __tests__/               # Testes de componentes React (Vitest + Testing Library)
+│   ├── components/              # TopBar, ScopeSelector, UnidadeCard, ClientDirectory, modais e CSS
 │   ├── config/
 │   │   └── api.js               # Cliente HTTP compartilhado (criarClienteHttp / consultarArray)
 │   ├── dao/
@@ -270,16 +278,19 @@ Desafio-Primora/
 │   │   ├── Comparativo.jsx
 │   │   ├── HistoricoClientes.jsx
 │   │   └── VisaoGeral.jsx
-│   ├── utils/                   # Métricas matemáticas, tokens de tema e animações
-│   ├── App.jsx                  # Carregamento paralelo, tema e roteamento entre abas
+│   ├── services/                # Autenticação e sincronização offline-first com Supabase
+│   ├── utils/                   # Métricas, exportação CSV, teclado virtual, tokens de tema e URL
+│   ├── App.jsx                  # Carregamento paralelo, tema, ErrorBoundary e roteamento entre abas
 │   └── main.jsx
+├── supabase/                    # Schema SQL e migrações RLS por auth.uid()
 ├── .env.example
 ├── package.json
 ├── test-api.js                  # Testes de contrato HTTP e erros (node --test)
 ├── test-metrics.js              # Testes de cálculos de risco e funil
 ├── test-sprint5.js              # 77 verificações de Models e DAOs
 ├── vercel.json
-└── vite.config.js
+├── vite.config.js
+└── vitest.config.js
 ```
 
 ---
@@ -337,13 +348,12 @@ npm run build
 - **Equipe (conforme histórico de commits do repositório):**
   - Mateus Estevam Silva Mendes (`MateusEstMendes`)
   - Felipe Saliba (`felipesaliba5-design`)
-  - *(Adicionar demais integrantes, nome do curso e instituição de ensino caso aplicável)*
 
 ---
 
 ## 15. Considerações Finais
 
-- **Resultados:** Aplicação publicada em `https://desafio-primora.vercel.app`, modularizada em ReactJS + Ant Design com separação em camadas (`config`, `dao`, `models`, `pages`, `services`, `utils`), encapsulamento de domínio, timeline agrupada por dia, sincronização de filtro na URL, funil de 3 estágios e suíte automatizada (`test-metrics.js`, `test-sprint5.js`, `test-api.js` e testes de componentes React).
+- **Resultados:** Aplicação publicada em `https://desafio-primora.vercel.app`, modularizada em ReactJS + Ant Design com separação em camadas (`config`, `dao`, `models`, `pages`, `services`, `utils`), encapsulamento de domínio, visão consolidada e por unidade (`UnidadeCard`), timeline agrupada por dia, exportação CSV, sincronização de filtro na URL, funil de 3 estágios, autenticação/RLS no Supabase, arquitetura Mobile-First e suíte automatizada (`test-metrics.js`, `test-sprint5.js`, `test-api.js` e 7 testes de componentes em `Painel.test.jsx`).
 - **Dificuldades:** Alinhar contratos e aliases entre o dataset original do desafio, os endpoints REST (`GET`) e os componentes de visualização sem introduzir estimativas ou dados fictícios ausentes na fonte.
-- **Limitações:** Endpoints REST de consulta (`GET`) sobre dataset simulado reduzido (4 unidades e 3 clientes), com escrita persistida em `localStorage` e Supabase em modo de demonstração.
-- **Possíveis melhorias:** Restringir políticas RLS do Supabase com autenticação (`auth.uid()`), ampliar o volume de clientes com paginação/filtros server-side e atualizar capturas de tela das 3 abas em [docs/imagens/](docs/imagens/).
+- **Limitações:** Endpoints REST de consulta (`GET`) sobre dataset simulado reduzido (4 unidades e 3 clientes), com escrita persistida em `localStorage` e sincronização opcional no Supabase autenticado.
+- **Possíveis melhorias:** Ampliar o volume de clientes com paginação/filtros server-side e atualizar capturas de tela recentes das 3 abas em [docs/imagens/](docs/imagens/).

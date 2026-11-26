@@ -23,7 +23,7 @@ export function criarClienteHttp({ urlBase = obterUrlBasePadrao(), executarFetch
       resposta = await executarFetch(`${urlBase.replace(/\/$/, '')}${caminho}`, fetchOpts);
     } catch (erro) {
       if (erro?.name === 'AbortError') throw erro;
-      throw new Error('Não foi possível conectar à API.');
+      throw new Error('Não foi possível conectar à API.', { cause: erro });
     }
     if (!resposta.ok) throw new Error(`A API retornou HTTP ${resposta.status}.`);
     let dados;

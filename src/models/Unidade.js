@@ -95,7 +95,10 @@ export class Unidade {
     this.#funnel90d = {
       gerada: Number(rawFunnel.gerada || 0),
       vista: Number(rawFunnel.vista || 0),
-      sucesso: Number(rawFunnel.sucesso || 0)
+      sucesso: Number(rawFunnel.sucesso || 0),
+      ...(rawFunnel.falha !== undefined && rawFunnel.falha !== null
+        ? { falha: Number(rawFunnel.falha) }
+        : {})
     };
 
     // Histórico de tendência (preservado do dataset)
