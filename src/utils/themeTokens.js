@@ -2,10 +2,10 @@
 export const THEME_TOKENS = {
   light: {
     mode: 'light', label: 'Claro',
-    bgCanvas: '#FAFBFD', bgAbyss: '#E9EEF5', bgSurface: '#FFFFFF',
-    bgSubtle: '#EDF1F7', bgElevated: '#F8FAFC', bgSteel: '#D6DEEA',
-    bgSilver: '#17243B', bgHeader: 'rgba(255, 255, 255, 0.94)', bgFooter: '#EDF1F7',
-    borderDefault: '#D6DEEA', borderSubtle: '#E3E9F1', borderStrong: '#8795AA', borderFocus: '#2563EB',
+    bgCanvas: '#F2F4F7', bgAbyss: '#E4E7EC', bgSurface: '#FAFAFB',
+    bgSubtle: '#EAECEF', bgElevated: '#F5F6F8', bgSteel: '#D0D5DD',
+    bgSilver: '#17243B', bgHeader: 'rgba(242, 244, 247, 0.94)', bgFooter: '#EAECEF',
+    borderDefault: '#D0D5DD', borderSubtle: '#E2E5EA', borderStrong: '#8795AA', borderFocus: '#2563EB',
     textPrimary: '#17243B', textCloud: '#17243B', textSecondary: '#52627A', textMuted: '#5C6D84', textOnBrand: '#FFFFFF',
     brandPrimary: '#2563EB', brandPrimaryHover: '#1D4ED8', brandSolid: '#2563EB',
     brandPrimarySoft: '#EDF3FF', brandPrimaryBorder: '#C5D6FB',

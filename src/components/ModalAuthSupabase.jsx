@@ -141,7 +141,7 @@ export default function ModalAuthSupabase({
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 12 }}>
           <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-            Entre com sua conta Supabase Auth para sincronizar clientes, eventos e histórico de saúde com proteção RLS. Sem login, suas edições permanecem salvas localmente no navegador.
+            Entre com sua conta para sincronizar clientes, eventos e histórico de saúde na nuvem. Sem login, suas edições permanecem salvas localmente no navegador.
           </Typography.Text>
 
           <SegmentedPill

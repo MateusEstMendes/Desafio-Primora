@@ -690,3 +690,9 @@
   color: var(--text-primary);
   text-align: right;
 }
+
+.comparativo-table .ant-table-thead > tr > th,
+.comparativo-table .ant-table-tbody > tr > td {
+  padding: 8px 10px !important;
+  white-space: nowrap;
+}

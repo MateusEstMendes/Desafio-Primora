@@ -426,6 +426,33 @@ export default function Comparativo({
           </div>
 
           <div
+            className="comparativo-chart-legend"
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: '6px 14px',
+              marginBottom: 8,
+              fontSize: 12,
+              fontWeight: 500,
+              color: themeTokens.textSecondary
+            }}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: themeTokens.brandPrimary }} aria-hidden="true" />
+              <span>Risco Bruto (Contas)</span>
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ width: 14, height: 2, backgroundColor: themeTokens.statusCritical }} aria-hidden="true" />
+              <span>Taxa Proporcional (%)</span>
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ width: 14, height: 0, borderTop: `2px dashed ${themeTokens.statusCritical}` }} aria-hidden="true" />
+              <span>Alerta Crítico (≥15%)</span>
+            </span>
+          </div>
+
+          <div
             ref={mainChartReset.containerRef}
             style={{ height: isMobile ? 220 : 250, width: '100%' }}
             {...mainChartReset.interactionProps}
@@ -435,7 +462,7 @@ export default function Comparativo({
                 <ComposedChart
                   accessibilityLayer
                   data={dadosGrafico}
-                  margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
+                  margin={{ top: 12, right: isMobile ? 4 : 12, left: 0, bottom: isMobile ? 12 : 4 }}
                 >
                   <CartesianGrid vertical={false} yAxisId="left" strokeDasharray="2 2" stroke={themeTokens.chartGrid} />
                   <ReferenceLine
@@ -444,7 +471,7 @@ export default function Comparativo({
                     stroke="var(--status-critical, #EF4444)"
                     strokeDasharray="4 4"
                     strokeWidth={1.5}
-                    label={{ value: 'Alerta Crítico (≥15%)', position: 'insideTopRight', fill: themeTokens.statusCriticalText, fontSize: 10, fontWeight: 600 }}
+                    label={isMobile ? undefined : { value: 'Alerta Crítico (≥15%)', position: 'insideTopRight', fill: themeTokens.statusCriticalText, fontSize: 10, fontWeight: 600 }}
                   />
                   <XAxis
                     dataKey="nome"
@@ -452,21 +479,22 @@ export default function Comparativo({
                     interval={0}
                     angle={isMobile ? -25 : 0}
                     textAnchor={isMobile ? 'end' : 'middle'}
-                    height={isMobile ? 44 : 30}
+                    height={isMobile ? 48 : 30}
                     tickFormatter={v => isMobile ? v.replace('Centro-Oeste', 'C.-Oeste') : v}
                     tickLine={false}
                     axisLine={false}
                     stroke={themeTokens.chartAxis}
-                    tick={{ fontSize: 12, fill: themeTokens.chartAxis }}
+                    tick={{ fontSize: isMobile ? 10 : 12, fill: themeTokens.chartAxis }}
+                    dy={isMobile ? 6 : 0}
                   />
                   <YAxis
                     yAxisId="left"
                     tickFormatter={v => formatarNumero(v)}
-                    label={{ value: 'Contas', angle: -90, position: 'insideLeft', offset: 4, fill: themeTokens.chartAxis, fontSize: 12 }}
-                    width={72}
+                    label={isMobile ? undefined : { value: 'Contas', angle: -90, position: 'insideLeft', offset: 4, fill: themeTokens.chartAxis, fontSize: 12 }}
+                    width={isMobile ? 36 : 72}
                     tickCount={5}
                     stroke={themeTokens.brandPrimary}
-                    tick={{ fontSize: 12, fill: themeTokens.chartAxis }}
+                    tick={{ fontSize: isMobile ? 10 : 12, fill: themeTokens.chartAxis }}
                   />
                   <YAxis
                     yAxisId="right"
@@ -474,8 +502,9 @@ export default function Comparativo({
                     domain={[0, 30]}
                     ticks={[0, 10, 20, 30]}
                     unit="%"
+                    width={isMobile ? 38 : 48}
                     stroke={themeTokens.statusCritical}
-                    tick={{ fontSize: 12, fill: themeTokens.chartAxis }}
+                    tick={{ fontSize: isMobile ? 10 : 12, fill: themeTokens.chartAxis }}
                   />
                   <RechartsTooltip
                     {...mainChartReset.tooltipProps}
@@ -491,12 +520,6 @@ export default function Comparativo({
                         ]}
                       />
                     }
-                  />
-                  <Legend
-                    itemSorter={null}
-                    verticalAlign="top"
-                    height={28}
-                    wrapperStyle={{ fontSize: 12, fontWeight: 600 }}
                   />
                   <Bar
                     yAxisId="left"
@@ -580,12 +603,6 @@ export default function Comparativo({
                         ]}
                       />
                     }
-                  />
-                  <Legend
-                    itemSorter={null}
-                    verticalAlign="top"
-                    height={28}
-                    wrapperStyle={{ fontSize: 12, fontWeight: 600 }}
                   />
                   <Bar
                     dataKey="taxaRiscoProporcional"
@@ -772,7 +789,7 @@ export default function Comparativo({
             )}
             <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
               {isMobile
-                ? 'Toque para focar regional • Sem rolagem lateral'
+                ? 'Toque para focar regional'
                 : 'Clique nas colunas para ordenar'}
             </span>
           </div>
@@ -972,7 +989,7 @@ export default function Comparativo({
               dataSource={dadosClassificados}
               rowKey="id"
               pagination={false}
-              scroll={{ x: 1200 }}
+              scroll={{ x: 'max-content' }}
               bordered
               size="small"
               rowClassName={(record) =>

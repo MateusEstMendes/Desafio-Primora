@@ -190,3 +190,11 @@
   flex-shrink: 0;
   margin-left: 6px;
 }
+
+.scope-selector-container.is-mobile .scope-selector-dropdown {
+  left: -8px;
+  right: auto;
+  min-width: 205px;
+  max-width: calc(100vw - 24px);
+  padding: 6px;
+}

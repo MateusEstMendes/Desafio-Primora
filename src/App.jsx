@@ -253,19 +253,23 @@ export default function App() {
           <h1 className="sr-only">{MODULES[currentTab]}</h1>
           {modoOffline && (
             <Alert
-              type="info"
+              type="warning"
               showIcon
               closable
-              message="Modo Local / Sincronização no Navegador Ativa"
-              description="A API backend na porta 3001 não respondeu. O painel está totalmente funcional com armazenamento local (LocalStorage), permitindo adicionar, editar e excluir clientes, eventos e meses normalmente."
-              action={
-                <div style={{ display: 'flex', gap: 8 }}>
+              message={
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', width: '100%' }}>
+                  <span style={{ fontSize: 13 }}>Modo offline ativo — salvo localmente.</span>
                   <Button size="small" onClick={recarregar}>
-                    Reconectar à API
+                    Sincronizar agora
                   </Button>
                 </div>
               }
-              style={{ marginBottom: 16 }}
+              style={{
+                marginBottom: 12,
+                padding: '8px 12px',
+                backgroundColor: 'var(--status-warning-soft)',
+                borderColor: 'var(--status-warning-border)'
+              }}
             />
           )}
           {estadoCarga.carregando ? <Spin tip="Carregando dados da API…"><div style={{ minHeight: 240 }} /></Spin>

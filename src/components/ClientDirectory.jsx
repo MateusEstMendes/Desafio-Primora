@@ -62,7 +62,7 @@ export default function ClientDirectory({
             <p style={{ margin: '4px 0 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>
               {selectedTenantId === 'todos'
                 ? 'Consulte os clientes das unidades regionais.'
-                : 'Exibindo os clientes desta unidade retornados pela API.'}
+                : 'Exibindo os clientes desta unidade.'}
             </p>
           </div>
 
@@ -102,7 +102,7 @@ export default function ClientDirectory({
           />
 
           <Input.Search
-            aria-label="Buscar cliente por nome, código ou segmento" placeholder="Buscar por nome, código ou segmento..."
+            aria-label="Buscar cliente por nome, código ou segmento" placeholder="Buscar cliente ou código..."
             value={buscaCliente}
             onChange={(e) => { setBuscaCliente(e.target.value); setPagina(1); }}
             enterKeyHint="search"
@@ -173,14 +173,29 @@ export default function ClientDirectory({
                     dataIndex: 'statusSaude',
                     key: 'statusSaude',
                     align: 'left',
-                    render: (status) => (
-                      <Tag
-                        color={status === 'Saudável' ? 'success' : status === 'Atenção' ? 'warning' : 'error'}
-                        style={{ margin: 0, borderRadius: 6, fontSize: 11 }}
-                      >
-                        {status}
-                      </Tag>
-                    )
+                    render: (status) => {
+                      const sem = getRiskSemanticTokens(status, themeTokens);
+                      return (
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            padding: '2px 8px',
+                            borderRadius: 999,
+                            fontSize: 12,
+                            fontWeight: 500,
+                            lineHeight: '18px',
+                            color: sem.text,
+                            backgroundColor: sem.soft,
+                            border: `1px solid ${sem.border}`
+                          }}
+                        >
+                          <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: sem.color }} aria-hidden="true" />
+                          <span>{status}</span>
+                        </span>
+                      );
+                    }
                   },
                   {
                     title: 'Score',
@@ -307,9 +322,24 @@ export default function ClientDirectory({
                   <div>
                     <span className="client-mini-segment">{drawerClient.segmento || 'Segmento não informado'}</span>
                     <div className="drawer-360-tags">
-                      <Tag color={drawerClient.statusSaude === 'Saudável' ? 'success' : drawerClient.statusSaude === 'Atenção' ? 'warning' : 'error'}>
-                        {drawerClient.statusSaude}
-                      </Tag>
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          padding: '2px 8px',
+                          borderRadius: 999,
+                          fontSize: 12,
+                          fontWeight: 500,
+                          lineHeight: '18px',
+                          color: sem.text,
+                          backgroundColor: sem.soft,
+                          border: `1px solid ${sem.border}`
+                        }}
+                      >
+                        <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: sem.color }} aria-hidden="true" />
+                        <span>{drawerClient.statusSaude}</span>
+                      </span>
                       <span className="client-mini-regional-badge">
                         <span className="geo-dot" style={{ backgroundColor: regionalColors[drawerClient.tenantId] || themeTokens.brandPrimary }} />
                         <span>{drawerClient.unidadeNome?.replace('Unidade ', '')}</span>
