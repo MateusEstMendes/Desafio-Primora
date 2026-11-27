@@ -120,14 +120,19 @@ Comprovadas em [package.json](package.json):
 | ![Visão Executiva Desktop](docs/imagens/dashboard-desktop.png) | ![Visão Executiva Mobile](docs/imagens/dashboard-mobile.png) |
 | *Layout executivo consolidado em desktop (`1440×900`)* | *Layout Mobile-First com barra inferior (`390×844`)* |
 
-| Visão Executiva (Por Unidade) | Comparativo Regional |
+| Visão Executiva (Por Unidade) | Comparativo Regional (Desktop) |
 | :---: | :---: |
 | ![Visão Por Unidade](docs/imagens/visao-por-unidade.png) | ![Comparativo Regional](docs/imagens/comparativo-regional.png) |
 | *Cartões individuais por unidade regional (`UnidadeCard`)* | *Ranking de risco proporcional, gráficos e tabela comparativa* |
 
-### Jornada de Clientes
+| Comparativo Regional (Mobile) | Jornada de Clientes (Mobile) |
+| :---: | :---: |
+| ![Comparativo Regional Mobile](docs/imagens/comparativo-mobile.png) | ![Jornada de Clientes Mobile](docs/imagens/jornada-mobile.png) |
+| *Gráfico composto com legenda externa e KPIs compactos (`390×844`)* | *Diretório em cards, filtros em linha e navegação inferior (`390×844`)* |
+
+### Jornada de Clientes (Desktop)
 ![Jornada de Clientes](docs/imagens/jornada-clientes.png)
-*Diretório de clientes, evolução do score de saúde e timeline agrupada por dia*
+*Tabela densa, Drawer Visão 360, evolução do score de saúde e timeline agrupada por dia*
 
 ---
 
@@ -353,7 +358,7 @@ npm run build
 
 ## 15. Considerações Finais
 
-- **Resultados:** Aplicação publicada em `https://desafio-primora.vercel.app`, modularizada em ReactJS + Ant Design com separação em camadas (`config`, `dao`, `models`, `pages`, `services`, `utils`), encapsulamento de domínio, visão consolidada e por unidade (`UnidadeCard`), timeline agrupada por dia, exportação CSV, sincronização de filtro na URL, funil de 3 estágios, autenticação/RLS no Supabase, arquitetura Mobile-First e suíte automatizada (`test-metrics.js`, `test-sprint5.js`, `test-api.js` e 7 testes de componentes em `Painel.test.jsx`).
+- **Resultados:** Aplicação publicada em `https://desafio-primora.vercel.app`, modularizada em ReactJS + Ant Design com separação em camadas (`config`, `dao`, `models`, `pages`, `services`, `utils`), encapsulamento de domínio, visão consolidada e por unidade (`UnidadeCard`), tabela densa com Drawer Visão 360, timeline agrupada por dia, exportação CSV, sincronização de filtro na URL, funil de 3 estágios, autenticação/RLS no Supabase, arquitetura Mobile-First e suíte automatizada (`test-metrics.js`, `test-sprint5.js`, `test-api.js` e 8 testes de componentes em `Painel.test.jsx`).
 - **Dificuldades:** Alinhar contratos e aliases entre o dataset original do desafio, os endpoints REST (`GET`) e os componentes de visualização sem introduzir estimativas ou dados fictícios ausentes na fonte.
 - **Limitações:** Endpoints REST de consulta (`GET`) sobre dataset simulado reduzido (4 unidades e 3 clientes), com escrita persistida em `localStorage` e sincronização opcional no Supabase autenticado.
-- **Possíveis melhorias:** Ampliar o volume de clientes com paginação/filtros server-side e atualizar capturas de tela recentes das 3 abas em [docs/imagens/](docs/imagens/).
+- **Possíveis melhorias:** Ampliar o volume de clientes com paginação e filtros server-side na API de produção.
