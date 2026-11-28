@@ -336,6 +336,8 @@ npm run dev
 ```
 Acesse `http://localhost:5173`.
 
+Para abrir a galeria da pesquisa sobre visualização, execute `npm run testes:front` e acesse a URL mostrada pelo Vite, normalmente `http://localhost:5174`. A galeria usa dados demonstrativos e dispensa a API e o Supabase. O seletor de motor permite comparar Recharts, Apache ECharts e Observable Plot nas séries temporais. [Relatório da pesquisa](docs/pesquisa-graficos.md)
+
 ```bash
 # Executar todos os testes automatizados (métricas, domínio/DAO e API):
 npm test

@@ -34,6 +34,74 @@ import { useChartAutoReset } from '../utils/useChartAutoReset';
 import { exportarRankingComparativoCsv } from '../utils/csvExport';
 import '../components/componentsCSS/Comparativo.css';
 
+const categoriasCarteira = [
+  { id: 'saudavel', rotulo: 'Saudável', cor: 'var(--status-success)' },
+  { id: 'atencao', rotulo: 'Atenção', cor: 'var(--status-warning)' },
+  { id: 'risco', rotulo: 'Risco', cor: 'var(--status-risk)' },
+  { id: 'critico', rotulo: 'Crítico', cor: 'var(--status-critical)' }
+];
+
+function ComposicaoCarteira({ regionais, selectedTenantId }) {
+  const selecionada = regionais.find((regional) => regional.id === selectedTenantId);
+  const recorte = selecionada ? [selecionada] : regionais;
+  const total = recorte.reduce((soma, regional) => soma + regional.carteiraTotalClientes, 0);
+  const categorias = categoriasCarteira.map((categoria) => ({
+    ...categoria,
+    quantidade: recorte.reduce((soma, regional) => {
+      const distribuicao = regional.saudeCarteira ?? regional.healthDistribution;
+      return soma + (distribuicao?.[categoria.id] ?? 0);
+    }, 0)
+  }));
+  const classificadas = categorias.reduce((soma, categoria) => soma + categoria.quantidade, 0);
+  const base = Math.max(total, classificadas);
+
+  if (classificadas < total) {
+    categorias.push({
+      id: 'sem-classificacao',
+      rotulo: 'Sem classificação',
+      cor: 'var(--text-muted)',
+      quantidade: total - classificadas
+    });
+  }
+
+  return (
+    <ExecutivePanel className="flat-card carteira-composicao" delay={0.04} aria-labelledby="carteira-composicao-heading">
+      <div className="flat-card-header">
+        <h2 id="carteira-composicao-heading" className="flat-card-title">Composição da carteira</h2>
+        <p className="carteira-composicao-contexto">
+          {selecionada ? selecionada.regiao || selecionada.nome : 'Todas as regionais'}
+          {' · '}
+          <strong className="tabular-nums">{formatarNumero(total)} {total === 1 ? 'conta' : 'contas'}</strong>
+        </p>
+      </div>
+      {base > 0 ? (
+        <>
+          <div className="carteira-composicao-barra" aria-hidden="true">
+            {categorias.filter(({ quantidade }) => quantidade > 0).map(({ id, cor, quantidade }) => (
+              <span key={id} style={{ flex: quantidade, backgroundColor: cor }} />
+            ))}
+          </div>
+          <ul className="carteira-composicao-legenda">
+            {categorias.map(({ id, cor, rotulo, quantidade }) => (
+              <li key={id}>
+                <span className="carteira-composicao-categoria">
+                  <span className="carteira-composicao-amostra" style={{ backgroundColor: cor }} aria-hidden="true" />
+                  {rotulo}
+                </span>
+                <strong className="tabular-nums">{formatarPercentual(quantidade / base * 100)}</strong>
+                <span>{formatarNumero(quantidade)} {quantidade === 1 ? 'conta' : 'contas'}</span>
+              </li>
+            ))}
+          </ul>
+          {classificadas > total && (
+            <p className="carteira-composicao-nota">Percentuais sobre as {formatarNumero(classificadas)} classificações informadas. A soma das categorias supera o total da carteira.</p>
+          )}
+        </>
+      ) : <p className="carteira-composicao-nota">Nenhuma conta no recorte selecionado.</p>}
+    </ExecutivePanel>
+  );
+}
+
 function normalizarPorteFiltro(porte) {
   return String(porte || '')
     .normalize('NFD')
@@ -403,6 +471,7 @@ export default function Comparativo({
   return (
     <div className="comparativo-container">
       <ExecutiveKpiGrid metrics={comparativoKpis} ariaLabel="Indicadores táticos comparativos" />
+      <ComposicaoCarteira regionais={tenants} selectedTenantId={selectedTenantId} />
 
       {/* 1. PAINEL ANALÍTICO DUPLO: GRÁFICO DE ESCALAS + DONUT DE CONCENTRAÇÃO REGIONAL */}
       <div className="comparativo-top-charts-grid">
