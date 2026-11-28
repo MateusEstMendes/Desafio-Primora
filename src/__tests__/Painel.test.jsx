@@ -6,6 +6,7 @@ import ptBR from 'antd/locale/pt_BR';
 import { MotionConfig } from 'motion/react';
 import { THEME_TOKENS } from '../utils/themeTokens';
 import ScopeSelector from '../components/ScopeSelector';
+import ClientDirectory from '../components/ClientDirectory';
 import VisaoGeral from '../pages/VisaoGeral';
 import Comparativo from '../pages/Comparativo';
 import HistoricoClientes from '../pages/HistoricoClientes';
@@ -304,5 +305,154 @@ describe('Painel Vetor — Testes de Componentes', () => {
     fireEvent.click(screen.getByText('Comparativo Regional'));
     expect(onNavigateTab).toHaveBeenCalledWith('comparativo');
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('ScopeSelector navega entre opções com ArrowDown/End/Home e restaura foco ao pressionar Escape', () => {
+    renderWithProvider(
+      <ScopeSelector value="todos" onChange={vi.fn()} tenants={mockDataset.tenants} />
+    );
+
+    const trigger = screen.getByRole('button', { name: /filtrar por unidade regional/i });
+    fireEvent.click(trigger);
+
+    const listbox = screen.getByRole('listbox', { name: /Unidades regionais/i });
+    const options = screen.getAllByRole('option');
+    expect(document.activeElement).toBe(options[0]);
+
+    fireEvent.keyDown(listbox, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(options[1]);
+
+    fireEvent.keyDown(listbox, { key: 'End' });
+    expect(document.activeElement).toBe(options[options.length - 1]);
+
+    fireEvent.keyDown(listbox, { key: 'Home' });
+    expect(document.activeElement).toBe(options[0]);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('CommandPalette encontra clientes além dos primeiros 20 registros ao filtrar', () => {
+    const onOpenClient = vi.fn();
+    const lista30 = Array.from({ length: 30 }, (_, idx) => {
+      const n = String(idx + 1).padStart(2, '0');
+      return {
+        id: `CLI-0${n}`,
+        nome: `Cliente ${n}`,
+        tenantId: 'tenant-sudeste',
+        unidadeNome: 'Unidade Sudeste (Matriz)',
+        segmento: 'Varejo'
+      };
+    });
+
+    renderWithProvider(
+      <CommandPalette
+        open={true}
+        onOpenChange={vi.fn()}
+        tenants={mockDataset.tenants}
+        clientes={lista30}
+        themeMode="light"
+        onNavigateTab={vi.fn()}
+        onSelectTenant={vi.fn()}
+        onOpenClient={onOpenClient}
+        onToggleTheme={vi.fn()}
+      />
+    );
+
+    expect(screen.queryByText('Cliente 25')).not.toBeInTheDocument();
+    const input = screen.getByPlaceholderText(/Buscar tela, regional, cliente/i);
+    fireEvent.change(input, { target: { value: 'Cliente 25' } });
+
+    const item25 = screen.getByText('Cliente 25');
+    expect(item25).toBeInTheDocument();
+    fireEvent.click(item25);
+    expect(onOpenClient).toHaveBeenCalledWith(expect.objectContaining({ id: 'CLI-025' }));
+  });
+
+  it('HistoricoClientes filtra categoria Operacional e abre criação limpa via empty state após edição', () => {
+    const datasetMix = {
+      tenants: mockDataset.tenants,
+      clientes: [
+        {
+          ...mockDataset.clientes[0],
+          eventos: [
+            ...mockDataset.clientes[0].eventos,
+            {
+              id: 'EVT-OP',
+              data: '2026-10-19T10:00:00Z',
+              tipo: 'Deploy de Integração ERP',
+              categoria: 'operacional',
+              descricao: 'Integração homologada com sucesso.'
+            }
+          ]
+        },
+        {
+          id: 'CLI-002',
+          nome: 'Farmácia Central Ltda',
+          tenantId: 'tenant-sudeste',
+          unidadeNome: 'Unidade Sudeste (Matriz)',
+          segmento: 'Varejo Farmacêutico',
+          statusSaude: 'Atenção',
+          scoreSaudeAtual: 62,
+          tempoContratoMeses: 12,
+          ticketMedioMensal: 'R$ 19.000,00',
+          historicoScore: [{ periodo: 'Out/2026', score: 62 }],
+          eventos: []
+        }
+      ]
+    };
+
+    renderWithProvider(
+      <HistoricoClientes
+        dataset={datasetMix}
+        selectedTenantId="todos"
+        onSelectTenant={vi.fn()}
+        themeTokens={themeTokens}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Operacional' }));
+    expect(screen.getByText('Deploy de Integração ERP')).toBeInTheDocument();
+    expect(screen.queryByText('Reunião Comercial')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Editar evento: Deploy de Integração ERP/i }));
+    expect(screen.getByText(/Editar Evento:/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Farmácia Central Ltda' }));
+    fireEvent.click(screen.getByRole('button', { name: /Registrar primeira interação/i }));
+    expect(screen.getByText(/Novo Evento na Jornada — Farmácia Central Ltda/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/Expansão de Licenças/i)).toHaveValue('');
+  });
+
+  it('ClientDirectory renderiza pílulas de status com cores semânticas definidas e botão Visão 360', () => {
+    const onSelectClient = vi.fn();
+    const { container } = renderWithProvider(
+      <ClientDirectory
+        clientes={mockDataset.clientes}
+        tenants={mockDataset.tenants}
+        selectedTenantId="todos"
+        themeTokens={themeTokens}
+        onSelectClient={onSelectClient}
+      />
+    );
+
+    const desktopWrap = container.querySelector('.client-directory-table-desktop');
+    const pillText = Array.from(desktopWrap.querySelectorAll('span')).find(
+      (el) => el.textContent === 'Saudável' && el.children.length === 0
+    );
+    const pill = pillText?.parentElement;
+    expect(pill).toBeTruthy();
+    expect(pill.style.color).not.toBe('');
+    expect(pill.style.backgroundColor).not.toBe('');
+
+    const nameBtn = desktopWrap.querySelector('.dense-client-name-button');
+    fireEvent.click(nameBtn);
+    expect(onSelectClient).toHaveBeenCalledWith(expect.objectContaining({ id: 'CLI-001' }));
+
+    const visao360Btn = screen.getByRole('button', { name: /Abrir visão 360 de Supermercado Alvorada Ltda/i });
+    fireEvent.click(visao360Btn);
+    expect(screen.getByText(/Vetores de composição do Score/i)).toBeInTheDocument();
   });
 });
