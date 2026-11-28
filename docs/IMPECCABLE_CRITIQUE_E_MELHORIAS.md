@@ -157,3 +157,28 @@ Execute os comandos abaixo em sequência para resolver todos os achados de forma
 2. Alvos de toque `< 44px` em `.client-audit-button` e `.mobile-card-expand-btn`, além do travamento `100dvh` em `VisaoGeral.css` a `720px`.
 3. Importação eager de `Comparativo` e `HistoricoClientes` em `App.jsx` e cálculos sem `useMemo` em `VisaoGeral.jsx`.
 
+---
+
+## 6. Re-análise Pós-Ciclo 2 (Clareza, Responsividade & Performance)
+
+**Commits aplicados no Ciclo 2:**
+- `a4ba48c` — `fix(copy): alinha rótulos de período, desativação de conta e colunas do Comparativo`
+- `1df5388` — `fix(responsive): aumenta alvos de toque mobile e ajusta breakpoint de altura em VisaoGeral`
+- *(Passo 2.3)* — `perf(ui): aplica lazy loading nas páginas secundárias e memoiza agregações de VisaoGeral`
+
+**Verificação pós-Ciclo 2:** `npm run test:ui` (`8/8`), `npm run test:metrics` (`11/11`), `npm run test:dao`, `npx eslint src/` (0 erros) e `npm run build` em `14,97s`:
+- Bundle inicial JS (`index-*.js`) reduzido de **185,25 kB** (gzip `53,06 kB`) → **116,21 kB** (gzip `35,27 kB`) (**-37,3%**).
+- CSS inicial (`index-*.css`) reduzido de **73,79 kB** (gzip `14,98 kB`) → **51,15 kB** (gzip `11,49 kB`) (**-30,7%**).
+- Chunks sob demanda criados: `Comparativo-*.js` (`26,62 kB` + `13,28 kB` CSS) e `HistoricoClientes-*.js` (`41,70 kB` + `9,53 kB` CSS).
+
+**Evolução da Pontuação após Ciclo 2:**
+- **Design Health Score:** `28/40` → **`31/40`** *(Bom)* — ganhos em Correspondência com o Mundo Real (`Desativar Conta`, termos completos em `Comparativo`), Reconhecimento (`35 risco · 12 crítico`), Minimalismo (sem repetição de `Unidade` no 4º KPI e sem scroll interno em notebooks 720p) e Visibilidade (`2 meses` honesto + `<Suspense>`).
+- **Audit Health Score:** `13/20` → **`15/20`** *(Bom)* — Performance (`2/4 → 3/4`) e Design Responsivo (`3/4 → 4/4`) avançaram com code-splitting, `useMemo` em `VisaoGeral`, e alvos touch ≥ 44px em `.client-audit-button` e `.mobile-card-expand-btn`.
+
+**Foco confirmado para o Ciclo 3 (`distill`, `animate`, `polish` + testes de regressão):**
+1. Remover os 3 componentes órfãos (`ExecutiveSummaryStrip`, `FlatFunnelHealth`, `AcademicBanner`) e ~350 linhas de CSS morto `.origin-*` em `tokens.css`, eliminando conflitos com `ReferenceSystem.css`.
+2. Refinar `@media (prefers-reduced-motion: reduce)` em `ReferenceSystem.css` para manter transições sutis de cor/opacidade.
+3. Remover `.slice(0, 20)` no `CommandPalette`, unificar fluxo clique vs Drawer no `ClientDirectory`, habilitar clique em `Taxas (%)` no `Comparativo`, priorizar cliente mais crítico em `Empresa em foco` sem sequestrar o filtro global `'todos'`, e remover `borderRadius: 6` inline em `HistoricoClientes.jsx`.
+4. Cobrir as melhorias críticas com novos testes de regressão em `src/__tests__/Painel.test.jsx`.
+
+
