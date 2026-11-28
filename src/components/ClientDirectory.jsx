@@ -67,7 +67,7 @@ export default function ClientDirectory({
               type="primary"
               icon={<PlusOutlined />}
               onClick={onOpenAddClient}
-              style={{ fontWeight: 600, borderRadius: 8, height: 38 }}
+              style={{ fontWeight: 600 }}
             >
               Novo Cliente
             </Button>
@@ -105,7 +105,6 @@ export default function ClientDirectory({
             inputMode="search"
             allowClear
             className="client-directory-search"
-            size="small"
           />
         </div>
 
@@ -228,7 +227,7 @@ export default function ClientDirectory({
                       <button
                         type="button"
                         className="flat-action-btn"
-                        style={{ minHeight: 32, padding: '4px 10px' }}
+                        style={{ padding: '6px 10px' }}
                         onClick={(e) => {
                           e.stopPropagation();
                           setDrawerClient(cli);

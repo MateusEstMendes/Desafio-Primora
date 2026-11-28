@@ -99,10 +99,10 @@
 }
 
 .scope-selector-container.is-mobile .scope-selector-dropdown {
-  left: auto;
+  left: 0;
   right: 0;
-  width: 200px;
-  max-width: 92vw;
+  width: 100%;
+  max-width: calc(100vw - 24px);
 }
 
 @keyframes scopeDropdownFadeIn {
@@ -189,12 +189,4 @@
   color: var(--brand-primary);
   flex-shrink: 0;
   margin-left: 6px;
-}
-
-.scope-selector-container.is-mobile .scope-selector-dropdown {
-  left: -8px;
-  right: auto;
-  min-width: 205px;
-  max-width: calc(100vw - 24px);
-  padding: 6px;
 }

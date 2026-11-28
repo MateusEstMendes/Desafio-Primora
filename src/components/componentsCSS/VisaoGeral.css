@@ -59,9 +59,8 @@
 .company-region, .company-details { display: none; }
 @media (min-width: 1024px) {
   .reference-middle-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
-  .pulse-row { grid-template-columns: 170px minmax(0, 1fr) 90px; gap: 20px; padding: 12px 0; }
+  .pulse-row { grid-template-columns: 170px minmax(0, 1fr); gap: 20px; padding: 12px 0; }
   .pulse-row .reference-spark { grid-column: 2; grid-row: 1; height: 40px; }
-  .pulse-row > strong { grid-column: 3; grid-row: 1; text-align: right; }
   .company-details { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 24px; align-items: center; margin-top: 20px; }
   .mobile-focus-score { display: none; }
   .company-region { display: inline-block; margin-left: 10px; padding: 3px 8px; font-size: 11px; border-radius: 6px; color: var(--brand-primary); background: var(--brand-primary-soft); }
@@ -103,7 +102,7 @@
   }
 }
 
-@media (min-width: 1024px) and (min-height: 860px) {
+@media (min-width: 1024px) and (min-height: 720px) {
   .app-main-content--executive:has(.executive-dashboard) {
     display: flex;
     flex-direction: column;
@@ -214,7 +213,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  width: 100%;
+  width: calc(100% + 16px);
   padding: 6px 8px;
   margin: 0 -8px;
   border: 0;

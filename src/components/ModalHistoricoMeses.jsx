@@ -214,7 +214,7 @@ export default function ModalHistoricoMeses({
           </Typography.Text>
 
           <Form form={form} layout="vertical">
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
               <Form.Item
                 name="periodo"
                 label="Mês / Período (Ex: Nov/2026)"
@@ -302,6 +302,7 @@ export default function ModalHistoricoMeses({
           dataSource={historico.map((item, index) => ({ ...item, key: item.periodo || index }))}
           columns={columns}
           pagination={historico.length > 6 ? { pageSize: 6, size: 'small' } : false}
+          scroll={{ x: 'max-content' }}
           size="small"
         />
       </div>

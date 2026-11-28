@@ -103,7 +103,17 @@
 @media (max-width: 1200px) { .comparativo-top-charts-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 767px) {
   .app-main-content .flat-card { padding: 16px !important; }
-  .exec-segmented-btn { min-height: 44px; }
+  .exec-segmented {
+    max-width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .exec-segmented::-webkit-scrollbar {
+    display: none;
+  }
+  .exec-segmented-btn { min-height: 44px; flex-shrink: 0; }
   .app-main-content .ant-btn { min-height: 44px; }
   .app-main-content .ant-alert {
     flex-wrap: wrap;
@@ -126,6 +136,14 @@
   .ant-modal-body {
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .exec-segmented-btn,
+  .period-control button,
+  .scope-option-item,
+  .chart-legend-button {
+    min-height: 44px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

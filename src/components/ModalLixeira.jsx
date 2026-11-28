@@ -110,6 +110,7 @@ export default function ModalLixeira({
             dataSource={clientesDesativados.map((c) => ({ ...c, key: c.id }))}
             columns={columns}
             pagination={clientesDesativados.length > 5 ? { pageSize: 5, size: 'small' } : false}
+            scroll={{ x: 'max-content' }}
             size="small"
           />
         )}

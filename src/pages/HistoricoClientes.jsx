@@ -274,7 +274,7 @@ export default function HistoricoClientes({
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
               <Button
                 type="text"
                 size="small"
