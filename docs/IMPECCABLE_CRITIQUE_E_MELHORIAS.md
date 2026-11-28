@@ -1,0 +1,136 @@
+# Crítica de Design & Auditoria Técnica — Painel Vetor (Impeccable)
+
+> **Método:** Dual-agent (`A: 5dbb433e-742d-4206-9717-3a58ce650257` · `B: 5df34ecd-9285-4644-85f2-b15621e9b3f5`)  
+> **Escopo:** `src/App.jsx`, `src/pages/VisaoGeral.jsx`, `src/pages/Comparativo.jsx`, `src/pages/HistoricoClientes.jsx`, componentes compartilhados, modais e CSS/tokens (`DESIGN.md`, `tokens.css`, `ReferenceSystem.css`, `themeTokens.js`).  
+> **Nota sobre o detector automático:** `impeccable detect --json index.html src` não pôde rodar neste sandbox offline (exige download do `engine 0.1.31` em `/home/codespace/.impeccable/bin/0.1.31`), assim como a visualização em navegador headless. A verificação técnica foi feita via auditoria de código + `npm run build` (aprovado, 6.079 módulos em 14,70s).
+
+---
+
+## 1. Resumo Executivo & Pontuação
+
+### Design Health Score (Heurísticas de Nielsen — `24/40`)
+
+| # | Heurística | Nota (0–4) | Principal Achado |
+|---|------------|------------|------------------|
+| 1 | Visibilidade do status do sistema | 3 | `handleSync` em `ModalAuthSupabase.jsx` sem feedback de sucesso/erro; `30 dias` em `VisaoGeral.jsx` exibe 2 meses (`Math.max(2, period)`). |
+| 2 | Correspondência sistema / mundo real | 3 | Vocabulário B2B sólido; porém `ModalAuthSupabase.jsx` expõe `RLS (auth.uid)`/UUID e `HistoricoClientes.jsx` mistura "Excluir Conta" com "Desativar conta". |
+| 3 | Controle e liberdade do usuário | 2 | `CommandPalette.jsx` limita busca a `.slice(0, 20)`; `destroyOnHidden` apaga rascunhos em modais; `openClient` em `VisaoGeral.jsx` altera `selectedTenantId` global. |
+| 4 | Consistência e padrões | 2 | Desktop abre `Drawer` ao clicar no cliente e mobile vai direto à jornada; 2 bibliotecas de toast (`antd` `message` + `sonner`) e 2 de ícones (`@ant-design/icons` + `lucide-react`). |
+| 5 | Prevenção de erros | 2 | `ModalCliente.jsx` e `ModalEvento.jsx` vêm pré-preenchidos com dados fictícios no modo criar; `ModalHistoricoMeses.jsx` aceita qualquer texto livre em `periodo` sem checar formato/duplicidade. |
+| 6 | Reconhecimento em vez de memorização | 3 | Rótulos claros e atalho `Ctrl+K`; abreviações em `Comparativo.jsx` (`Taxa Prop. (%)`, `35R + 12C`, `Engaj.`) exigem tradução mental. |
+| 7 | Flexibilidade e eficiência de uso | 2 | `CommandPalette` e exportação CSV ajudam; falta navegação por setas no `ScopeSelector`, busca completa no `Ctrl+K` e ações em lote na lixeira/diretório. |
+| 8 | Design estético e minimalista | 3 | Superfícies neutras e `tabular-nums` bem executados; `100dvh` travado em `VisaoGeral.css` gera scroll interno em painéis e `HistoricoClientes.jsx` duplica `Unidade`/`Ticket médio`. |
+| 9 | Recuperação de erros | 2 | `ErrorBoundary` e retry de API existem; `handleSync` em `ModalAuthSupabase.jsx` não tem `catch` e modais fecham antes da persistência assíncrona. |
+| 10 | Ajuda e documentação | 2 | `Comparativo.jsx` tem notas metodológicas; falta ajuda contextual nas fórmulas de `VisaoGeral` e na regra de 15 dias antes da exclusão em `HistoricoClientes`. |
+| **Total** | | **24/40** | **Funcional com atritos relevantes** |
+
+### Audit Health Score (Auditoria Técnica — `11/20`)
+
+| # | Dimensão | Nota (0–4) | Principal Achado |
+|---|----------|------------|------------------|
+| 1 | Acessibilidade (A11y) | 2/4 | `<article>`/`<tr>` clicáveis sem paridade de teclado, `tr[role="button"]`, botões de ícone sem `aria-label`, `svg:focus-visible { outline: none !important }`. |
+| 2 | Performance | 2/4 | Chunk `antd` com **1.043,24 kB** (329,58 kB gzip); todas as 3 páginas importadas de forma eager em `App.jsx`; agregações sem `useMemo` em `VisaoGeral.jsx`. |
+| 3 | Theming | 2/4 | Bug ativo em `ClientDirectory.jsx`: lê `sem.text` e `sem.soft` (`undefined`) em vez de `sem.color` e `sem.bg`; hexes legados em CSS. |
+| 4 | Design Responsivo | 3/4 | Alvos de toque abaixo de 24–44px (`.client-audit-button`, `.mobile-card-expand-btn`); `Drawer width={420}` sem clamp mobile. |
+| 5 | Integridade de Implementação | 2/4 | 3 componentes órfãos (`ExecutiveSummaryStrip`, `FlatFunnelHealth`, `AcademicBanner`), ~350 linhas de CSS morto (`.origin-*`) em `tokens.css` e conflitos com `!important`. |
+| **Total** | | **11/20** | **Aceitável (requer trabalho significativo)** |
+
+---
+
+## 2. Veredito de Especificidade de Design
+
+O núcleo atual do **Painel Vetor** (`VisaoGeral.jsx`, `Comparativo.jsx`, `HistoricoClientes.jsx`, `ReferenceSystem.css`, `themeTokens.js`) tem identidade clara e alinhada ao `DESIGN.md`: entrada focada em controles (`h1` `sr-only`), superfícies neutras, `tabular-nums` e vocabulário B2B consistente.
+
+Porém, o código ainda carrega **sedimentos de eras anteriores**:
+- `src/components/componentsCSS/tokens.css` mantém ~350 linhas de classes `.origin-hero-band`, `.origin-ai-prompt-*`, `.origin-laurel-*` não utilizadas e força `--font-roboto-mono` para `Inter`.
+- `ReferenceSystem.css` precisa usar `!important` para sobrescrever regras de `tokens.css` e do Ant Design.
+- Existem 3 componentes órfãos não importados em `src/` (`ExecutiveSummaryStrip.jsx`, `FlatFunnelHealth.jsx`, `AcademicBanner.jsx`), além de mistura de `antd` `message` com `sonner` `toast` e `@ant-design/icons` com `lucide-react`.
+
+---
+
+## 3. Crítica por Parte do Site & Melhorias
+
+### Parte 0 — Shell, Navegação, Modais e Sistema de Design
+**Pontos fortes:** `ExecutiveChartTooltip.jsx` (portal sem clipping, clamping de viewport, auto-reset em 3s no touch), `MotionPrimitives.jsx` (respeita `reduced-motion`), `SegmentedPill.jsx` e pipeline dual-theme em `themeTokens.js`.
+
+| Sev. | Problema | Onde | O que melhorar | Comando |
+|---|---|---|---|---|
+| **P0** | `handleSync` sem bloco `catch` nem toast de confirmação (falha silenciosa de rede/sync) | `src/components/ModalAuthSupabase.jsx#L75-L83` | Adicionar `catch (err)` exibindo erro no modal e usar `sonner` para feedback de sucesso. | `/impeccable harden` |
+| **P1** | Modais de criação pré-preenchem dados fictícios (`"R$ 35.000 / mês"`, `"Reunião de Alinhamento Trimestral"`) | `src/components/ModalCliente.jsx#L42-L48`, `src/components/ModalEvento.jsx#L38-L43` | Limpar valores iniciais no modo `create`, mantendo apenas `placeholder` e defaults estruturais (`tenantId`, `data`). | `/impeccable harden` |
+| **P1** | `CommandPalette` trunca busca para os primeiros 20 clientes (`clientes.slice(0, 20)`) | `src/components/CommandPalette.jsx#L98` | Filtrar todo o array `clientes` antes de limitar a exibição dos resultados. | `/impeccable polish` |
+| **P1** | `ScopeSelector` declara `role="listbox"` sem navegação por setas (`ArrowUp`/`ArrowDown`/`Home`/`End`) | `src/components/ScopeSelector.jsx#L73-L110` | Implementar navegação por teclado entre `.scope-option-item`. | `/impeccable harden` |
+| **P1** | `svg:focus-visible { outline: none !important }` global suprime foco em SVGs | `index.html#L104-L135`, `src/components/componentsCSS/tokens.css#L659-L692` | Remover reset global em `:focus-visible` e restringir supressão a `:focus:not(:focus-visible)`. | `/impeccable harden` |
+| **P2** | `ModalHistoricoMeses` aceita `periodo` livre sem validação `MMM/YYYY` nem checagem de duplicidade | `src/components/ModalHistoricoMeses.jsx#L200-L206` | Validar padrão `MMM/YYYY`, impedir período duplicado e aumentar área dos botões `OK`/`X` inline. | `/impeccable harden` |
+| **P2** | Jargão técnico (`Sessão ativa com RLS (auth.uid)` e UUID cru) na UI de negócio | `src/components/ModalAuthSupabase.jsx#L111-L118` | Substituir por linguagem natural (ex.: *"Sessão autenticada · Sincronização protegida"*). | `/impeccable clarify` |
+| **P2** | CSS morto (`.origin-*`), conflito `tokens.css` vs `ReferenceSystem.css`, e 3 componentes órfãos | `tokens.css#L110-L470`, `ExecutiveSummaryStrip.jsx`, `FlatFunnelHealth.jsx`, `AcademicBanner.jsx` | Remover módulos órfãos e CSS morto; consolidar tokens e padronizar toasts em `sonner`. | `/impeccable distill` |
+| **P2** | `prefers-reduced-motion` mata todas as transições (`transition: none !important`) | `src/components/componentsCSS/ReferenceSystem.css#L132` | Preservar transições curtas de opacidade/cor e remover apenas deslocamentos espaciais. | `/impeccable animate` |
+| **P2** | Importação eager das 3 páginas em `App.jsx` gera chunk `antd` de 1.043 kB | `src/App.jsx#L19-L21`, `vite.config.js#L14-L30` | Usar `React.lazy` + `<Suspense>` para `Comparativo` e `HistoricoClientes`. | `/impeccable optimize` |
+
+---
+
+### Parte 1 — Visão Geral (`src/pages/VisaoGeral.jsx`)
+**Pontos fortes:** `ExecutiveKpiGrid.jsx` com leitura rápida e `NumberTicker`, `UnidadeCard.jsx` com `<dl>` e CSS `subgrid`, barras horizontais interativas para filtro regional.
+
+| Sev. | Problema | Onde | O que melhorar | Comando |
+|---|---|---|---|---|
+| **P0** | `UnidadeCard` coloca `onClick` no `<article>` envolvendo um `<button>` sem handler próprio | `src/components/UnidadeCard.jsx#L53, L93-L100` | Remover `onClick` do `<article>` e vincular a ação diretamente ao `<button>` (ou usar stretched-link CSS). | `/impeccable harden` |
+| **P1** | Rótulo `30 dias` exibe 2 meses (`history.slice(-Math.max(2, period))`) | `src/pages/VisaoGeral.jsx#L100, L134` | Alinhar rótulo para `60 dias` / `2 meses` ou tornar explícita a janela comparativa. | `/impeccable clarify` |
+| **P1** | `Empresa em foco` pega o primeiro cliente arbitrário e `openClient` altera o escopo global (`selectedTenantId`) | `src/pages/VisaoGeral.jsx#L108-L110` | Priorizar cliente mais crítico (menor score / alerta recente) e abrir a jornada sem sobrescrever o filtro global sem aviso. | `/impeccable polish` |
+| **P2** | Travamento em `100dvh` (`1024×720+`) cria scrollbars internos nos painéis | `src/components/componentsCSS/VisaoGeral.css#L104-L165` | Liberar scroll natural do documento em alturas menores que `820px`. | `/impeccable adapt` |
+| **P2** | Agregações e `metrics` recalculados a cada render sem `useMemo` | `src/pages/VisaoGeral.jsx#L66-L120` | Envolver cálculos derivados em `useMemo`. | `/impeccable optimize` |
+
+---
+
+### Parte 2 — Comparativo (`src/pages/Comparativo.jsx`)
+**Pontos fortes:** Resolve viés de escala (`Risco Absoluto` vs `Taxa Proporcional (%)` e `Por Receita 90d`), progressive disclosure no mobile com cards expansíveis.
+
+| Sev. | Problema | Onde | O que melhorar | Comando |
+|---|---|---|---|---|
+| **P1** | `<tr tabIndex={0} role="button">` quebra semântica de tabela para leitores de tela | `src/pages/Comparativo.jsx#L779-L794` | Manter `<tr>` nativo e usar `<button type="button" className="chart-legend-button">` dentro da primeira `<td>`. | `/impeccable harden` |
+| **P1** | Linhas da tabela desktop (`AntD Table`) são clicáveis só por mouse (`onRow.onClick`) | `src/pages/Comparativo.jsx#L1059-L1063` | Tornar o nome da regional na coluna um `<button type="button" aria-pressed={isFocused}>`. | `/impeccable harden` |
+| **P1** | Botão `.mobile-card-expand-btn` tem ~24px de altura (alvo pequeno no touch) | `src/components/componentsCSS/Comparativo.css#L701-L716` | Garantir `min-height: 44px` no mobile. | `/impeccable adapt` |
+| **P2** | Modo `Taxas (%)` (`BarChart`) perde seleção por clique e dimming presentes em `Volume vs %` | `src/pages/Comparativo.jsx#L593-L601` vs `L676-L690` | Unificar clique na barra e destaque de regional selecionada nos dois modos. | `/impeccable polish` |
+| **P2** | Tabela com 10 colunas simultâneas e siglas crípticas (`Taxa Prop. (%)`, `Engaj.`, `35R + 12C`) | `src/pages/Comparativo.jsx#L196-L398` | Escrever rótulos por extenso (`Engajamento`, `Taxa de Risco (%)`) e detalhar `risco / crítico` com clareza. | `/impeccable clarify` |
+| **P3** | `transition: all` nos cards de comparativo | `src/components/componentsCSS/Comparativo.css#L403, L519` | Trocar para `transition: transform, background-color`. | `/impeccable polish` |
+
+---
+
+### Parte 3 — Histórico de Clientes (`src/pages/HistoricoClientes.jsx` & `src/components/ClientDirectory.jsx`)
+**Pontos fortes:** Transferência de foco acessível ao selecionar cliente (`detailRef.current.focus({ preventScroll: true })`), timeline agrupada por dia, busca com `useDeferredValue`.
+
+| Sev. | Problema | Onde | O que melhorar | Comando |
+|---|---|---|---|---|
+| **P0** | Bug de token: `ClientDirectory` lê `sem.text` e `sem.soft` (`undefined`), quebrando cor/fundo das pílulas de status | `src/components/ClientDirectory.jsx#L185-L187, L330-L332` | Trocar por `sem.color` e `sem.bg` (de `getRiskSemanticTokens`). | `/impeccable harden` |
+| **P0** | Fluxo divergente Desktop vs Mobile: desktop abre `Drawer` ao clicar no cliente e mobile abre a jornada; `<button className="dense-client-name-button">` sem `onClick` próprio | `src/components/ClientDirectory.jsx#L129-L133` vs `L225-L228` | Padronizar interação: clique no nome abre a jornada e botão explícito "Visão 360" abre o Drawer. | `/impeccable polish` |
+| **P0** | Filtro da timeline não cobre categorias válidas do `ModalEvento` (`operacional` e `relacionamento` ficam sem filtro) | `src/pages/HistoricoClientes.jsx#L750-L756` vs `ModalEvento.jsx#L6-L13` | Alinhar opções de filtro com todas as categorias existentes em `CATEGORIAS_EVENTO`. | `/impeccable harden` |
+| **P1** | Botões de ícone Editar/Excluir evento só têm `title`, sem `aria-label` | `src/pages/HistoricoClientes.jsx#L265-L276, L289-L296` | Adicionar `aria-label` descritivo em ambos os botões. | `/impeccable harden` |
+| **P1** | Empty state `"Registrar primeira interação"` não reseta `editingEvento` / `modalEventoMode` | `src/pages/HistoricoClientes.jsx#L796-L803` | Criar helper `openCreateEventoModal()` limpando `editingEvento` e definindo modo `'create'`. | `/impeccable harden` |
+| **P1** | Botão diz `Excluir Conta` enquanto `Popconfirm` diz `Desativar conta` (15 dias); metadados duplicados entre `.account-ledger-strip` e KPI #4 | `src/pages/HistoricoClientes.jsx#L463-L544` | Renomear para `Desativar Conta` e remover duplicação entre faixa e 4º KPI. | `/impeccable clarify` |
+| **P1** | `.client-audit-button` ("Restaurar dados da API", "Contas em desativação") tem ~16px de altura | `src/components/componentsCSS/HistoricoClientes.css#L27-L37` | Aumentar área clicável (`min-height: 44px` em dispositivos touch / mínimo 24px no desktop). | `/impeccable adapt` |
+| **P2** | `Drawer width={420}` excede telas de 360px/390px se aberto no mobile | `src/components/ClientDirectory.jsx#L298` | Usar `width="min(420px, 100vw)"`. | `/impeccable layout` |
+| **P3** | Overrides inline `borderRadius: 6` fogem do token `--radius-buttons` (8px) | `src/pages/HistoricoClientes.jsx#L458, L476, L565, L765, L779` | Remover `borderRadius: 6` inline para herdar o token padrão. | `/impeccable polish` |
+
+---
+
+## 4. Plano de Ação Recomendado (Ordem de Execução com Comandos Impeccable)
+
+Execute os comandos abaixo em sequência para resolver todos os achados de forma estruturada:
+
+1. **`[P0/P1]` `/impeccable harden`**  
+   Corrigir bug `sem.text`/`sem.soft` em `ClientDirectory.jsx`, adicionar `catch` em `ModalAuthSupabase.jsx`, limpar dados fictícios de `ModalCliente.jsx`/`ModalEvento.jsx`, resetar estado no empty state de eventos, alinhar filtros de categoria, corrigir semântica de `<article>`/`<tr>`/`role="button"`, adicionar `aria-label` nos botões de evento, navegação por setas no `ScopeSelector` e validação `MMM/YYYY` em `ModalHistoricoMeses.jsx`.
+2. **`[P1]` `/impeccable clarify`**  
+   Corrigir rótulo `30 dias` em `VisaoGeral.jsx`, renomear `Excluir Conta` para `Desativar Conta`, remover jargão `RLS (auth.uid)` em `ModalAuthSupabase.jsx` e expandir abreviações em `Comparativo.jsx`.
+3. **`[P1/P2]` `/impeccable adapt`**  
+   Corrigir alvos de toque `< 24–44px` (`.client-audit-button`, `.mobile-card-expand-btn`) e liberar o travamento `100dvh` em `VisaoGeral.css`.
+4. **`[P2]` `/impeccable layout`**  
+   Ajustar `Drawer` para `min(420px, 100vw)` e eliminar conflitos de cascata entre `tokens.css` e `ReferenceSystem.css`.
+5. **`[P2]` `/impeccable optimize`**  
+   Aplicar `React.lazy` + `<Suspense>` em `Comparativo` e `HistoricoClientes` e memoizar cálculos em `VisaoGeral.jsx`.
+6. **`[P2]` `/impeccable distill`**  
+   Remover os 3 componentes órfãos (`ExecutiveSummaryStrip`, `FlatFunnelHealth`, `AcademicBanner`), ~350 linhas de `.origin-*` em `tokens.css` e unificar notificações em `sonner`.
+7. **`[P2]` `/impeccable animate`**  
+   Refinar `@media (prefers-reduced-motion: reduce)` em `ReferenceSystem.css` para manter feedback sutil de opacidade/cor.
+8. **`[P0/P1/P3]` `/impeccable polish`**  
+   Remover `.slice(0, 20)` no `CommandPalette`, unificar fluxo clique vs Drawer no `ClientDirectory`, alinhar clique em `Taxas (%)` no `Comparativo`, corrigir `Empresa em foco` sem sequestrar filtro global e limpar `borderRadius: 6` / `transition: all`.
+9. **Opcional (`Follow-up`) `/impeccable init` e `/impeccable audit`**  
+   Criar `PRODUCT.md` para consolidar contexto de produto/personas e re-executar `/impeccable audit` (idealmente com `impeccable detect` em ambiente com rede) para validar a evolução da pontuação.
