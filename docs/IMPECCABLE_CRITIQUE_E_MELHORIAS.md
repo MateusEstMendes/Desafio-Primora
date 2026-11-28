@@ -164,7 +164,7 @@ Execute os comandos abaixo em sequência para resolver todos os achados de forma
 **Commits aplicados no Ciclo 2:**
 - `a4ba48c` — `fix(copy): alinha rótulos de período, desativação de conta e colunas do Comparativo`
 - `1df5388` — `fix(responsive): aumenta alvos de toque mobile e ajusta breakpoint de altura em VisaoGeral`
-- *(Passo 2.3)* — `perf(ui): aplica lazy loading nas páginas secundárias e memoiza agregações de VisaoGeral`
+- `2905fe5` — `perf(ui): aplica lazy loading nas páginas secundárias e memoiza agregações de VisaoGeral`
 
 **Verificação pós-Ciclo 2:** `npm run test:ui` (`8/8`), `npm run test:metrics` (`11/11`), `npm run test:dao`, `npx eslint src/` (0 erros) e `npm run build` em `14,97s`:
 - Bundle inicial JS (`index-*.js`) reduzido de **185,25 kB** (gzip `53,06 kB`) → **116,21 kB** (gzip `35,27 kB`) (**-37,3%**).
@@ -180,5 +180,79 @@ Execute os comandos abaixo em sequência para resolver todos os achados de forma
 2. Refinar `@media (prefers-reduced-motion: reduce)` em `ReferenceSystem.css` para manter transições sutis de cor/opacidade.
 3. Remover `.slice(0, 20)` no `CommandPalette`, unificar fluxo clique vs Drawer no `ClientDirectory`, habilitar clique em `Taxas (%)` no `Comparativo`, priorizar cliente mais crítico em `Empresa em foco` sem sequestrar o filtro global `'todos'`, e remover `borderRadius: 6` inline em `HistoricoClientes.jsx`.
 4. Cobrir as melhorias críticas com novos testes de regressão em `src/__tests__/Painel.test.jsx`.
+
+---
+
+## 7. Re-análise Final (Pós-Ciclo 3 — Consolidação)
+
+**Commits aplicados no Ciclo 3:**
+- `a7db72f` — `refactor(distill): remove componentes órfãos, CSS morto Origin e conflitos de cascata`
+- `851f465` — `a11y(motion): preserva feedback sutil de cor e opacidade em prefers-reduced-motion`
+- `bbda9e4` — `feat(polish): busca completa no Ctrl+K, fluxo unificado em ClientDirectory e destaque em Taxas e Empresa em foco`
+- `125c99d` — `test(ui): adiciona testes de regressão para teclado, busca completa, filtros e tokens`
+
+### Evolução das Pontuações (Baseline → Ciclo 3)
+
+#### Design Health Score (Heurísticas de Nielsen — `/40`)
+
+| # | Heurística | Baseline | Ciclo 1 | Ciclo 2 | Ciclo 3 |
+|---|------------|----------|---------|---------|---------|
+| 1 | Visibilidade do status do sistema | 3 | 3 | 3 | 3 |
+| 2 | Correspondência sistema / mundo real | 3 | 3 | 4 | 4 |
+| 3 | Controle e liberdade do usuário | 2 | 2 | 2 | 3 |
+| 4 | Consistência e padrões | 2 | 3 | 3 | 4 |
+| 5 | Prevenção de erros | 2 | 3 | 3 | 3 |
+| 6 | Reconhecimento em vez de memorização | 3 | 3 | 4 | 4 |
+| 7 | Flexibilidade e eficiência de uso | 2 | 3 | 3 | 4 |
+| 8 | Design estético e minimalista | 3 | 3 | 4 | 4 |
+| 9 | Recuperação de erros | 2 | 3 | 3 | 3 |
+| 10 | Ajuda e documentação | 2 | 2 | 3 | 3 |
+| **Total** | | **24/40** | **28/40** | **31/40** | **35/40** |
+
+#### Audit Health Score (Auditoria Técnica — `/20`)
+
+| # | Dimensão | Baseline | Ciclo 1 | Ciclo 2 | Ciclo 3 |
+|---|----------|----------|---------|---------|---------|
+| 1 | Acessibilidade (A11y) | 2/4 | 3/4 | 3/4 | 4/4 |
+| 2 | Performance | 2/4 | 2/4 | 3/4 | 3/4 |
+| 3 | Theming | 2/4 | 3/4 | 3/4 | 4/4 |
+| 4 | Design Responsivo | 3/4 | 3/4 | 4/4 | 4/4 |
+| 5 | Integridade de Implementação | 2/4 | 2/4 | 2/4 | 3/4 |
+| **Total** | | **11/20** | **13/20** | **15/20** | **18/20** |
+
+### Verificação Técnica Final (Pós-Ciclo 3)
+
+- `npm run test:ui` (`vitest run`): **12 / 12** testes aprovados (inclui 4 novos testes de regressão para teclado no `ScopeSelector`, busca >20 clientes no `CommandPalette`, filtro `Operacional` + empty state limpo em `HistoricoClientes`, e tokens/ações no `ClientDirectory`).
+- `npm run test:metrics`: **11 / 11** validações aprovadas.
+- `npm run test:dao`: **aprovado** (classes de domínio + `UnidadeDAO` + `ClienteDAO`).
+- `npm run test:api`: **6 / 6** testes de contrato aprovados.
+- `npx eslint src/`: **0 erros** e **4 avisos** (reduzido de 27 avisos iniciais).
+- `npm run build`: **aprovado em 15,40s** — JS inicial `index-*.js` reduzido de **185,25 kB → 116,40 kB** (`-37,2%`), CSS inicial `index-*.css` reduzido de **73,79 kB → 46,10 kB** (`-37,5%`).
+
+### Histórico Completo de Commits dos 3 Ciclos
+
+1. `4b850da` — `docs(impeccable): registra critica inicial e auditoria tecnica`
+2. `7daea2e` — `fix(theming): corrige tokens semânticos undefined e clamp do Drawer em ClientDirectory`
+3. `75a9d3b` — `fix(auth): adiciona tratamento de erro no sync, usa sonner e melhora clareza em ModalAuthSupabase`
+4. `a67e9e2` — `fix(forms): remove dados fictícios de criação e valida período/duplicidade nos modais`
+5. `a8c4a63` — `fix(historico): cobre todas as categorias no filtro, corrige empty state e adiciona aria-label na timeline`
+6. `7f2f372` — `a11y(ui): corrige semântica de UnidadeCard, tabelas Comparativo, teclado ScopeSelector e foco em SVGs`
+7. `041dca0` — `docs(impeccable): registra re-analise apos ciclo 1`
+8. `a4ba48c` — `fix(copy): alinha rótulos de período, desativação de conta e colunas do Comparativo`
+9. `1df5388` — `fix(responsive): aumenta alvos de toque mobile e ajusta breakpoint de altura em VisaoGeral`
+10. `2905fe5` — `perf(ui): aplica lazy loading nas páginas secundárias e memoiza agregações de VisaoGeral`
+11. `947fd47` — `docs(impeccable): registra re-analise apos ciclo 2`
+12. `a7db72f` — `refactor(distill): remove componentes órfãos, CSS morto Origin e conflitos de cascata`
+13. `851f465` — `a11y(motion): preserva feedback sutil de cor e opacidade em prefers-reduced-motion`
+14. `bbda9e4` — `feat(polish): busca completa no Ctrl+K, fluxo unificado em ClientDirectory e destaque em Taxas e Empresa em foco`
+15. `125c99d` — `test(ui): adiciona testes de regressão para teclado, busca completa, filtros e tokens`
+
+### Pendências Residuais / Opcionais
+
+- **Detector automático & navegador headless:** Executar `.github/skills/impeccable/scripts/impeccable detect --json index.html src` e inspeção visual em ambiente com rede (para download do `engine 0.1.31` e uso do live overlay).
+- **Documentação de produto:** Rodar `/impeccable init` para gerar `PRODUCT.md` caso deseje formalizar personas e objetivos do produto no repositório.
+- **Chunk `antd` (`1.040,25 kB`):** Avaliar no futuro a redução de componentes pesados do Ant Design (ou substituição gradual) se houver meta de reduzir ainda mais o bundle compartilhado.
+- **Rascunho em modais (`destroyOnHidden`):** Caso deseje preservar rascunhos em fechamento acidental de `ModalCliente`/`ModalEvento`, considerar confirmação antes de descartar campos sujos.
+
 
 
