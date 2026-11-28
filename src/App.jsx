@@ -17,8 +17,8 @@ import { usePainelDataset } from './hooks/usePainelDataset.js';
 import TopBar from './components/TopBar';
 import { PageTransition } from './components/MotionPrimitives';
 import VisaoGeral from './pages/VisaoGeral';
-import Comparativo from './pages/Comparativo';
-import HistoricoClientes from './pages/HistoricoClientes';
+const Comparativo = lazy(() => import('./pages/Comparativo'));
+const HistoricoClientes = lazy(() => import('./pages/HistoricoClientes'));
 const ModalAuthSupabase = lazy(() => import('./components/ModalAuthSupabase'));
 const CommandPalette = lazy(() => import('./components/CommandPalette'));
 const loadDomAnimation = () => import('motion/react').then((mod) => mod.domAnimation);
@@ -93,7 +93,7 @@ function getInitialThemeMode() {
     if (stored === 'dark' || stored === 'light') {
       return stored;
     }
-  } catch (e) {}
+  } catch (_e) {}
   return 'light';
 }
 
@@ -171,7 +171,7 @@ export default function App() {
     }
     try {
       localStorage.setItem('color-scheme', themeMode);
-    } catch (e) {}
+    } catch (_e) {}
   }, [themeMode]);
 
   useEffect(() => {
@@ -293,6 +293,7 @@ export default function App() {
               <ErrorBoundary key={currentTab}>
                 <AnimatePresence mode="wait">
                   <PageTransition pageKey={currentTab}>
+                    <Suspense fallback={<Spin tip="Carregando módulo…"><div style={{ minHeight: 240 }} /></Spin>}>
                     {currentTab === 'visao-geral' && (
                       <VisaoGeral
                         dataset={datasetAtivo}
@@ -341,6 +342,7 @@ export default function App() {
                         onRestaurarDadosApi={handleRestaurarDadosApi}
                       />
                     )}
+                    </Suspense>
                   </PageTransition>
                 </AnimatePresence>
               </ErrorBoundary>

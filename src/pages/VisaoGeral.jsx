@@ -1,5 +1,5 @@
 import { useChartMotion, activeChartDot } from '../utils/chartMotion';
-import React, { useId, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import { Empty } from 'antd';
 import { m } from 'motion/react';
 import { RightOutlined } from '@ant-design/icons';
@@ -60,63 +60,121 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
   const [viewMode, setViewMode] = useState('consolidado');
   const [period, setPeriod] = useState(3);
   const [distributionView, setDistributionView] = useState('regioes');
-  const tenants = dataset?.tenants || [];
-  const selected = tenants.filter(t => selectedTenantId === 'todos' || t.id === selectedTenantId);
-  if (!selected.length) return <Empty description="Nenhuma unidade encontrada." />;
-  const total = selected.reduce((sum, t) => sum + t.carteiraTotalClientes, 0);
-  const risk = selected.reduce((sum, t) => sum + calcularRiscoAbsoluto(t.saudeCarteira || t.healthDistribution), 0);
-  const healthTotals = selected.reduce(
-    (acc, t) => {
-      const h = t.saudeCarteira || t.healthDistribution || {};
-      return {
-        saudavel: acc.saudavel + (h.saudavel || 0),
-        atencao: acc.atencao + (h.atencao || 0),
-        risco: acc.risco + (h.risco || 0),
-        critico: acc.critico + (h.critico || 0)
-      };
-    },
-    { saudavel: 0, atencao: 0, risco: 0, critico: 0 }
+  const tenants = useMemo(() => dataset?.tenants || [], [dataset?.tenants]);
+  const selected = useMemo(
+    () => tenants.filter(t => selectedTenantId === 'todos' || t.id === selectedTenantId),
+    [tenants, selectedTenantId]
   );
-  const healthSlices = [
-    { id: 'saudavel', label: 'Saudável', value: healthTotals.saudavel, color: themeTokens.statusSuccess },
-    { id: 'atencao', label: 'Atenção', value: healthTotals.atencao, color: themeTokens.statusWarning },
-    { id: 'risco', label: 'Risco', value: healthTotals.risco, color: themeTokens.statusRisk || '#F97316' },
-    { id: 'critico', label: 'Crítico', value: healthTotals.critico, color: themeTokens.statusCritical }
-  ];
-  const healthTotalSum = healthSlices.reduce((s, item) => s + item.value, 0);
-  const funnel = selected.reduce((sum, t) => ({ gerada: sum.gerada + t.funnel90d.gerada, vista: sum.vista + t.funnel90d.vista, sucesso: sum.sucesso + t.funnel90d.sucesso }), { gerada: 0, vista: 0, sucesso: 0 });
+  const total = useMemo(
+    () => selected.reduce((sum, t) => sum + t.carteiraTotalClientes, 0),
+    [selected]
+  );
+  const risk = useMemo(
+    () => selected.reduce((sum, t) => sum + calcularRiscoAbsoluto(t.saudeCarteira || t.healthDistribution), 0),
+    [selected]
+  );
+  const healthTotals = useMemo(
+    () =>
+      selected.reduce(
+        (acc, t) => {
+          const h = t.saudeCarteira || t.healthDistribution || {};
+          return {
+            saudavel: acc.saudavel + (h.saudavel || 0),
+            atencao: acc.atencao + (h.atencao || 0),
+            risco: acc.risco + (h.risco || 0),
+            critico: acc.critico + (h.critico || 0)
+          };
+        },
+        { saudavel: 0, atencao: 0, risco: 0, critico: 0 }
+      ),
+    [selected]
+  );
+  const healthSlices = useMemo(
+    () => [
+      { id: 'saudavel', label: 'Saudável', value: healthTotals.saudavel, color: themeTokens.statusSuccess },
+      { id: 'atencao', label: 'Atenção', value: healthTotals.atencao, color: themeTokens.statusWarning },
+      { id: 'risco', label: 'Risco', value: healthTotals.risco, color: themeTokens.statusRisk || '#F97316' },
+      { id: 'critico', label: 'Crítico', value: healthTotals.critico, color: themeTokens.statusCritical }
+    ],
+    [healthTotals, themeTokens]
+  );
+  const healthTotalSum = useMemo(
+    () => healthSlices.reduce((s, item) => s + item.value, 0),
+    [healthSlices]
+  );
+  const funnel = useMemo(
+    () =>
+      selected.reduce(
+        (sum, t) => ({ gerada: sum.gerada + t.funnel90d.gerada, vista: sum.vista + t.funnel90d.vista, sucesso: sum.sucesso + t.funnel90d.sucesso }),
+        { gerada: 0, vista: 0, sucesso: 0 }
+      ),
+    [selected]
+  );
   const conversion = calcularTaxaConversaoFunil(funnel);
   const vistaRate = calcularTaxaVisualizacaoFunil(funnel);
-  const engagement = selected.reduce((sum, t) => sum + (t.engajamentoMedio ?? 0), 0) / selected.length;
+  const engagement = selected.length
+    ? selected.reduce((sum, t) => sum + (t.engajamentoMedio ?? 0), 0) / selected.length
+    : 0;
   // Combina somente amostras existentes; o dataset não contém evolução da carteira.
-  const history = (selected[0]?.historicoTendencia || []).map(h => {
-    const amostras = selected.map(t => t.historicoTendencia.find(p => p.mes === h.mes)).filter(Boolean);
-    return {
-      mes: h.mes,
-      engajamento: amostras.reduce((soma, ponto) => soma + ponto.engajamento, 0) / amostras.length,
-      sucessoFunil: amostras.reduce((soma, ponto) => soma + ponto.sucessoFunil, 0) / amostras.length
-    };
-  });
-  const series = history.slice(-Math.max(2, period));
-  const colors = getRegionalColors(themeTokens);
-  const regions = tenants.map(t => ({ ...t, value: t.carteiraTotalClientes, color: colors[t.id] }));
-  const nationalTotal = regions.reduce((sum, t) => sum + t.value, 0);
-  const changes = selected.map(t => {
-    const points = (t.historicoTendencia || []).slice(-Math.max(2, period));
-    return { ...t, points, change: points.length > 1 ? points.at(-1).engajamento - points[0].engajamento : 0 };
-  }).sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, 3);
-  const client = (dataset.clientes || []).find(c => selectedTenantId === 'todos' || c.tenantId === selectedTenantId);
-  const events = [...(client?.eventos || [])].sort((a, b) => new Date(b.data) - new Date(a.data)).slice(0, 3);
-  const openClient = () => { if (onOpenClient) onOpenClient(client); else { onSelectTenant(client.tenantId); onNavigateTab('historico-clientes'); } };
+  const history = useMemo(
+    () =>
+      (selected[0]?.historicoTendencia || []).map(h => {
+        const amostras = selected.map(t => t.historicoTendencia.find(p => p.mes === h.mes)).filter(Boolean);
+        return {
+          mes: h.mes,
+          engajamento: amostras.reduce((soma, ponto) => soma + ponto.engajamento, 0) / amostras.length,
+          sucessoFunil: amostras.reduce((soma, ponto) => soma + ponto.sucessoFunil, 0) / amostras.length
+        };
+      }),
+    [selected]
+  );
+  const series = useMemo(() => history.slice(-Math.max(2, period)), [history, period]);
+  const colors = useMemo(() => getRegionalColors(themeTokens), [themeTokens]);
+  const regions = useMemo(
+    () => tenants.map(t => ({ ...t, value: t.carteiraTotalClientes, color: colors[t.id] })),
+    [tenants, colors]
+  );
+  const nationalTotal = useMemo(() => regions.reduce((sum, t) => sum + t.value, 0), [regions]);
+  const changes = useMemo(
+    () =>
+      selected
+        .map(t => {
+          const points = (t.historicoTendencia || []).slice(-Math.max(2, period));
+          return { ...t, points, change: points.length > 1 ? points.at(-1).engajamento - points[0].engajamento : 0 };
+        })
+        .sort((a, b) => Math.abs(b.change) - Math.abs(a.change))
+        .slice(0, 3),
+    [selected, period]
+  );
+  const client = useMemo(
+    () => (dataset?.clientes || []).find(c => selectedTenantId === 'todos' || c.tenantId === selectedTenantId),
+    [dataset?.clientes, selectedTenantId]
+  );
+  const events = useMemo(
+    () => [...(client?.eventos || [])].sort((a, b) => new Date(b.data) - new Date(a.data)).slice(0, 3),
+    [client]
+  );
+  const openClient = () => {
+    if (!client) return;
+    if (onOpenClient) onOpenClient(client);
+    else {
+      onSelectTenant(client.tenantId);
+      onNavigateTab('historico-clientes');
+    }
+  };
   const deltaEngagement = series.length > 1
     ? Number((series.at(-1).engajamento - series[0].engajamento).toFixed(1))
     : 0;
-  const metrics = [
-    { title: 'Exposição a risco', rawValue: total ? (risk / total) * 100 : 0, isPercent: true, note: formatarNumero(risk) + ' contas sob risco', color: themeTokens.statusCritical, tone: 'negative' },
-    { title: 'Conversão do funil', rawValue: conversion, isPercent: true, note: '90 dias · tarefas', color: themeTokens.brandCyan },
-    { title: 'Engajamento médio', rawValue: engagement, isPercent: true, note: (deltaEngagement > 0 ? '+' : '') + deltaEngagement.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' p.p.', trend: deltaEngagement, color: themeTokens.brandPrimary },
-    { title: 'Carteira ativa', rawValue: total, isPercent: false, note: selected.length + (selected.length === 1 ? ' regional' : ' regionais'), color: themeTokens.textSecondary }
-  ];
+  const metrics = useMemo(
+    () => [
+      { title: 'Exposição a risco', rawValue: total ? (risk / total) * 100 : 0, isPercent: true, note: formatarNumero(risk) + ' contas sob risco', color: themeTokens.statusCritical, tone: 'negative' },
+      { title: 'Conversão do funil', rawValue: conversion, isPercent: true, note: '90 dias · tarefas', color: themeTokens.brandCyan },
+      { title: 'Engajamento médio', rawValue: engagement, isPercent: true, note: (deltaEngagement > 0 ? '+' : '') + deltaEngagement.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' p.p.', trend: deltaEngagement, color: themeTokens.brandPrimary },
+      { title: 'Carteira ativa', rawValue: total, isPercent: false, note: selected.length + (selected.length === 1 ? ' regional' : ' regionais'), color: themeTokens.textSecondary }
+    ],
+    [total, risk, conversion, engagement, deltaEngagement, selected.length, themeTokens]
+  );
+  if (!selected.length) return <Empty description="Nenhuma unidade encontrada." />;
   return <div className={`executive-dashboard${client ? '' : ' executive-dashboard--without-client'}${viewMode === 'unidades' ? ' executive-dashboard--unidades' : ''}`}>
     <div className="executive-heading-controls">
       <SegmentedPill
