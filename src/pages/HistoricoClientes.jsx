@@ -122,6 +122,13 @@ export default function HistoricoClientes({
   const [filtroCategoriaEvento, setFiltroCategoriaEvento] = useState('todos');
   const [activePieSlice, setActivePieSlice] = useState(-1);
 
+  useEffect(() => {
+    if (initialClientId) {
+      setSelectedClienteId(initialClientId);
+      setJourneyFocusRequest((request) => request + 1);
+    }
+  }, [initialClientId]);
+
   const pieSliceRenderer = usePieSliceRenderer(activePieSlice, eventosDonutReset.tooltipProps.active === false, 'index');
   useEffect(() => {
     if (clientesVisiveis.length > 0) {

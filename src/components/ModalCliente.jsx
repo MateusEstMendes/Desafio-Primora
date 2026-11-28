@@ -67,6 +67,7 @@ export default function ModalCliente({
       okText={isEdit ? 'Salvar Alterações' : 'Criar Cliente'}
       cancelText="Cancelar"
       destroyOnHidden
+      forceRender
       width={600}
       okButtonProps={{ style: { fontWeight: 600 } }}
     >

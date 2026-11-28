@@ -67,6 +67,7 @@ export default function ModalEvento({
       okText={isEdit ? 'Salvar Evento' : 'Registrar Evento'}
       cancelText="Cancelar"
       destroyOnHidden
+      forceRender
       width={580}
       okButtonProps={{ style: { fontWeight: 600 } }}
     >

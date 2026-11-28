@@ -28,9 +28,11 @@ export default function ModalAuthSupabase({
     if (open) {
       setErro(null);
       setAviso(null);
-      form.resetFields();
+      if (!sessao && authDisponivel) {
+        form.resetFields();
+      }
     }
-  }, [open, form]);
+  }, [open, sessao, authDisponivel, form]);
 
   const handleSubmit = async () => {
     setErro(null);

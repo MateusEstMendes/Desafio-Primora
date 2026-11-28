@@ -5,6 +5,7 @@ import { PlusOutlined, DeleteOutlined, CalendarOutlined, HeartOutlined, EditOutl
 
 const MESES_ABREV = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function sugerirProximoPeriodo(historico = []) {
   if (!historico || !historico.length) return 'Nov/2026';
   const ultimo = historico[historico.length - 1]?.periodo || '';
@@ -190,6 +191,7 @@ export default function ModalHistoricoMeses({
       ]}
       afterOpenChange={(isOpen) => isOpen && handleOpenModal()}
       destroyOnHidden
+      forceRender
       width={640}
     >
       <div style={{ padding: '8px 0' }}>

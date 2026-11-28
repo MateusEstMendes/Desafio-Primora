@@ -346,7 +346,14 @@ export default function Comparativo({
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
           <span>Risco Bruto</span>
           <Tooltip title="Soma de Risco + Crítico em quantidade absoluta de contas.">
-            <InfoCircleOutlined style={{ color: 'var(--text-muted)' }} />
+            <span
+              tabIndex={0}
+              role="img"
+              aria-label="Informação sobre Risco Bruto: Soma de Risco + Crítico em quantidade absoluta de contas."
+              style={{ display: 'inline-flex', cursor: 'help' }}
+            >
+              <InfoCircleOutlined style={{ color: 'var(--text-muted)' }} />
+            </span>
           </Tooltip>
         </span>
       ),
@@ -369,7 +376,14 @@ export default function Comparativo({
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
           <span>Taxa de Risco (%)</span>
           <Tooltip title="Fórmula: ((Risco + Crítico) / Carteira Total) × 100.">
-            <InfoCircleOutlined style={{ color: 'var(--text-muted)' }} />
+            <span
+              tabIndex={0}
+              role="img"
+              aria-label="Informação sobre Taxa de Risco (%): Fórmula ((Risco + Crítico) / Carteira Total) × 100."
+              style={{ display: 'inline-flex', cursor: 'help' }}
+            >
+              <InfoCircleOutlined style={{ color: 'var(--text-muted)' }} />
+            </span>
           </Tooltip>
         </span>
       ),

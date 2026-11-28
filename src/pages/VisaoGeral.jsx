@@ -231,7 +231,7 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
       </section>
     ) : (
       <>
-    <ExecutivePanel className="reference-panel pulse-panel" delay={0.14} tabIndex={0} aria-labelledby="pulse-title">
+    <ExecutivePanel className="reference-panel pulse-panel" delay={0.14} tabIndex={isMobile ? undefined : 0} aria-labelledby="pulse-title">
       <h2 id="pulse-title">Pulso da operação</h2>
       {[
         { key: 'engajamento', label: 'Tendência de engajamento', isPercent: true, color: themeTokens.brandPrimary },
@@ -262,7 +262,7 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
       </div>
     </ExecutivePanel>
     <div className="reference-middle-grid">
-      <section className="reference-panel territories-panel" tabIndex={0} aria-labelledby="territories-title">
+      <section className="reference-panel territories-panel" tabIndex={isMobile ? undefined : 0} aria-labelledby="territories-title">
         <div className="reference-panel-heading">
           <h2 id="territories-title">{distributionView === 'regioes' ? 'Distribuição da carteira' : 'Saúde da carteira'}</h2>
           <SegmentedPill
@@ -345,7 +345,7 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
         <p className="chart-context">Total: {formatarNumero(nationalTotal)} contas · toque em uma regional para filtrar.</p>
       )}
       </section>
-      <section className="reference-panel changes-panel" tabIndex={0} aria-labelledby="changes-title"><div className="reference-panel-heading"><h2 id="changes-title">Maiores mudanças</h2></div>
+      <section className="reference-panel changes-panel" tabIndex={isMobile ? undefined : 0} aria-labelledby="changes-title"><div className="reference-panel-heading"><h2 id="changes-title">Maiores mudanças</h2></div>
         {changes.map(t => {
           const tone = getTrendTone(t.change);
           const color = tone === 'positive' ? themeTokens.statusSuccess : tone === 'negative' ? themeTokens.statusCritical : themeTokens.textMuted;
@@ -362,7 +362,7 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
         <p className="chart-context">Variação do engajamento no período.</p>
       </section>
     </div>
-    {client && <section className="reference-panel company-panel" tabIndex={0} aria-labelledby="company-title"><button type="button" className="company-heading" onClick={openClient}><div><h2 id="company-title">Empresa em foco</h2><p>{client.nome}<span className="company-region">{tenants.find(t => t.id === client.tenantId)?.regiao}</span></p></div><span className={'mobile-focus-score ' + (client.scoreSaudeAtual >= 70 ? 'is-positive' : 'is-negative')}>{client.scoreSaudeAtual}/100</span><RightOutlined /></button>
+    {client && <section className="reference-panel company-panel" tabIndex={isMobile ? undefined : 0} aria-labelledby="company-title"><button type="button" className="company-heading" onClick={openClient}><div><h2 id="company-title">Empresa em foco</h2><p>{client.nome}<span className="company-region">{tenants.find(t => t.id === client.tenantId)?.regiao}</span></p></div><span className={'mobile-focus-score ' + (client.scoreSaudeAtual >= 70 ? 'is-positive' : 'is-negative')}>{client.scoreSaudeAtual}/100</span><RightOutlined /></button>
       {!isMobile && <div className="company-details"><Sparkline data={client.historicoScore || []} dataKey="score" color={themeTokens.brandPrimary} label="Score de saúde" full themeTokens={themeTokens} /><div className="company-facts"><div className="company-metrics"><div className="score-ring" style={{ '--score': Math.min(100, Math.max(0, client.scoreSaudeAtual)) + '%' }}><strong>{client.scoreSaudeAtual}</strong></div><div><span>Score da conta</span><strong>{client.scoreSaudeAtual}/100</strong></div><div><span>Ticket médio</span><strong>{client.ticketMedioMensal}</strong></div></div><ul>{events.map(e => <li key={e.id}><span className="territory-dot" style={{ background: e.categoria === 'sucesso' ? themeTokens.statusSuccess : themeTokens.brandCyan }} /><span>{e.tipo}</span><time dateTime={e.data}>{new Date(e.data).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</time></li>)}</ul></div></div>}
     </section>}
       </>

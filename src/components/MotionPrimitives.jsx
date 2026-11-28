@@ -2,8 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { m, animate, useReducedMotion } from 'motion/react';
 import { CHART_TIMING } from '../utils/chartMotion';
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const EXECUTIVE_EASE = [0.16, 1, 0.3, 1];
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const PILL_TRANSITION = { type: 'tween', duration: CHART_TIMING.navigation / 1000, ease: EXECUTIVE_EASE };
 
 export function PageTransition({ children, pageKey }) {

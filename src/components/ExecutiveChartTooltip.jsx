@@ -24,6 +24,7 @@ function AnimatedPieSlice({ expanded, motionState, ...props }) {
 
 // Guardar o raio fora da Shape preserva o estado visível mesmo quando o
 // Recharts troca o wrapper interno de uma fatia ativa/inativa.
+// eslint-disable-next-line react-refresh/only-export-components
 export function usePieSliceRenderer(selectedKey, dismissed = false, keyField = 'id') {
   const offsets = useRef(new Map());
   return props => {
