@@ -60,7 +60,7 @@ export default function ModalHistoricoMeses({
       // Prepara o formulário para o mês seguinte
       const novoProximo = sugerirProximoPeriodo([...historico, { periodo: values.periodo, score: values.score }]);
       form.setFieldsValue({ periodo: novoProximo });
-    } catch (err) {
+    } catch (_err) {
       // Validação falhou
     }
   };
@@ -97,11 +97,20 @@ export default function ModalHistoricoMeses({
                 onChange={setEditingScore}
                 style={{ width: 70 }}
               />
-              <Button size="small" type="primary" onClick={() => handleSaveEdit(r.periodo)}>
-                OK
+              <Button
+                size="small"
+                type="primary"
+                onClick={() => handleSaveEdit(r.periodo)}
+                aria-label={`Salvar novo score de ${r.periodo}`}
+              >
+                Salvar
               </Button>
-              <Button size="small" onClick={() => setEditingPeriodo(null)}>
-                X
+              <Button
+                size="small"
+                onClick={() => setEditingPeriodo(null)}
+                aria-label={`Cancelar edição de ${r.periodo}`}
+              >
+                Cancelar
               </Button>
             </div>
           );
@@ -137,6 +146,7 @@ export default function ModalHistoricoMeses({
                 setEditingScore(r.score);
               }}
               title="Editar pontuação deste mês"
+              aria-label={`Editar pontuação de ${r.periodo}`}
             />
           )}
           <Popconfirm
@@ -150,7 +160,13 @@ export default function ModalHistoricoMeses({
               toast.success(`Mês ${r.periodo} removido do histórico.`);
             }}
           >
-            <Button size="small" danger icon={<DeleteOutlined />} title="Excluir período" />
+            <Button
+              size="small"
+              danger
+              icon={<DeleteOutlined />}
+              title="Excluir período"
+              aria-label={`Excluir período ${r.periodo}`}
+            />
           </Popconfirm>
         </div>
       )
@@ -200,7 +216,25 @@ export default function ModalHistoricoMeses({
               <Form.Item
                 name="periodo"
                 label="Mês / Período (Ex: Nov/2026)"
-                rules={[{ required: true, message: 'Informe o período (ex: Nov/2026).' }]}
+                rules={[
+                  { required: true, message: 'Informe o período (ex: Nov/2026).' },
+                  {
+                    pattern: /^(Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out|Nov|Dez)\/\d{4}$/i,
+                    message: 'Use o formato MMM/AAAA (ex: Nov/2026).'
+                  },
+                  {
+                    validator: (_, val) => {
+                      const norm = String(val || '').trim().toLowerCase();
+                      if (!norm) return Promise.resolve();
+                      const existe = historico.some(
+                        (item) => String(item.periodo || '').trim().toLowerCase() === norm
+                      );
+                      return existe
+                        ? Promise.reject(new Error('Este período já existe na série histórica.'))
+                        : Promise.resolve();
+                    }
+                  }
+                ]}
               >
                 <Input placeholder="Ex: Nov/2026" />
               </Form.Item>

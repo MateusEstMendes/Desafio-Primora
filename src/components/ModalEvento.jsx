@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Modal, Form, Input, Select, DatePicker, Row, Col } from 'antd';
-import { TagOutlined, CalendarOutlined, FileTextOutlined, DollarOutlined } from '@ant-design/icons';
+import { TagOutlined, DollarOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 
 const CATEGORIAS_EVENTO = [
@@ -37,9 +37,7 @@ export default function ModalEvento({
         form.resetFields();
         form.setFieldsValue({
           categoria: 'comercial',
-          data: dayjs(),
-          tipo: 'Reunião de Alinhamento Trimestral',
-          descricao: 'Reunião executiva de alinhamento com a diretoria do cliente para avaliação de resultados.'
+          data: dayjs()
         });
       }
     }
@@ -48,12 +46,14 @@ export default function ModalEvento({
   const handleOk = async () => {
     try {
       const values = await form.validateFields();
-      onSubmit({
-        ...values,
-        data: values.data ? values.data.toISOString() : new Date().toISOString()
-      });
+      await Promise.resolve(
+        onSubmit({
+          ...values,
+          data: values.data ? values.data.toISOString() : new Date().toISOString()
+        })
+      );
       onClose();
-    } catch (err) {
+    } catch (_err) {
       // Validação falhou
     }
   };

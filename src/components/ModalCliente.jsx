@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Modal, Form, Input, InputNumber, Select, Row, Col } from 'antd';
-import { UserOutlined, ShopOutlined, DollarOutlined, ClockCircleOutlined, HeartOutlined } from '@ant-design/icons';
+import { UserOutlined, DollarOutlined, ClockCircleOutlined, HeartOutlined } from '@ant-design/icons';
 
 const SEGMENTOS_SUGERIDOS = [
   'Varejo Alimentício',
@@ -42,9 +42,7 @@ export default function ModalCliente({
         form.setFieldsValue({
           tenantId: defaultTenantId || tenants[0]?.id || 'tenant-sudeste',
           tempoContratoMeses: 12,
-          scoreSaudeAtual: 80,
-          ticketMedioMensal: 'R$ 35.000 / mês',
-          segmento: 'Varejo Alimentício'
+          scoreSaudeAtual: 80
         });
       }
     }
@@ -53,9 +51,9 @@ export default function ModalCliente({
   const handleOk = async () => {
     try {
       const values = await form.validateFields();
-      onSubmit(values);
+      await Promise.resolve(onSubmit(values));
       onClose();
-    } catch (err) {
+    } catch (_err) {
       // Validação falhou, o Form do AntD mostra os erros nos campos
     }
   };
