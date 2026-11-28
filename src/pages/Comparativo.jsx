@@ -322,7 +322,7 @@ export default function Comparativo({
         <div className="tabular-nums">
           <strong style={{ color: 'var(--status-critical-text)' }}>{formatarNumero(risco)}</strong>
           <span style={{ fontSize: 11, color: 'var(--text-muted)', marginLeft: 4 }}>
-            ({record.saudeCarteira?.risco}R + {record.saudeCarteira?.critico}C)
+            ({record.saudeCarteira?.risco} risco · {record.saudeCarteira?.critico} crítico)
           </span>
         </div>
       )
@@ -330,7 +330,7 @@ export default function Comparativo({
     {
       title: (
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-          <span>Taxa Prop. (%)</span>
+          <span>Taxa de Risco (%)</span>
           <Tooltip title="Fórmula: ((Risco + Crítico) / Carteira Total) × 100.">
             <InfoCircleOutlined style={{ color: 'var(--text-muted)' }} />
           </Tooltip>
@@ -374,7 +374,7 @@ export default function Comparativo({
       )
     },
     {
-      title: 'Engaj.',
+      title: 'Engajamento',
       dataIndex: 'engajamentoMedio',
       key: 'engajamentoMedio',
       width: 100,
@@ -972,7 +972,7 @@ export default function Comparativo({
                         {formatarNumero(record.riscoAbsolutoCalculado)}
                       </span>
                       <span className="mobile-kpi-sub">
-                        {record.saudeCarteira?.risco}R + {record.saudeCarteira?.critico}C
+                        {record.saudeCarteira?.risco} risco · {record.saudeCarteira?.critico} crítico
                       </span>
                     </div>
                   </div>

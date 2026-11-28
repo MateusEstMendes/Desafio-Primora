@@ -131,7 +131,7 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
       />
       {viewMode === 'consolidado' && (
         <div className="period-control" role="group" aria-label="Período das tendências">
-          {[{ value: 1, label: '30 dias' }, { value: 3, label: '90 dias' }, { value: 6, label: '6 meses' }].map(p => {
+          {[{ value: 2, label: '2 meses' }, { value: 3, label: '90 dias' }, { value: 6, label: '6 meses' }].map(p => {
             const isActive = period === p.value;
             return (
               <button type="button" key={p.value} aria-pressed={isActive} onClick={() => setPeriod(p.value)}>
@@ -177,7 +177,7 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
           <Sparkline data={series} dataKey={row.key} color={row.color} label={row.label} isPercent={row.isPercent} themeTokens={themeTokens} />
         </div>
       ))}
-      <p className="chart-context">Histórico de engajamento e conversão · {period === 1 ? 'Último mês vs. anterior' : 'Últimas ' + period + ' amostras mensais'} ({series[0]?.mes} a {series.at(-1)?.mes}).</p>
+      <p className="chart-context">Histórico de engajamento e conversão · {period === 2 ? 'Últimas 2 amostras mensais' : 'Últimas ' + period + ' amostras mensais'} ({series[0]?.mes} a {series.at(-1)?.mes}).</p>
       <div className="funnel-stages-strip" aria-label="Funil de tarefas comerciais em 3 estágios">
         {[
           { step: '1. Geradas', value: funnel.gerada, pct: funnel.gerada > 0 ? 100 : 0, color: themeTokens.brandPrimary },

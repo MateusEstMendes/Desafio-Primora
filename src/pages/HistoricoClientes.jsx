@@ -478,7 +478,7 @@ export default function HistoricoClientes({
                   icon={<DeleteOutlined />}
                   style={{ borderRadius: 6 }}
                 >
-                  Excluir Conta
+                  Desativar Conta
                 </Button>
               </Popconfirm>
             </div>
@@ -540,7 +540,7 @@ export default function HistoricoClientes({
               {
                 title: 'Ticket médio mensal',
                 displayValue: clienteSelecionado.ticketMedioMensal || '—',
-                note: (clienteSelecionado.unidadeNome || '').replace('Unidade ', ''),
+                note: clienteSelecionado.segmento || 'Contrato recorrente',
                 color: themeTokens.brandPrimary
               }
             ]}
