@@ -22,23 +22,14 @@
 .pulse-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 12px; border-top: 1px solid var(--border-subtle); padding: 14px 0 0; }
 .signal-label { display: flex; align-items: center; gap: 10px; color: var(--text-primary); font-size: 13px; font-weight: 500; line-height: 1.5; }
 .signal-label::before { content: ''; display: inline-block; width: 6px; height: 6px; flex-shrink: 0; background: var(--metric-accent); border-radius: 50%; }
-.pulse-row > strong { font-size: 26px; letter-spacing: -.03em; font-weight: 600; }
 .reference-spark { min-width: 0; width: 100%; height: 44px; }
 .pulse-row .reference-spark { grid-column: 1 / -1; height: 42px; }
 .chart-context { margin: 12px 0 0; }
 .reference-middle-grid { display: grid; gap: 12px; min-width: 0; }
-.reference-territories { display: grid; grid-template-columns: minmax(100px, .85fr) minmax(0, 1.35fr); align-items: center; gap: 16px; }
 .reference-donut { position: relative; width: 100%; aspect-ratio: 1; max-width: 176px; justify-self: center; overflow: visible; }
 .reference-donut .recharts-responsive-container, .reference-donut .recharts-wrapper, .reference-donut .recharts-surface { overflow: visible !important; }
 .reference-donut .recharts-tooltip-wrapper { z-index: 100 !important; pointer-events: none; }
-.territory-list { min-width: 0; }
-.territory-list button { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 7px; color: var(--text-primary); background: transparent; border: 0; border-bottom: 1px solid var(--border-subtle); font: 400 12px/1.5 var(--font-suisse-intl); text-align: left; cursor: pointer; border-radius: 6px; }
-.territory-list button:last-child { border-bottom: 0; }
-.territory-list button:hover { background: var(--bg-elevated); }
-.territory-list button[aria-pressed='true'] { color: var(--brand-primary); background: var(--brand-primary-soft); }
-.territory-list button strong { font-weight: 600; }
 .territory-dot { width: 8px; height: 8px; display: inline-block; border-radius: 50%; flex-shrink: 0; }
-.period-badge { color: var(--text-secondary); background: var(--bg-elevated); border: 0; box-shadow: var(--shadow-card); border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 500; white-space: nowrap; }
 .change-row { display: grid; grid-template-columns: minmax(86px, .9fr) minmax(35px, 1.3fr) auto; align-items: center; gap: 12px; border-bottom: 1px solid var(--border-subtle); padding: 6px 0; }
 .change-row .signal-label { border: 0; padding: 0; min-height: 44px; background: transparent; text-align: left; cursor: pointer; font: 500 12px/1.5 var(--font-suisse-intl); }
 .change-row > strong { font-size: 21px; white-space: nowrap; font-weight: 600; }
@@ -150,9 +141,7 @@
   .executive-dashboard .horizontal-bar-row { gap: 4px; padding-block: 4px; }
   .executive-dashboard .pulse-row .reference-spark { height: 28px; }
   .executive-dashboard .chart-context { margin-top: 6px; }
-  .executive-dashboard .reference-territories { gap: 12px; }
   .executive-dashboard .reference-donut { max-width: 124px; }
-  .executive-dashboard .territory-list button { min-height: 30px; padding: 4px 5px; }
   .executive-dashboard .change-row { padding: 2px 0; gap: 8px; }
   .executive-dashboard .change-row .signal-label { min-height: 34px; }
   .executive-dashboard .change-row .reference-spark { height: 30px; }
@@ -179,20 +168,6 @@
 .funnel-stage-head small { font-weight: 400; color: var(--text-muted); }
 .funnel-stage-track { height: 5px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
 .funnel-stage-fill { height: 100%; border-radius: 999px; transition: width 220ms ease-out; }
-
-.health-legend-row {
-  display: grid;
-  grid-template-columns: 8px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  min-height: 32px;
-  padding: 4px 6px;
-  font: 400 12px/1.4 var(--font-suisse-intl);
-  color: var(--text-primary);
-  border-bottom: 1px solid var(--border-subtle);
-}
-.health-legend-row:last-child { border-bottom: 0; }
-.health-legend-row strong { font-weight: 600; font-size: 11.5px; }
 
 .health-stacked-strip { margin-top: 8px; }
 .health-stacked-bar { display: flex; height: 6px; border-radius: 999px; overflow: hidden; background: var(--bg-subtle); gap: 1px; }

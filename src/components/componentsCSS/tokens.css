@@ -17,12 +17,6 @@
   --leading-body: 1.5;
   --text-subheading: 18px;
   --leading-subheading: 1.5;
-  --text-heading-lg: 38px;
-  --leading-heading-lg: 0.9;
-  --text-display-sm: 80px;
-  --leading-display-sm: 1;
-  --text-display: 96px;
-  --leading-display: 0.9;
 
   /* Spacing & Layout (DESIGN.md) */
   --spacing-unit: 4px;
@@ -35,27 +29,19 @@
   --spacing-32: 32px;
   --spacing-40: 40px;
   --spacing-48: 48px;
-  --spacing-60: 60px;
-  --spacing-68: 68px;
-  --spacing-80: 80px;
-  --spacing-100: 100px;
 
   --page-max-width: 1200px;
   --section-gap: 48px;
-  --card-padding: 32px;
+  --card-padding: 24px;
   --element-gap: 12px;
 
-  /* Named Radii (DESIGN.md) */
+  /* Named Radii (DESIGN.md: 16px cards, 8-12px controls) */
   --radius-cards: 16px;
   --radius-inputs: 8px;
   --radius-buttons: 8px;
   --radius-navitems: 8px;
   --radius-statblocks: 16px;
   --radius-pillbuttons: 9999px;
-  --radius-featurecards: 30px;
-  --radius-categorytiles: 30px;
-  --radius-full: 1440px;
-
 }
 
 /* ==========================================================================
@@ -75,15 +61,13 @@
 /* Ergonomia Tátil: Neutralização de efeitos :hover persistentes em telas de toque */
 @media (hover: none) and (pointer: coarse) {
   .flat-card:hover,
-  .client-tab-item:hover,
-  .client-mini-card:hover,
-  .kpi-ant-card:hover {
+  .client-mini-card:hover {
     transform: none !important;
   }
 }
 
 /* ==========================================================================
-   SURFACES & CARDS (DESIGN.md: Flat Gallery Stepping, 16px-30px Radius)
+   SURFACES & CARDS (DESIGN.md: 16px Radius, Neutral Surface, Theme Shadow)
    ========================================================================== */
 
 .flat-card {
@@ -91,18 +75,16 @@
   border: none;
   box-shadow: var(--shadow-card);
   border-radius: var(--radius-cards);
-  padding: 28px 32px;
+  padding: 20px;
   transition: box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (max-width: 767px) {
   .flat-card {
-    padding: 16px 12px !important;
-    border-radius: 12px !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
+    padding: 16px;
+    border-radius: var(--radius-cards);
+    width: 100%;
+    box-sizing: border-box;
   }
 }
 
@@ -111,63 +93,54 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 16px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--border-default);
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
   flex-wrap: wrap;
 }
 
 .flat-card-title {
-  font-family: var(--font-lyon-display);
-  font-size: 28px;
-  font-weight: 300;
-  color: var(--text-cloud);
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 650;
+  color: var(--text-primary);
+  line-height: 1.4;
+  letter-spacing: -0.025em;
   margin: 0;
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.flat-section-eyebrow {
-  font-family: var(--font-roboto-mono);
-  font-size: 11px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--text-secondary);
-  display: block;
-}
-
-/* Ghost Outline Button (DESIGN.md) */
+/* Action Button (DESIGN.md: 8px radius, neutral elevation) */
 .flat-action-btn {
-  height: 34px;
-  padding: 0 14px;
-  border-radius: 8px;
+  min-height: 44px;
+  height: auto;
+  padding: 9px 14px;
+  border-radius: var(--radius-buttons);
   border: 0;
   box-shadow: var(--shadow-card);
   background-color: transparent;
   color: var(--text-primary);
-  font-family: var(--font-roboto-mono);
-  font-size: 11px;
+  font-family: var(--font-suisse-intl);
+  font-size: 12px;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
-[data-theme="light"] .flat-action-btn {
-  border-color: var(--border-default);
+.flat-action-btn:active {
+  transform: scale(0.98);
 }
 
-.flat-action-btn:hover {
-  border-color: var(--brand-primary);
-  background-color: var(--brand-primary);
-  color: #ffffff;
+@media (hover: hover) {
+  .flat-action-btn:hover {
+    background-color: var(--brand-primary-soft);
+    color: var(--brand-primary);
+  }
 }
 
 /* Focus & Accessibility */
@@ -177,7 +150,7 @@
 }
 
 /* ==========================================================================
-   BADGES, DOTS & DELTAS (Roboto Mono Uppercase)
+   BADGES & DOTS
    ========================================================================== */
 
 .geo-dot {
@@ -204,24 +177,15 @@
   background-color: var(--status-success);
 }
 
-.geo-dot--brand {
-  background-color: var(--brand-primary);
-}
-
-.geo-dot--cyan {
-  background-color: var(--brand-cyan);
-}
-
 .geo-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px;
-  font-family: var(--font-roboto-mono);
+  padding: 4px 9px;
+  font-family: var(--font-suisse-intl);
   font-size: 11px;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  line-height: 1.5;
   border-radius: 9999px;
   border: 1px solid var(--border-strong);
   background-color: var(--bg-subtle);
@@ -260,51 +224,24 @@
   border-color: var(--brand-primary-border);
 }
 
-[data-theme="light"] .geo-badge--brand {
-  color: var(--brand-primary);
-}
-
 .geo-badge--cyan {
   background-color: var(--brand-cyan-soft);
   color: var(--brand-cyan-text);
   border-color: var(--brand-cyan-border);
 }
 
-.geo-delta {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-family: var(--font-roboto-mono);
-  font-size: 11px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-.geo-delta--positive {
-  color: var(--status-success-text);
-}
-
-.geo-delta--negative {
-  color: var(--status-critical-text);
-}
-
-.geo-delta--neutral {
-  color: var(--text-muted);
-}
-
 .badge-novo-cliente {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  background-color: rgba(0, 179, 221, 0.16);
-  border: 1px solid rgba(0, 179, 221, 0.45);
-  color: var(--brand-cyan, #00b3dd);
+  gap: 5px;
+  background-color: var(--brand-cyan-soft);
+  border: 0;
+  box-shadow: var(--shadow-card);
+  color: var(--brand-cyan-text);
   font-family: var(--font-roboto-mono);
   font-size: 10px;
   font-weight: 600;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 9999px;
   text-transform: uppercase;
   letter-spacing: 0.06em;

@@ -40,11 +40,18 @@
         min-height: 100dvh;
         max-width: 100vw;
         overflow-x: clip;
-        background-color: var(--bg-canvas, #f4f6fa);
+        background-color: var(--bg-canvas, #fafbfd);
         color: var(--text-primary, #17243b);
         font-family: var(--font-suisse-intl);
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
+        scrollbar-color: var(--border-default, #d0d5dd) transparent;
+        scrollbar-width: thin;
+      }
+
+      ::selection {
+        background-color: var(--brand-primary-soft, #edf3ff);
+        color: var(--brand-primary, #2563eb);
       }
 
       /* Sombras sutis executivas em cards e superfícies (sem bordas 1px pesadas) */
@@ -60,14 +67,8 @@
       .ant-table-cell,
       table td,
       table th,
-      .metric-value,
-      .kpi-ledger-number,
-      .funnel-mini-stat-val,
-      .donut-center-value,
-      .client-tab-score,
       .client-mini-score-val,
-      .account-ledger-val,
-      .exec-item-metric-val {
+      .account-ledger-val {
         font-family: var(--font-suisse-intl) !important;
         font-variant-numeric: tabular-nums lining-nums !important;
         font-feature-settings: "tnum" 1, "lnum" 1 !important;
@@ -78,8 +79,6 @@
       a,
       input,
       select,
-      .touch-target,
-      .flat-interactive,
       .ant-btn,
       .ant-select-selector,
       .ant-radio-button-wrapper {
@@ -131,7 +130,7 @@
         max-inline-size: 100%;
         container-type: inline-size;
         border: none;
-        border-radius: 14px;
+        border-radius: 16px;
         background-color: var(--bg-surface);
         box-shadow: var(--shadow-card);
       }

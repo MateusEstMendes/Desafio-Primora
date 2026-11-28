@@ -148,22 +148,6 @@
   }
 }
 
-@media (max-width: 480px) {
-  .comparativo-clients-header .segmented-pill {
-    max-width: 100%;
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    scrollbar-width: none;
-  }
-  .comparativo-clients-header .segmented-pill::-webkit-scrollbar {
-    display: none;
-  }
-  .comparativo-clients-header .segmented-pill button {
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-}
-
 @media (max-width: 767px) {
   .app-main-content {
     padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
