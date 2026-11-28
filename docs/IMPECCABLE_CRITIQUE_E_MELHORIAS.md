@@ -254,5 +254,51 @@ Execute os comandos abaixo em sequência para resolver todos os achados de forma
 - **Chunk `antd` (`1.040,25 kB`):** Avaliar no futuro a redução de componentes pesados do Ant Design (ou substituição gradual) se houver meta de reduzir ainda mais o bundle compartilhado.
 - **Rascunho em modais (`destroyOnHidden`):** Caso deseje preservar rascunhos em fechamento acidental de `ModalCliente`/`ModalEvento`, considerar confirmação antes de descartar campos sujos.
 
+---
+
+## 8. Ciclo 4 — Re-auditoria Mobile & Desktop Pós-`b0150cf` (Alinhamento 100% com `DESIGN.md`)
+
+> **Método:** Dual-agent (`A: 3ed593fc-3de8-45f2-9cea-f646159dd254` · `B: 54365eb4-ba91-47e3-96b6-b2bb2af4596c`)  
+> **Foco:** Revisão completa de Mobile (`<768px` e tablets `768px–1023px`) e Desktop (`≥1024px`, `1024×720`, `1366×768`, `1440×900`) após as alterações do commit `b0150cf`, garantindo conformidade estrita com `DESIGN.md` (linhas 1–103).
+
+### Achados Resolvidos no Ciclo 4 (por Skill Impeccable)
+
+1. **`/impeccable harden` (`3bc726b`)**
+   - **WAI-ARIA `radiogroup` no `SegmentedPill.jsx`:** Implementado roving `tabIndex={isTabStop ? 0 : -1}` e navegação completa por teclado (`ArrowRight`, `ArrowDown`, `ArrowLeft`, `ArrowUp`, `Home`, `End`), reduzindo 7 paradas de `Tab` no filtro da linha do tempo para 1 parada com seleção por setas.
+   - **Sincronização de `initialClientId` na Jornada (`HistoricoClientes.jsx`):** Adicionado `useEffect` para atualizar `selectedClienteId` e rolar/focar a conta ao selecionar um cliente via `CommandPalette` (`Ctrl+K`) mesmo quando o usuário já está na aba `Jornada de Clientes`.
+   - **Tooltips de fórmula acessíveis por teclado (`Comparativo.jsx`):** Adicionado `tabIndex={0}`, `role="img"` e `aria-label` nos ícones `<InfoCircleOutlined />` dos cabeçalhos `Risco Bruto` e `Taxa de Risco (%)`.
+   - **Eliminação de avisos `useForm` e `npm run lint` 100% limpo:** Adicionado `forceRender` em `ModalCliente`, `ModalEvento` e `ModalHistoricoMeses` e guarda `!sessao && authDisponivel` em `ModalAuthSupabase`; configurado `eslint.config.js` para ignorar `.github` e `testes-front` (**0 erros e 0 avisos** em `npm run lint`).
+   - **Foco em painéis de `VisaoGeral.jsx`:** Removido `tabIndex={0}` inerte no mobile (`isMobile ? undefined : 0`), mantendo foco apenas no modo desktop.
+
+2. **`/impeccable colorize` & `/impeccable clarify` (`b14aa26`)**
+   - **Unificação das faixas e cores de Score (`DESIGN.md:11`):** Criado helper `getScoreBandTokens(score, themeTokens)` em `src/utils/themeTokens.js` (`≥70` Saudável/verde, `40–69` Mediano/âmbar, `<40` Crítico/vermelho, com `40` incluído em Mediano).
+   - **Badge mobile e anel desktop em `VisaoGeral.jsx`:** Corrigido `.mobile-focus-score` para suportar `is-warning` (âmbar) na faixa `40–69` (antes exibia vermelho) e conectado `--score-color` no `.score-ring` desktop à cor da faixa do score.
+   - **Consistência de rótulos e linha de referência `y=40`:** Alinhado `40–69` como **Mediano** em `ModalCliente.jsx` e `ModalHistoricoMeses.jsx`, ajustada a linha `ReferenceLine y={40}` em `HistoricoClientes.jsx` para âmbar (`statusWarning`), enriquecida a seção *"Vetores de composição do Score"* no Drawer `Visão 360` (`ClientDirectory.jsx`) com variação acumulada e tempo de contrato, e reconciliado `DESIGN.md:96` (Nordeste violeta e Centro-Oeste azul-celeste).
+
+3. **`/impeccable layout` & `/impeccable adapt` (`f270aab`)**
+   - **Breakpoint de altura desktop (`DESIGN.md:48`):** Ajustado `@media (min-width: 1024px) and (min-height: 860px)` para `min-height: 720px` em `VisaoGeral.css`, habilitando o layout executivo sem rolagem externa em `1024×720` e `1366×768`.
+   - **Coluna fantasma de 90px em `Pulso da operação`:** Removida a 3ª coluna vazia (`90px`) de `.pulse-row` no desktop (`VisaoGeral.css:60`) e corrigida a largura de `.horizontal-bar-row` (`calc(100% + 16px)` com `margin: 0 -8px`).
+   - **Sincronização de breakpoints Mobile/Tablet/Desktop (`1023px` / `1024px`):** Corrigido `@media (max-width: 1024px)` para `max-width: 1023px` em `HistoricoClientes.css`, alinhado o dropdown mobile do `ScopeSelector.css` (`left: 0; right: 0; width: 100%`), tornado `.exec-segmented` rolável horizontalmente sem quebra em múltiplas linhas no mobile (`ReferenceSystem.css`), garantido `min-height: 44px` em telas `<1024px` e `pointer: coarse`, e tornado `ModalHistoricoMeses` e `ModalLixeira` responsivos com `scroll={{ x: 'max-content' }}`.
+
+4. **`/impeccable distill` & `/impeccable animate` (`a10cc7e`)**
+   - **Limpeza de ~275 linhas de CSS morto e duplicado:** Removidas classes legadas não utilizadas (`.minimal-timeline*`, `.client-footer-actions-bar*`, `.reference-territories`, `.territory-list*`, `.health-legend-row*`, `.reference-donut-label*`, `.comparativo-table`, `.segmented-pill`) em `tokens.css`, `ReferenceSystem.css`, `VisaoGeral.css`, `Comparativo.css`, `HistoricoClientes.css`, `ClientDirectory.css` e `index.html`.
+   - **Preservação de spinners em `prefers-reduced-motion`:** Ajustado o seletor em `ReferenceSystem.css` para não congelar indicadores de carregamento (`.anticon-spin`, `.ant-spin-dot`).
+
+5. **`/impeccable optimize` & `/impeccable polish`**
+   - **Unificação de ícones e redução de bundle:** Substituído `lucide-react` por `@ant-design/icons` em `CommandPalette.jsx` (reduzindo o número de módulos transformados no build de **6.079 para 3.942** e o CSS inicial para **43,07 kB / 10,03 kB gzip**).
+   - **Memoização em `App.jsx`:** Memoizados `clientesAtivos`, `clientesDesativados` e `datasetAtivo` com `useMemo`.
+   - **Polimento de interação, raios e superfícies do navegador:** Clique na linha inteira (`<tr>`) habilitado nas tabelas de legenda de donut (`Comparativo.jsx` e `HistoricoClientes.jsx`), raios padronizados (`16px` cards / `8px` controles conforme `DESIGN.md:41`), `href="/"` com `aria-label` na marca em `TopBar.jsx`, e `::selection` + `scrollbar-color` tematizados em `index.html`.
+   - **Testes de regressão (`src/__tests__/Painel.test.jsx`):** Adicionados 2 novos testes cobrindo navegação por teclado/roving `tabIndex` no `SegmentedPill`, `getScoreBandTokens` (`Saudável`, `Mediano`, `Crítico`) e atualização dinâmica de `initialClientId` (**14 / 14** testes de UI passando).
+
+### Pontuação Final Pós-Ciclo 4
+
+- **Design Health Score (Heurísticas de Nielsen):** **`38 / 40`** *(Excelente)*
+- **Audit Health Score (Auditoria Técnica):** **`19 / 20`** *(Excelente)*
+- **Validação Técnica:**
+  - `npm run lint`: **0 erros, 0 avisos**
+  - `npm test` (`test:metrics` 11/11 + `test:dao` + `test:api` 6/6 + `test:ui` 14/14): **100% aprovado**
+  - `npm run build`: **aprovado** (3.942 módulos, CSS inicial `43,07 kB`, zero avisos de `useForm` nos testes)
+
+
 
 
