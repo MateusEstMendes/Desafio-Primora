@@ -689,14 +689,42 @@ export default function Comparativo({
                     fill={themeTokens.statusCritical}
                     radius={[2, 2, 0, 0]}
                     {...chartMotion}
-                  />
+                    onClick={(entry) => onSelectTenant(selectedTenantId === entry.id ? 'todos' : entry.id)}
+                  >
+                    {dadosGrafico.map((entry) => {
+                      const isSel = selectedTenantId === entry.id;
+                      return (
+                        <Cell
+                          key={`risco-${entry.id}`}
+                          fill={themeTokens.statusCritical}
+                          cursor="pointer"
+                          opacity={selectedTenantId === 'todos' || isSel ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.35)}
+                          style={isSel ? { filter: 'brightness(1.12) saturate(1.2)' } : undefined}
+                        />
+                      );
+                    })}
+                  </Bar>
                   <Bar
                     dataKey="sucessoFunil"
                     name="Conversão Funil (%)"
                     fill={themeTokens.brandCyan}
                     radius={[2, 2, 0, 0]}
                     {...chartMotion}
-                  />
+                    onClick={(entry) => onSelectTenant(selectedTenantId === entry.id ? 'todos' : entry.id)}
+                  >
+                    {dadosGrafico.map((entry) => {
+                      const isSel = selectedTenantId === entry.id;
+                      return (
+                        <Cell
+                          key={`funil-${entry.id}`}
+                          fill={themeTokens.brandCyan}
+                          cursor="pointer"
+                          opacity={selectedTenantId === 'todos' || isSel ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.35)}
+                          style={isSel ? { filter: 'brightness(1.12) saturate(1.2)' } : undefined}
+                        />
+                      );
+                    })}
+                  </Bar>
                 </BarChart>
               )}
             </ResponsiveContainer>

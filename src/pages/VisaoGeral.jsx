@@ -146,10 +146,15 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
         .slice(0, 3),
     [selected, period]
   );
-  const client = useMemo(
-    () => (dataset?.clientes || []).find(c => selectedTenantId === 'todos' || c.tenantId === selectedTenantId),
-    [dataset?.clientes, selectedTenantId]
-  );
+  const client = useMemo(() => {
+    const elegiveis = (dataset?.clientes || []).filter(
+      c => selectedTenantId === 'todos' || c.tenantId === selectedTenantId
+    );
+    if (!elegiveis.length) return undefined;
+    return elegiveis.reduce((prioritario, atual) =>
+      (atual.scoreSaudeAtual ?? 100) < (prioritario.scoreSaudeAtual ?? 100) ? atual : prioritario
+    );
+  }, [dataset?.clientes, selectedTenantId]);
   const events = useMemo(
     () => [...(client?.eventos || [])].sort((a, b) => new Date(b.data) - new Date(a.data)).slice(0, 3),
     [client]
@@ -158,7 +163,9 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
     if (!client) return;
     if (onOpenClient) onOpenClient(client);
     else {
-      onSelectTenant(client.tenantId);
+      if (selectedTenantId !== 'todos' && selectedTenantId !== client.tenantId) {
+        onSelectTenant(client.tenantId);
+      }
       onNavigateTab('historico-clientes');
     }
   };

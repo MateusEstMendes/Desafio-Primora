@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Command } from 'cmdk';
 import {
   LayoutDashboard,
@@ -11,6 +11,12 @@ import {
 } from 'lucide-react';
 import './componentsCSS/CommandPalette.css';
 
+const normalizarTexto = (value) =>
+  String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('pt-BR');
+
 export default function CommandPalette({
   open,
   onOpenChange,
@@ -22,6 +28,22 @@ export default function CommandPalette({
   onOpenClient,
   onToggleTheme
 }) {
+  const [search, setSearch] = useState('');
+
+  useEffect(() => {
+    if (!open) setSearch('');
+  }, [open]);
+
+  const clientesFiltrados = useMemo(() => {
+    const query = normalizarTexto(search.trim());
+    const lista = query
+      ? clientes.filter((c) =>
+          normalizarTexto(`${c.nome} ${c.id} ${c.segmento || ''} ${c.unidadeNome || ''}`).includes(query)
+        )
+      : clientes;
+    return lista.slice(0, 20);
+  }, [clientes, search]);
+
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -43,11 +65,14 @@ export default function CommandPalette({
       open={open}
       onOpenChange={onOpenChange}
       label="Paleta de comandos do Painel Vetor"
+      filter={(value, query) => (normalizarTexto(value).includes(normalizarTexto(query.trim())) ? 1 : 0)}
       className="cmdk-dialog"
     >
       <div className="cmdk-input-wrap">
         <Search size={16} aria-hidden="true" className="cmdk-search-icon" />
         <Command.Input
+          value={search}
+          onValueChange={setSearch}
           placeholder="Buscar tela, regional, cliente ou ação…"
           className="cmdk-input"
         />
@@ -93,9 +118,9 @@ export default function CommandPalette({
           ))}
         </Command.Group>
 
-        {clientes.length > 0 && (
+        {clientesFiltrados.length > 0 && (
           <Command.Group heading="Clientes" className="cmdk-group">
-            {clientes.slice(0, 20).map((c) => (
+            {clientesFiltrados.map((c) => (
               <Command.Item
                 key={c.id}
                 value={`${c.nome} ${c.id} ${c.segmento || ''} ${c.unidadeNome || ''}`}

@@ -458,7 +458,7 @@ export default function HistoricoClientes({
                   setModalClienteMode('edit');
                   setModalClienteOpen(true);
                 }}
-                style={{ borderRadius: 6, fontWeight: 500 }}
+                style={{ fontWeight: 500 }}
               >
                 Editar Conta
               </Button>
@@ -476,7 +476,6 @@ export default function HistoricoClientes({
                   danger
                   className="client-delete-button"
                   icon={<DeleteOutlined />}
-                  style={{ borderRadius: 6 }}
                 >
                   Desativar Conta
                 </Button>
@@ -565,7 +564,7 @@ export default function HistoricoClientes({
                     size="small"
                     icon={<CalendarOutlined />}
                     onClick={() => setModalMesesOpen(true)}
-                    style={{ fontWeight: 600, borderRadius: 6 }}
+                    style={{ fontWeight: 600 }}
                   >
                     Gerenciar / Adicionar Meses
                   </Button>
@@ -767,7 +766,6 @@ export default function HistoricoClientes({
                     disabled={eventosOrdenados.length === 0}
                     onClick={() => exportarTimelineClienteCsv(clienteSelecionado, eventosOrdenados)}
                     title="Exportar timeline filtrada em CSV"
-                    style={{ borderRadius: 6 }}
                   >
                     Exportar CSV
                   </Button>
@@ -777,7 +775,7 @@ export default function HistoricoClientes({
                     size="small"
                     icon={<PlusOutlined />}
                     onClick={openCreateEventoModal}
-                    style={{ fontWeight: 600, borderRadius: 6 }}
+                    style={{ fontWeight: 600 }}
                   >
                     Novo Evento
                   </Button>

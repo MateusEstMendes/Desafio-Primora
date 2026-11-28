@@ -304,7 +304,9 @@ export default function App() {
                         themeTokens={activeTokens}
                         onOpenClient={(client) => {
                           setFocusedClientId(client.id);
-                          setSelectedTenantId(client.tenantId);
+                          if (selectedTenantId !== 'todos' && selectedTenantId !== client.tenantId) {
+                            setSelectedTenantId(client.tenantId);
+                          }
                           setCurrentTab('historico-clientes');
                         }}
                       />
@@ -373,7 +375,9 @@ export default function App() {
             onSelectTenant={setSelectedTenantId}
             onOpenClient={(client) => {
               setFocusedClientId(client.id);
-              setSelectedTenantId(client.tenantId);
+              if (selectedTenantId !== 'todos' && selectedTenantId !== client.tenantId) {
+                setSelectedTenantId(client.tenantId);
+              }
               setCurrentTab('historico-clientes');
             }}
             onToggleTheme={handleToggleTheme}

@@ -127,7 +127,7 @@ export default function ClientDirectory({
                 size="small"
                 className="dense-client-table"
                 onRow={(cli) => ({
-                  onClick: () => setDrawerClient(cli),
+                  onClick: () => onSelectClient?.(cli),
                   style: { cursor: 'pointer' },
                   className: selectedClientId === cli.id ? 'dense-client-row--selected' : ''
                 })}
@@ -140,7 +140,16 @@ export default function ClientDirectory({
                     render: (nome, cli) => (
                       <div className="dense-client-cell-name">
                         <span className="client-mini-code">{cli.id}</span>
-                        <button type="button" className="dense-client-name-button">{nome}</button>
+                        <button
+                          type="button"
+                          className="dense-client-name-button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onSelectClient?.(cli);
+                          }}
+                        >
+                          {nome}
+                        </button>
                         {isClienteNovo(cli) && <span className="badge-novo-cliente">Novo</span>}
                       </div>
                     )
@@ -209,6 +218,26 @@ export default function ClientDirectory({
                     key: 'ticketMedioMensal',
                     align: 'right',
                     render: (ticket) => <strong className="tabular-nums">{ticket}</strong>
+                  },
+                  {
+                    title: 'Ações',
+                    key: 'acoes',
+                    align: 'right',
+                    width: 110,
+                    render: (_, cli) => (
+                      <button
+                        type="button"
+                        className="flat-action-btn"
+                        style={{ minHeight: 32, padding: '4px 10px' }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setDrawerClient(cli);
+                        }}
+                        aria-label={`Abrir visão 360 de ${cli.nome}`}
+                      >
+                        Visão 360
+                      </button>
+                    )
                   }
                 ]}
               />
@@ -268,6 +297,10 @@ export default function ClientDirectory({
                       <button
                         type="button"
                         className="client-mini-inspect-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSelectClient(cli);
+                        }}
                         aria-label={`${inspectLabel}: ${cli.nome}`} aria-current={selectedClientId === cli.id ? 'true' : undefined} title="Ver jornada deste cliente"
                       >
                         <span>{inspectLabel}</span>
