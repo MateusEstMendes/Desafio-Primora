@@ -129,7 +129,15 @@
     overscroll-behavior: contain;
   }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-property: opacity, color, background-color, border-color !important;
+    transition-duration: 0.12s !important;
+  }
+}
 
 /* Ant Design surfaces share the same elevation as native controls. */
 .app-main-content .ant-select .ant-select-selector,
