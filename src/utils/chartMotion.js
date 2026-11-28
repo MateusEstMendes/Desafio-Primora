@@ -12,4 +12,4 @@ export function useChartMotion() {
   };
 }
 
-export const activeChartDot = { r: 5, stroke: 'var(--bg-surface)', strokeWidth: 3, className: 'chart-active-dot' };
+export const activeChartDot = { r: 6, stroke: 'var(--bg-surface)', strokeWidth: 2.5, className: 'chart-active-dot' };

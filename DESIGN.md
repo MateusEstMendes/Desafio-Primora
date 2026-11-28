@@ -25,10 +25,13 @@ Atualizado em 16/11/2026. Este bloco descreve a interface implementada e as deci
 | Azul de controles preenchidos | `#2563EB` | `#2563EB` |
 | Conversão / sinal secundário | `#0F766E` | `#70E0D0` |
 | Saudável | `#15803D` | `#22C55E` |
-| Atenção | `#A16207` | `#FFD27A` |
+| Atenção | `#B45309` | `#FBBF24` |
 | Risco | `#C2410C` | `#FFB98D` |
 | Crítico | `#DC2626` | `#FF6B6B` |
-| Centro-Oeste (categórica) | `#64748B` | `#B0C2DB` |
+| Sudeste (categórica) | `#2563EB` | `#7DB2FF` |
+| Sul (categórica) | `#0F766E` | `#5EEAD4` |
+| Nordeste (categórica) | `#6D28D9` | `#C4B5FD` |
+| Centro-Oeste (categórica) | `#0284C7` | `#7DD3FC` |
 | Superfície da tooltip | `#FFFFFF` | `#24344A` |
 | Sombra de superfície | `0 2px 10px rgba(23,36,59,.10)` | `0 3px 12px rgba(0,0,0,.26)` |
 | Sombra de hover, onde aplicada | `0 6px 18px rgba(23,36,59,.12)` | `0 6px 18px rgba(0,0,0,.30)` |

@@ -246,7 +246,7 @@
 
 .regional-donut-box .reference-donut-label strong {
   font-family: var(--font-suisse-intl) !important;
-  font-size: clamp(24px, 5vw, 30px) !important;
+  font-size: clamp(18px, 3vw, 22px) !important;
   letter-spacing: -.03em !important;
   font-weight: 700 !important;
   color: var(--text-primary) !important;
@@ -259,13 +259,15 @@
 }
 
 .regional-donut-box .reference-donut-label span {
-  font-family: var(--font-roboto-mono) !important;
-  font-size: 9px !important;
+  font-family: var(--font-suisse-intl) !important;
+  font-size: 11px !important;
   font-weight: 600 !important;
-  text-transform: uppercase !important;
-  letter-spacing: .12em !important;
+  letter-spacing: 0.01em !important;
   color: var(--text-secondary) !important;
-  margin-top: 3px !important;
+  margin-top: 2px !important;
+  max-width: 84px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
   white-space: nowrap !important;
   display: block !important;
 }

@@ -42,6 +42,7 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip as RechartsTooltip,
+  ReferenceArea,
   ReferenceLine,
   PieChart,
   Pie,
@@ -53,6 +54,12 @@ import { getRiskSemanticTokens } from '../utils/themeTokens';
 import { useChartAutoReset } from '../utils/useChartAutoReset';
 import { exportarTimelineClienteCsv } from '../utils/csvExport';
 import '../components/componentsCSS/HistoricoClientes.css';
+
+function getScoreBandColor(score, themeTokens) {
+  if (Number(score) >= 70) return themeTokens.statusSuccess;
+  if (Number(score) >= 40) return themeTokens.statusWarning;
+  return themeTokens.statusCritical;
+}
 
 export default function HistoricoClientes({
   initialClientId,
@@ -555,9 +562,20 @@ export default function HistoricoClientes({
                     <h2 id="score-trend-heading" className="flat-card-title">
                       Evolução do Score de Saúde ({histScore.length}m)
                     </h2>
-                    <span style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>
-                      Meta Saudável: &ge; 70 pts
-                    </span>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 12px', marginTop: 4, fontSize: 12, color: 'var(--text-secondary)', fontWeight: 500 }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                        <span className="geo-dot geo-dot--success" aria-hidden="true" />
+                        Saudável (≥70)
+                      </span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                        <span className="geo-dot geo-dot--warning" aria-hidden="true" />
+                        Mediano (40–69)
+                      </span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                        <span className="geo-dot geo-dot--critical" aria-hidden="true" />
+                        Crítico (&lt;40)
+                      </span>
+                    </div>
                   </div>
 
                   <Button
@@ -572,45 +590,69 @@ export default function HistoricoClientes({
 
                 <div
                   ref={scoreChartReset.containerRef}
-                  style={{ height: isMobile ? 190 : 210, width: '100%' }}
+                  style={{ height: isMobile ? 200 : 220, width: '100%' }}
                   {...scoreChartReset.interactionProps}
                 >
                   <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                     <LineChart
                       accessibilityLayer
                       data={histScore}
-                      margin={{ top: 8, right: 16, left: -22, bottom: 0 }}
+                      margin={{ top: 10, right: 14, left: 0, bottom: 0 }}
                     >
-                      <CartesianGrid vertical={false} strokeDasharray="2 2" stroke={themeTokens.chartGrid} />
+                      <ReferenceArea
+                        y1={70}
+                        y2={100}
+                        fill={themeTokens.statusSuccessSoft}
+                        fillOpacity={themeTokens.mode === 'dark' ? 0.24 : 0.45}
+                      />
+                      <ReferenceArea
+                        y1={40}
+                        y2={70}
+                        fill={themeTokens.statusWarningSoft}
+                        fillOpacity={themeTokens.mode === 'dark' ? 0.20 : 0.40}
+                      />
+                      <ReferenceArea
+                        y1={0}
+                        y2={40}
+                        fill={themeTokens.statusCriticalSoft}
+                        fillOpacity={themeTokens.mode === 'dark' ? 0.24 : 0.42}
+                      />
+                      <CartesianGrid vertical={false} strokeDasharray="3 3" stroke={themeTokens.chartGrid} />
                       <XAxis
                         dataKey="periodo"
+                        tickLine={false}
+                        axisLine={false}
                         stroke={themeTokens.chartAxis}
                         tick={{ fontSize: 12, fill: themeTokens.chartAxis }}
                       />
                       <YAxis
                         domain={[0, 100]}
+                        ticks={[0, 40, 70, 100]}
+                        width={34}
+                        tickLine={false}
+                        axisLine={false}
                         stroke={themeTokens.chartAxis}
                         tick={{ fontSize: 12, fill: themeTokens.chartAxis }}
                       />
                       <ReferenceLine
                         y={70}
                         stroke={themeTokens.statusSuccess}
+                        strokeOpacity={0.7}
                         strokeDasharray="4 4"
                         strokeWidth={1.5}
-                        label={{ value: 'Saudável (≥70)', position: 'insideTopRight', fill: themeTokens.statusSuccessText, fontSize: 10, fontWeight: 600 }}
                       />
                       <ReferenceLine
                         y={40}
                         stroke={themeTokens.statusCritical}
-                        strokeDasharray="3 3"
+                        strokeOpacity={0.7}
+                        strokeDasharray="4 4"
                         strokeWidth={1.5}
-                        label={{ value: 'Crítico (<40)', position: 'insideBottomRight', fill: themeTokens.statusCriticalText, fontSize: 10, fontWeight: 600 }}
                       />
                       <RechartsTooltip
                         {...scoreChartReset.tooltipProps}
                         isAnimationActive={false}
                         wrapperStyle={{ zIndex: 100, pointerEvents: 'none' }}
-                        cursor={{ stroke: statusMeta.color, strokeWidth: 1.5, strokeDasharray: '4 4' }}
+                        cursor={{ stroke: themeTokens.brandPrimary, strokeWidth: 1.5, strokeDasharray: '4 4' }}
                         content={
                           <ExecutiveChartTooltip
                             anchorRef={scoreChartReset.containerRef}
@@ -622,10 +664,42 @@ export default function HistoricoClientes({
                         type="monotone"
                         dataKey="score"
                         name="Score"
-                        stroke={statusMeta.color}
+                        stroke={themeTokens.brandPrimary}
                         strokeWidth={2.5}
-                        dot={{ r: 5, fill: statusMeta.color, strokeWidth: 2, stroke: themeTokens.bgSurface }}
-                        activeDot={scoreChartReset.tooltipProps.active === false ? false : { ...activeChartDot, fill: statusMeta.color }}
+                        dot={(dotProps) => {
+                          if (!Number.isFinite(dotProps.cx) || !Number.isFinite(dotProps.cy)) return null;
+                          const bandColor = getScoreBandColor(dotProps.payload?.score, themeTokens);
+                          return (
+                            <circle
+                              key={dotProps.payload?.periodo || dotProps.index}
+                              cx={dotProps.cx}
+                              cy={dotProps.cy}
+                              r={5}
+                              fill={bandColor}
+                              stroke={themeTokens.bgSurface}
+                              strokeWidth={2}
+                            />
+                          );
+                        }}
+                        activeDot={
+                          scoreChartReset.tooltipProps.active === false
+                            ? false
+                            : (dotProps) => {
+                                if (!Number.isFinite(dotProps.cx) || !Number.isFinite(dotProps.cy)) return null;
+                                const bandColor = getScoreBandColor(dotProps.payload?.score, themeTokens) || statusMeta.color;
+                                return (
+                                  <circle
+                                    cx={dotProps.cx}
+                                    cy={dotProps.cy}
+                                    r={activeChartDot.r}
+                                    fill={bandColor}
+                                    stroke={themeTokens.bgSurface}
+                                    strokeWidth={activeChartDot.strokeWidth}
+                                    className={activeChartDot.className}
+                                  />
+                                );
+                              }
+                        }
                         {...chartMotion}
                       />
                     </LineChart>
@@ -676,7 +750,7 @@ export default function HistoricoClientes({
                               key={entry.name}
                               fill={entry.color}
                               cursor="pointer"
-                              opacity={activePieSlice === -1 || activePieSlice === idx ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.35)}
+                              opacity={activePieSlice === -1 || activePieSlice === idx ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.48)}
                             />
                           ))}
                         </Pie>

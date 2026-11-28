@@ -1,5 +1,5 @@
 import { useChartMotion, activeChartDot } from '../utils/chartMotion';
-import React, { useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import { m, AnimatePresence } from 'motion/react';
 import { Table, Tooltip } from 'antd';
 import SegmentedPill from '../components/SegmentedPill';
@@ -109,6 +109,42 @@ function normalizarPorteFiltro(porte) {
     .trim();
 }
 
+function renderThresholdPillLabel(text, themeTokens) {
+  return ({ viewBox }) => {
+    if (!viewBox || typeof viewBox.y !== 'number') return null;
+    const width = Math.max(0, viewBox.width || 0);
+    const pillW = Math.round(text.length * 6.3 + 14);
+    const pillH = 18;
+    const x = viewBox.x + Math.max(0, width - pillW - 4);
+    const y = viewBox.y - pillH - 4;
+    return (
+      <g pointerEvents="none">
+        <rect
+          x={x}
+          y={y}
+          width={pillW}
+          height={pillH}
+          rx={6}
+          fill={themeTokens.bgSurface}
+          fillOpacity={0.95}
+          stroke={themeTokens.statusCriticalBorder}
+          strokeWidth={1}
+        />
+        <text
+          x={x + pillW / 2}
+          y={y + 12.5}
+          textAnchor="middle"
+          fill={themeTokens.statusCriticalText}
+          fontSize={10.5}
+          fontWeight={600}
+        >
+          {text}
+        </text>
+      </g>
+    );
+  };
+}
+
 export default function Comparativo({
   dataset,
   isMobile = false,
@@ -116,6 +152,7 @@ export default function Comparativo({
   onSelectTenant,
   themeTokens,
 }) {
+  const barGradId = useId().replace(/:/g, '');
   const chartMotion = useChartMotion();
   const mainChartReset = useChartAutoReset(3000);
   const donutReset = useChartAutoReset(3000);
@@ -410,16 +447,14 @@ export default function Comparativo({
   const dadosGrafico = useMemo(() => {
     return dadosClassificados.map((d) => ({
       id: d.id,
-      nome: isMobile
-        ? d.nome.replace('Unidade ', '').replace(' (Matriz)', '')
-        : d.nome.replace('Unidade ', ''),
+      nome: d.nome.replace('Unidade ', '').replace(' (Matriz)', ''),
       porte: d.porte,
       riscoAbsoluto: d.riscoAbsolutoCalculado,
       taxaRiscoProporcional: d.taxaRiscoProporcional,
       carteiraTotal: d.carteiraTotalClientes,
       sucessoFunil: d.taxaConversaoFunil
     }));
-  }, [dadosClassificados, isMobile]);
+  }, [dadosClassificados]);
 
   const comparativoKpis = useMemo(() => {
     if (!dadosClassificados.length) return [];
@@ -517,23 +552,42 @@ export default function Comparativo({
               color: themeTokens.textSecondary
             }}
           >
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: themeTokens.brandPrimary }} aria-hidden="true" />
-              <span>Risco Bruto (Contas)</span>
-            </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ width: 14, height: 2, backgroundColor: themeTokens.statusCritical }} aria-hidden="true" />
-              <span>Taxa Proporcional (%)</span>
-            </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ width: 14, height: 0, borderTop: `2px dashed ${themeTokens.statusCritical}` }} aria-hidden="true" />
-              <span>Alerta Crítico (≥15%)</span>
-            </span>
+            {tipoGrafico === 'composto' ? (
+              <>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: themeTokens.brandPrimary, opacity: 0.85 }} aria-hidden="true" />
+                  <span>Risco Bruto (Contas)</span>
+                </span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ width: 14, height: 2.5, borderRadius: 2, backgroundColor: themeTokens.statusCritical }} aria-hidden="true" />
+                  <span>Taxa Proporcional (%)</span>
+                </span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ width: 14, height: 0, borderTop: `2px dashed ${themeTokens.statusCritical}` }} aria-hidden="true" />
+                  <span>Alerta Crítico (≥15%)</span>
+                </span>
+              </>
+            ) : (
+              <>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: themeTokens.statusCritical }} aria-hidden="true" />
+                  <span>Risco Proporcional (%)</span>
+                </span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: themeTokens.brandCyan }} aria-hidden="true" />
+                  <span>Conversão Funil (%)</span>
+                </span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ width: 14, height: 0, borderTop: `2px dashed ${themeTokens.statusCritical}` }} aria-hidden="true" />
+                  <span>Limite Seguro (15%)</span>
+                </span>
+              </>
+            )}
           </div>
 
           <div
             ref={mainChartReset.containerRef}
-            style={{ height: isMobile ? 220 : 250, width: '100%' }}
+            style={{ height: isMobile ? 225 : 255, width: '100%' }}
             {...mainChartReset.interactionProps}
           >
             <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
@@ -541,39 +595,48 @@ export default function Comparativo({
                 <ComposedChart
                   accessibilityLayer
                   data={dadosGrafico}
-                  margin={{ top: 12, right: isMobile ? 4 : 12, left: 0, bottom: isMobile ? 12 : 4 }}
+                  margin={{ top: 18, right: isMobile ? 4 : 12, left: 0, bottom: isMobile ? 10 : 4 }}
                 >
-                  <CartesianGrid vertical={false} yAxisId="left" strokeDasharray="2 2" stroke={themeTokens.chartGrid} />
+                  <defs>
+                    <linearGradient id={barGradId} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={themeTokens.brandPrimary} stopOpacity={0.86} />
+                      <stop offset="100%" stopColor={themeTokens.brandPrimary} stopOpacity={0.62} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid vertical={false} yAxisId="left" strokeDasharray="3 3" stroke={themeTokens.chartGrid} />
                   <ReferenceLine
                     yAxisId="right"
                     y={15}
-                    stroke="var(--status-critical, #EF4444)"
+                    stroke={themeTokens.statusCritical}
+                    strokeOpacity={0.75}
                     strokeDasharray="4 4"
                     strokeWidth={1.5}
-                    label={isMobile ? undefined : { value: 'Alerta Crítico (≥15%)', position: 'insideTopRight', fill: themeTokens.statusCriticalText, fontSize: 10, fontWeight: 600 }}
+                    label={isMobile ? undefined : renderThresholdPillLabel('Alerta ≥15%', themeTokens)}
                   />
                   <XAxis
                     dataKey="nome"
                     minTickGap={12}
                     interval={0}
-                    angle={isMobile ? -25 : 0}
+                    angle={isMobile ? -20 : 0}
                     textAnchor={isMobile ? 'end' : 'middle'}
-                    height={isMobile ? 48 : 30}
+                    height={isMobile ? 44 : 30}
                     tickFormatter={v => isMobile ? v.replace('Centro-Oeste', 'C.-Oeste') : v}
                     tickLine={false}
                     axisLine={false}
                     stroke={themeTokens.chartAxis}
-                    tick={{ fontSize: isMobile ? 10 : 12, fill: themeTokens.chartAxis }}
+                    tick={{ fontSize: 12, fill: themeTokens.chartAxis }}
                     dy={isMobile ? 6 : 0}
                   />
                   <YAxis
                     yAxisId="left"
                     tickFormatter={v => formatarNumero(v)}
                     label={isMobile ? undefined : { value: 'Contas', angle: -90, position: 'insideLeft', offset: 4, fill: themeTokens.chartAxis, fontSize: 12 }}
-                    width={isMobile ? 36 : 72}
+                    width={isMobile ? 38 : 68}
                     tickCount={5}
-                    stroke={themeTokens.brandPrimary}
-                    tick={{ fontSize: isMobile ? 10 : 12, fill: themeTokens.chartAxis }}
+                    tickLine={false}
+                    axisLine={false}
+                    stroke={themeTokens.chartAxis}
+                    tick={{ fontSize: 12, fill: themeTokens.chartAxis }}
                   />
                   <YAxis
                     yAxisId="right"
@@ -581,15 +644,17 @@ export default function Comparativo({
                     domain={[0, 30]}
                     ticks={[0, 10, 20, 30]}
                     unit="%"
-                    width={isMobile ? 38 : 48}
-                    stroke={themeTokens.statusCritical}
-                    tick={{ fontSize: isMobile ? 10 : 12, fill: themeTokens.chartAxis }}
+                    width={isMobile ? 42 : 48}
+                    tickLine={false}
+                    axisLine={false}
+                    stroke={themeTokens.chartAxis}
+                    tick={{ fontSize: 12, fill: themeTokens.chartAxis }}
                   />
                   <RechartsTooltip
                     {...mainChartReset.tooltipProps}
                     isAnimationActive={false}
                     wrapperStyle={{ zIndex: 100, pointerEvents: 'none' }}
-                    cursor={{ fill: themeTokens.mode === 'dark' ? themeTokens.brandPrimary : 'rgba(0, 116, 255, 0.06)', fillOpacity: themeTokens.mode === 'dark' ? 0.06 : 1 }}
+                    cursor={{ fill: themeTokens.mode === 'dark' ? themeTokens.brandPrimary : 'rgba(37, 99, 235, 0.06)', fillOpacity: themeTokens.mode === 'dark' ? 0.08 : 1 }}
                     content={
                       <ExecutiveChartTooltip
                         anchorRef={mainChartReset.containerRef}
@@ -604,9 +669,9 @@ export default function Comparativo({
                     yAxisId="left"
                     dataKey="riscoAbsoluto"
                     name="Risco Bruto (Contas)"
-                    fill={themeTokens.brandPrimary}
-                    barSize={isMobile ? 22 : 34}
-                    radius={[4, 4, 0, 0]}
+                    fill={`url(#${barGradId})`}
+                    barSize={isMobile ? 22 : 30}
+                    radius={[6, 6, 0, 0]}
                     {...chartMotion}
                     onClick={(entry) => onSelectTenant(selectedTenantId === entry.id ? 'todos' : entry.id)}
                   >
@@ -615,10 +680,11 @@ export default function Comparativo({
                       return (
                         <Cell
                           key={entry.id}
-                          fill={themeTokens.brandPrimary}
+                          fill={`url(#${barGradId})`}
+                          stroke={isSel ? themeTokens.textPrimary : 'none'}
+                          strokeWidth={isSel ? 1.5 : 0}
                           cursor="pointer"
-                          opacity={selectedTenantId === 'todos' || isSel ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.35)}
-                          style={isSel ? { filter: 'brightness(1.16) saturate(1.3)' } : undefined}
+                          opacity={selectedTenantId === 'todos' || isSel ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.48)}
                         />
                       );
                     })}
@@ -629,9 +695,9 @@ export default function Comparativo({
                     dataKey="taxaRiscoProporcional"
                     name="Taxa Proporcional (%)"
                     stroke={themeTokens.statusCritical}
-                    strokeWidth={3}
-                    dot={{ r: 5, fill: themeTokens.statusCriticalText, strokeWidth: 2, stroke: themeTokens.bgSurface }}
-                    activeDot={mainChartReset.tooltipProps.active === false ? false : { ...activeChartDot, fill: themeTokens.statusCriticalText }}
+                    strokeWidth={2.75}
+                    dot={{ r: 5, fill: themeTokens.statusCritical, strokeWidth: 2.5, stroke: themeTokens.bgSurface }}
+                    activeDot={mainChartReset.tooltipProps.active === false ? false : { ...activeChartDot, fill: themeTokens.statusCritical }}
                     {...chartMotion}
                   />
                 </ComposedChart>
@@ -639,21 +705,22 @@ export default function Comparativo({
                 <BarChart
                   accessibilityLayer
                   data={dadosGrafico}
-                  margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
+                  margin={{ top: 18, right: 12, left: 0, bottom: isMobile ? 10 : 4 }}
                 >
-                  <CartesianGrid vertical={false} strokeDasharray="2 2" stroke={themeTokens.chartGrid} />
+                  <CartesianGrid vertical={false} strokeDasharray="3 3" stroke={themeTokens.chartGrid} />
                   <ReferenceLine
                     y={15}
-                    stroke="var(--status-critical, #EF4444)"
+                    stroke={themeTokens.statusCritical}
+                    strokeOpacity={0.75}
                     strokeDasharray="4 4"
                     strokeWidth={1.5}
-                    label={{ value: 'Limite Seguro (15%)', position: 'insideTopRight', fill: themeTokens.statusCriticalText, fontSize: 10, fontWeight: 600 }}
+                    label={isMobile ? undefined : renderThresholdPillLabel('Limite 15%', themeTokens)}
                   />
                   <XAxis
                     dataKey="nome"
                     minTickGap={12}
                     interval={0}
-                    angle={isMobile ? -25 : 0}
+                    angle={isMobile ? -20 : 0}
                     textAnchor={isMobile ? 'end' : 'middle'}
                     height={isMobile ? 44 : 30}
                     tickFormatter={v => isMobile ? v.replace('Centro-Oeste', 'C.-Oeste') : v}
@@ -661,10 +728,14 @@ export default function Comparativo({
                     axisLine={false}
                     stroke={themeTokens.chartAxis}
                     tick={{ fontSize: 12, fill: themeTokens.chartAxis }}
+                    dy={isMobile ? 6 : 0}
                   />
                   <YAxis
                     domain={[0, 100]}
                     unit="%"
+                    width={44}
+                    tickLine={false}
+                    axisLine={false}
                     stroke={themeTokens.chartAxis}
                     tick={{ fontSize: 12, fill: themeTokens.chartAxis }}
                   />
@@ -672,7 +743,7 @@ export default function Comparativo({
                     {...mainChartReset.tooltipProps}
                     isAnimationActive={false}
                     wrapperStyle={{ zIndex: 100, pointerEvents: 'none' }}
-                    cursor={{ fill: themeTokens.mode === 'dark' ? themeTokens.brandPrimary : 'rgba(0, 116, 255, 0.06)', fillOpacity: themeTokens.mode === 'dark' ? 0.06 : 1 }}
+                    cursor={{ fill: themeTokens.mode === 'dark' ? themeTokens.brandPrimary : 'rgba(37, 99, 235, 0.06)', fillOpacity: themeTokens.mode === 'dark' ? 0.08 : 1 }}
                     content={
                       <ExecutiveChartTooltip
                         anchorRef={mainChartReset.containerRef}
@@ -687,7 +758,8 @@ export default function Comparativo({
                     dataKey="taxaRiscoProporcional"
                     name="Risco Proporcional (%)"
                     fill={themeTokens.statusCritical}
-                    radius={[2, 2, 0, 0]}
+                    barSize={isMobile ? 16 : 22}
+                    radius={[6, 6, 0, 0]}
                     {...chartMotion}
                     onClick={(entry) => onSelectTenant(selectedTenantId === entry.id ? 'todos' : entry.id)}
                   >
@@ -697,9 +769,10 @@ export default function Comparativo({
                         <Cell
                           key={`risco-${entry.id}`}
                           fill={themeTokens.statusCritical}
+                          stroke={isSel ? themeTokens.textPrimary : 'none'}
+                          strokeWidth={isSel ? 1.5 : 0}
                           cursor="pointer"
-                          opacity={selectedTenantId === 'todos' || isSel ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.35)}
-                          style={isSel ? { filter: 'brightness(1.12) saturate(1.2)' } : undefined}
+                          opacity={selectedTenantId === 'todos' || isSel ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.48)}
                         />
                       );
                     })}
@@ -708,7 +781,8 @@ export default function Comparativo({
                     dataKey="sucessoFunil"
                     name="Conversão Funil (%)"
                     fill={themeTokens.brandCyan}
-                    radius={[2, 2, 0, 0]}
+                    barSize={isMobile ? 16 : 22}
+                    radius={[6, 6, 0, 0]}
                     {...chartMotion}
                     onClick={(entry) => onSelectTenant(selectedTenantId === entry.id ? 'todos' : entry.id)}
                   >
@@ -718,9 +792,10 @@ export default function Comparativo({
                         <Cell
                           key={`funil-${entry.id}`}
                           fill={themeTokens.brandCyan}
+                          stroke={isSel ? themeTokens.textPrimary : 'none'}
+                          strokeWidth={isSel ? 1.5 : 0}
                           cursor="pointer"
-                          opacity={selectedTenantId === 'todos' || isSel ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.35)}
-                          style={isSel ? { filter: 'brightness(1.12) saturate(1.2)' } : undefined}
+                          opacity={selectedTenantId === 'todos' || isSel ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.48)}
                         />
                       );
                     })}
@@ -780,7 +855,7 @@ export default function Comparativo({
                         key={s.id}
                         fill={s.color}
                         cursor="pointer"
-                        opacity={selectedTenantId === 'todos' || selectedTenantId === s.id ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.3)}
+                        opacity={selectedTenantId === 'todos' || selectedTenantId === s.id ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.48)}
                       />
                     ))}
                   </Pie>
