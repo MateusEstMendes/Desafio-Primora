@@ -1,14 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Command } from 'cmdk';
 import {
-  LayoutDashboard,
-  BarChart3,
-  Users,
-  Building2,
-  SunMoon,
-  Search,
-  Globe
-} from 'lucide-react';
+  BarChartOutlined,
+  BuildOutlined,
+  TeamOutlined,
+  EnvironmentOutlined,
+  SunOutlined,
+  MoonOutlined,
+  SearchOutlined,
+  GlobalOutlined
+} from '@ant-design/icons';
 import './componentsCSS/CommandPalette.css';
 
 const normalizarTexto = (value) =>
@@ -69,7 +70,7 @@ export default function CommandPalette({
       className="cmdk-dialog"
     >
       <div className="cmdk-input-wrap">
-        <Search size={16} aria-hidden="true" className="cmdk-search-icon" />
+        <SearchOutlined aria-hidden="true" className="cmdk-search-icon" />
         <Command.Input
           value={search}
           onValueChange={setSearch}
@@ -86,22 +87,22 @@ export default function CommandPalette({
 
         <Command.Group heading="Navegação" className="cmdk-group">
           <Command.Item onSelect={() => runAndClose(() => onNavigateTab('visao-geral'))} className="cmdk-item">
-            <LayoutDashboard size={15} />
+            <BarChartOutlined />
             <span>Visão Executiva</span>
           </Command.Item>
           <Command.Item onSelect={() => runAndClose(() => onNavigateTab('comparativo'))} className="cmdk-item">
-            <BarChart3 size={15} />
+            <BuildOutlined />
             <span>Comparativo Regional</span>
           </Command.Item>
           <Command.Item onSelect={() => runAndClose(() => onNavigateTab('historico-clientes'))} className="cmdk-item">
-            <Users size={15} />
+            <TeamOutlined />
             <span>Jornada de Clientes</span>
           </Command.Item>
         </Command.Group>
 
         <Command.Group heading="Unidades Regionais" className="cmdk-group">
           <Command.Item onSelect={() => runAndClose(() => onSelectTenant('todos'))} className="cmdk-item">
-            <Globe size={15} />
+            <GlobalOutlined />
             <span>Todas as regionais</span>
           </Command.Item>
           {tenants.map((t) => (
@@ -111,7 +112,7 @@ export default function CommandPalette({
               onSelect={() => runAndClose(() => onSelectTenant(t.id))}
               className="cmdk-item"
             >
-              <Building2 size={15} />
+              <EnvironmentOutlined />
               <span>{t.nome}</span>
               <span className="cmdk-meta">Porte {t.porte}</span>
             </Command.Item>
@@ -127,7 +128,7 @@ export default function CommandPalette({
                 onSelect={() => runAndClose(() => onOpenClient(c))}
                 className="cmdk-item"
               >
-                <Users size={15} />
+                <TeamOutlined />
                 <span>{c.nome}</span>
                 <span className="cmdk-meta">{c.id}</span>
               </Command.Item>
@@ -137,7 +138,7 @@ export default function CommandPalette({
 
         <Command.Group heading="Aparência" className="cmdk-group">
           <Command.Item onSelect={() => runAndClose(onToggleTheme)} className="cmdk-item">
-            <SunMoon size={15} />
+            {themeMode === 'light' ? <MoonOutlined /> : <SunOutlined />}
             <span>Alternar para tema {themeMode === 'light' ? 'escuro' : 'claro'}</span>
           </Command.Item>
         </Command.Group>

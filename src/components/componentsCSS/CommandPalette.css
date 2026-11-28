@@ -95,8 +95,10 @@
   min-width: 0;
 }
 
-.cmdk-item > svg {
+.cmdk-item > svg,
+.cmdk-item > .anticon {
   flex-shrink: 0;
+  font-size: 15px;
 }
 
 .cmdk-item > span:first-of-type {

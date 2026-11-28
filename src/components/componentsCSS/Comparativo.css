@@ -123,7 +123,7 @@
   overflow-y: hidden !important;
   -webkit-overflow-scrolling: touch;
   border: none;
-  border-radius: 14px;
+  border-radius: var(--radius-cards);
   background-color: var(--bg-surface);
   box-shadow: var(--shadow-card);
 }
@@ -141,7 +141,7 @@
 }
 
 .table-region-wrapper .ant-table-container {
-  border-radius: 14px;
+  border-radius: var(--radius-cards);
   overflow: hidden;
 }
 
@@ -464,7 +464,7 @@
   gap: 6px;
   background-color: var(--bg-surface);
   border: 0; box-shadow: var(--shadow-card);
-  border-radius: 6px;
+  border-radius: var(--radius-buttons);
   padding: 5px 10px;
   color: var(--text-primary);
   font-family: var(--font-suisse-intl);
@@ -537,7 +537,7 @@
 .mobile-comparativo-card {
   background-color: var(--bg-subtle);
   border: none;
-  border-radius: 14px;
+  border-radius: var(--radius-cards);
   padding: 12px 14px;
   display: flex;
   flex-direction: column;

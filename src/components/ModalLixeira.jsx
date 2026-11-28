@@ -63,7 +63,7 @@ export default function ModalLixeira({
           size="small"
           icon={<UndoOutlined />}
           onClick={() => onReativarCliente(r.id)}
-          style={{ fontWeight: 600, borderRadius: 6 }}
+          style={{ fontWeight: 600, borderRadius: 8 }}
         >
           Reativar Conta
         </Button>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useSyncExternalStore, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useSyncExternalStore, Suspense, lazy } from 'react';
 import { Alert, Button, Empty, Spin, ConfigProvider, App as AntdApp, theme as antdTheme } from 'antd';
 import ptBR from 'antd/locale/pt_BR';
 import { MotionConfig, LazyMotion, AnimatePresence } from 'motion/react';
@@ -62,14 +62,14 @@ class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ padding: 32, textAlign: 'center', background: 'var(--bg-surface)', borderRadius: 12, boxShadow: 'var(--shadow-card)', margin: 24 }}>
+        <div style={{ padding: 32, textAlign: 'center', background: 'var(--bg-surface)', borderRadius: 16, boxShadow: 'var(--shadow-card)', margin: 24 }}>
           <h3 style={{ color: 'var(--status-critical-text)', marginBottom: 8 }}>Ops, ocorreu um erro ao carregar esta visualização</h3>
           <p style={{ color: 'var(--text-secondary)', marginBottom: 16, fontSize: 13 }}>{this.state.error?.message || 'Erro inesperado no componente.'}</p>
           <button
             type="button"
             style={{
               padding: '8px 16px',
-              borderRadius: 6,
+              borderRadius: 8,
               border: 'none',
               background: 'var(--brand-solid, #2563EB)',
               color: '#FFFFFF',
@@ -188,6 +188,19 @@ export default function App() {
     setThemeMode((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
 
+  const clientesAtivos = useMemo(
+    () => dadosPainel.clientes.filter((c) => c.ativo !== false),
+    [dadosPainel.clientes]
+  );
+  const clientesDesativados = useMemo(
+    () => dadosPainel.clientes.filter((c) => c.ativo === false),
+    [dadosPainel.clientes]
+  );
+  const datasetAtivo = useMemo(
+    () => ({ tenants: dadosPainel.tenants, clientes: clientesAtivos }),
+    [dadosPainel.tenants, clientesAtivos]
+  );
+
   return (
     <MotionConfig reducedMotion="user">
       <LazyMotion features={loadDomAnimation}>
@@ -285,11 +298,7 @@ export default function App() {
           {estadoCarga.carregando ? <Spin tip="Carregando dados da API…"><div style={{ minHeight: 240 }} /></Spin>
           : estadoCarga.erro ? <Alert type="error" showIcon message="Não foi possível carregar os dados" description={estadoCarga.erro} action={<Button onClick={recarregar}>Tentar novamente</Button>} />
           : dadosPainel.tenants.length === 0 && dadosPainel.clientes.length === 0 ? <Empty description="Nenhum resultado encontrado." />
-          : (() => {
-            const clientesAtivos = dadosPainel.clientes.filter((c) => c.ativo !== false);
-            const datasetAtivo = { tenants: dadosPainel.tenants, clientes: clientesAtivos };
-
-            return (
+          : (
               <ErrorBoundary key={currentTab}>
                 <AnimatePresence mode="wait">
                   <PageTransition pageKey={currentTab}>
@@ -339,7 +348,7 @@ export default function App() {
                         onAddMesScore={handleAddMesScore}
                         onUpdateMesScore={handleUpdateMesScore}
                         onDeleteMesScore={handleDeleteMesScore}
-                        clientesDesativados={dadosPainel.clientes.filter(c => c.ativo === false)}
+                        clientesDesativados={clientesDesativados}
                         onReativarCliente={handleReativarCliente}
                         onRestaurarDadosApi={handleRestaurarDadosApi}
                       />
@@ -348,8 +357,7 @@ export default function App() {
                   </PageTransition>
                 </AnimatePresence>
               </ErrorBoundary>
-            );
-          })()}
+          )}
         </main>
 
         {authModalOpen && (
@@ -369,7 +377,7 @@ export default function App() {
             open={commandOpen}
             onOpenChange={setCommandOpen}
             tenants={dadosPainel.tenants}
-            clientes={dadosPainel.clientes.filter((c) => c.ativo !== false)}
+            clientes={clientesAtivos}
             themeMode={themeMode}
             onNavigateTab={setCurrentTab}
             onSelectTenant={setSelectedTenantId}

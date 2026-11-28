@@ -907,6 +907,7 @@ export default function Comparativo({
                       key={s.id}
                       className={isSelected ? 'regional-share-row-selected' : ''}
                       style={{ opacity: themeTokens.mode === 'dark' || selectedTenantId === 'todos' || isSelected ? 1 : 0.6 }}
+                      onClick={() => onSelectTenant(isSelected ? 'todos' : s.id)}
                     >
                       <td>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 600 }}>
@@ -920,7 +921,10 @@ export default function Comparativo({
                             className="chart-legend-button"
                             aria-pressed={isSelected}
                             aria-label={`${s.name}: ${formatarNumero(s.value)} contas, ${formatarPercentual(s.pct)}`}
-                            onClick={() => onSelectTenant(isSelected ? 'todos' : s.id)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onSelectTenant(isSelected ? 'todos' : s.id);
+                            }}
                           >
                             {s.name}
                           </button>

@@ -87,7 +87,8 @@ export default function TopBar({
         <header className="reference-mobile-header">
           <a
             className="reference-brand"
-            href="#"
+            href="/"
+            aria-label="Primora — Ir para Visão Executiva"
             onClick={e => {
               e.preventDefault();
               onTabChange('visao-geral');
@@ -132,7 +133,8 @@ export default function TopBar({
       <div className="reference-sidebar-top">
         <a
           className="reference-brand"
-          href="#"
+          href="/"
+          aria-label="Primora — Ir para Visão Executiva"
           onClick={e => {
             e.preventDefault();
             onTabChange('visao-geral');

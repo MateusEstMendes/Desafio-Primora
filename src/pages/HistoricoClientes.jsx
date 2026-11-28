@@ -787,7 +787,11 @@ export default function HistoricoClientes({
                     </thead>
                     <tbody>
                       {mixEventosDonut.map((item, index) => (
-                        <tr key={item.name}>
+                        <tr
+                          key={item.name}
+                          className={activePieSlice === index ? 'regional-share-row-selected' : ''}
+                          onClick={() => setActivePieSlice(prev => (prev === index ? -1 : index))}
+                        >
                           <td>
                             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 600 }}>
                               <span
@@ -798,7 +802,10 @@ export default function HistoricoClientes({
                               <button type="button" className="chart-legend-button"
                                 aria-pressed={activePieSlice === index}
                                 aria-label={`${item.name}: ${formatarNumero(item.value)} eventos, ${formatarPercentual(item.pct)}`}
-                                onClick={() => setActivePieSlice(prev => prev === index ? -1 : index)}>{item.name}</button>
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setActivePieSlice(prev => (prev === index ? -1 : index));
+                                }}>{item.name}</button>
                             </span>
                           </td>
                           <td className="num-col">{item.value}</td>

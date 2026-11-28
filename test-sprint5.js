@@ -52,7 +52,7 @@ async function runTests() {
   let erroRegistro = false;
   try {
     new RegistroSaude({ data: '', score: 50 });
-  } catch (e) {
+  } catch (_e) {
     erroRegistro = true;
   }
   assert(erroRegistro, 'RegistroSaude valida data obrigatória lançando TypeError.');

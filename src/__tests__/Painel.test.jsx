@@ -4,8 +4,9 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { ConfigProvider } from 'antd';
 import ptBR from 'antd/locale/pt_BR';
 import { MotionConfig } from 'motion/react';
-import { THEME_TOKENS } from '../utils/themeTokens';
+import { THEME_TOKENS, getScoreBandTokens } from '../utils/themeTokens';
 import ScopeSelector from '../components/ScopeSelector';
+import SegmentedPill from '../components/SegmentedPill';
 import ClientDirectory from '../components/ClientDirectory';
 import VisaoGeral from '../pages/VisaoGeral';
 import Comparativo from '../pages/Comparativo';
@@ -454,5 +455,84 @@ describe('Painel Vetor — Testes de Componentes', () => {
     const visao360Btn = screen.getByRole('button', { name: /Abrir visão 360 de Supermercado Alvorada Ltda/i });
     fireEvent.click(visao360Btn);
     expect(screen.getByText(/Vetores de composição do Score/i)).toBeInTheDocument();
+  });
+
+  it('SegmentedPill suporta roving tabIndex e navegacao por setas ArrowRight/ArrowLeft/Home/End', () => {
+    const onChange = vi.fn();
+    const options = [
+      { value: 'a', label: 'Opção A' },
+      { value: 'b', label: 'Opção B' },
+      { value: 'c', label: 'Opção C' }
+    ];
+    renderWithProvider(
+      <SegmentedPill options={options} value="a" onChange={onChange} ariaLabel="Teste de pílulas" />
+    );
+
+    const radios = screen.getAllByRole('radio');
+    expect(radios[0]).toHaveAttribute('tabIndex', '0');
+    expect(radios[1]).toHaveAttribute('tabIndex', '-1');
+    expect(radios[2]).toHaveAttribute('tabIndex', '-1');
+
+    fireEvent.keyDown(radios[0], { key: 'ArrowRight' });
+    expect(onChange).toHaveBeenCalledWith('b');
+
+    fireEvent.keyDown(radios[1], { key: 'End' });
+    expect(onChange).toHaveBeenCalledWith('c');
+
+    fireEvent.keyDown(radios[2], { key: 'Home' });
+    expect(onChange).toHaveBeenCalledWith('a');
+  });
+
+  it('getScoreBandTokens e HistoricoClientes sincronizam mudanca de initialClientId e faixa Mediano (40-69)', () => {
+    expect(getScoreBandTokens(85, themeTokens).label).toBe('Saudável');
+    expect(getScoreBandTokens(62, themeTokens).label).toBe('Mediano');
+    expect(getScoreBandTokens(40, themeTokens).label).toBe('Mediano');
+    expect(getScoreBandTokens(39, themeTokens).label).toBe('Crítico');
+
+    const datasetDois = {
+      tenants: mockDataset.tenants,
+      clientes: [
+        mockDataset.clientes[0],
+        {
+          id: 'CLI-002',
+          nome: 'Farmácia Central Ltda',
+          tenantId: 'tenant-sudeste',
+          unidadeNome: 'Unidade Sudeste (Matriz)',
+          segmento: 'Varejo Farmacêutico',
+          statusSaude: 'Atenção',
+          scoreSaudeAtual: 62,
+          tempoContratoMeses: 12,
+          ticketMedioMensal: 'R$ 19.000,00',
+          historicoScore: [{ periodo: 'Out/2026', score: 62 }],
+          eventos: []
+        }
+      ]
+    };
+
+    const { rerender } = renderWithProvider(
+      <HistoricoClientes
+        initialClientId="CLI-001"
+        dataset={datasetDois}
+        selectedTenantId="todos"
+        onSelectTenant={vi.fn()}
+        themeTokens={themeTokens}
+      />
+    );
+    expect(screen.getByText(/\(CLI-001\)/)).toBeInTheDocument();
+
+    rerender(
+      <MotionConfig reducedMotion="always">
+        <ConfigProvider locale={ptBR}>
+          <HistoricoClientes
+            initialClientId="CLI-002"
+            dataset={datasetDois}
+            selectedTenantId="todos"
+            onSelectTenant={vi.fn()}
+            themeTokens={themeTokens}
+          />
+        </ConfigProvider>
+      </MotionConfig>
+    );
+    expect(screen.getByText(/\(CLI-002\)/)).toBeInTheDocument();
   });
 });
