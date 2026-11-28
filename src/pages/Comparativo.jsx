@@ -1,10 +1,10 @@
 import { useChartMotion, activeChartDot } from '../utils/chartMotion';
 import React, { useMemo, useState } from 'react';
 import { m, AnimatePresence } from 'motion/react';
-import { Table, Tooltip, Typography } from 'antd';
+import { Table, Tooltip } from 'antd';
 import SegmentedPill from '../components/SegmentedPill';
 import ExecutiveChartTooltip, { usePieSliceRenderer } from '../components/ExecutiveChartTooltip';
-import { InfoCircleOutlined, CheckCircleOutlined, DownOutlined, UpOutlined, ArrowUpOutlined, ArrowDownOutlined, DownloadOutlined } from '@ant-design/icons';
+import { InfoCircleOutlined, DownOutlined, UpOutlined, DownloadOutlined } from '@ant-design/icons';
 import { EXECUTIVE_EASE } from '../components/MotionPrimitives';
 import { ExecutiveKpiGrid, ExecutivePanel } from '../components/ExecutiveKpiGrid';
 import {
@@ -15,7 +15,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip as RechartsTooltip,
-  Legend,
   ComposedChart,
   Line,
   PieChart,
@@ -140,7 +139,7 @@ export default function Comparativo({
   };
 
   const pieSliceRenderer = usePieSliceRenderer(selectedTenantId, donutReset.tooltipProps.active === false);
-  const tenants = dataset?.tenants || [];
+  const tenants = useMemo(() => dataset?.tenants || [], [dataset?.tenants]);
 
   const temReceitaDisponivel = useMemo(
     () => tenants.some((t) => typeof t.receitaCarteira90d === 'number' && t.receitaCarteira90d > 0),
@@ -229,7 +228,18 @@ export default function Comparativo({
         return (
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-              <strong style={{ color: 'var(--text-primary)', fontSize: 13 }}>{nome}</strong>
+              <button
+                type="button"
+                className="chart-legend-button"
+                style={{ fontWeight: 700, fontSize: 13, color: 'var(--text-primary)' }}
+                aria-pressed={isFocused}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectTenant(isFocused ? 'todos' : record.id);
+                }}
+              >
+                {nome}
+              </button>
               {isFocused && <span className="geo-badge geo-badge--brand">Em Foco</span>}
             </div>
             <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
@@ -778,18 +788,7 @@ export default function Comparativo({
                   return (
                     <tr
                       key={s.id}
-                      tabIndex={0}
-                      role="button"
-                      aria-pressed={isSelected}
                       className={isSelected ? 'regional-share-row-selected' : ''}
-                      onClick={() => onSelectTenant(isSelected ? 'todos' : s.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          onSelectTenant(isSelected ? 'todos' : s.id);
-                        }
-                      }}
-                      title="Clique ou pressione Enter para filtrar esta regional"
                       style={{ opacity: themeTokens.mode === 'dark' || selectedTenantId === 'todos' || isSelected ? 1 : 0.6 }}
                     >
                       <td>
@@ -799,7 +798,15 @@ export default function Comparativo({
                             style={{ backgroundColor: s.color }}
                             aria-hidden="true"
                           />
-                          <span>{s.name}</span>
+                          <button
+                            type="button"
+                            className="chart-legend-button"
+                            aria-pressed={isSelected}
+                            aria-label={`${s.name}: ${formatarNumero(s.value)} contas, ${formatarPercentual(s.pct)}`}
+                            onClick={() => onSelectTenant(isSelected ? 'todos' : s.id)}
+                          >
+                            {s.name}
+                          </button>
                         </span>
                       </td>
                       <td className="num-col">{formatarNumero(s.value)}</td>
@@ -907,7 +914,15 @@ export default function Comparativo({
                       </span>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                          <button type="button" className="mobile-card-name" aria-pressed={isFocused}>
+                          <button
+                            type="button"
+                            className="mobile-card-name"
+                            aria-pressed={isFocused}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onSelectTenant(selectedTenantId === record.id ? 'todos' : record.id);
+                            }}
+                          >
                             {record.nome}
                           </button>
                           {isFocused && (

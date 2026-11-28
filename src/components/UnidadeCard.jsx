@@ -4,6 +4,7 @@ import './componentsCSS/UnidadeCard.css';
 
 export default function UnidadeCard({ unidade, isSelected = false, onSelect, regionalColor }) {
   const headingId = useId();
+  const actionId = useId();
   if (!unidade) return null;
 
   const {
@@ -50,13 +51,23 @@ export default function UnidadeCard({ unidade, isSelected = false, onSelect, reg
   }
 
   return (
-    <article className="unidade-card" aria-labelledby={headingId} onClick={() => onSelect?.(id)}>
+    <article className="unidade-card" aria-labelledby={headingId}>
       <header className="unidade-card-header">
         <div>
           <p className="unidade-card-region" style={{ '--unit-region-color': regionalColor }}>
             {regiao}{porte && <> · Porte {porte}</>}
           </p>
-          <h3 id={headingId}>{nome}</h3>
+          <h3 id={headingId}>
+            <button
+              type="button"
+              className="unidade-card-title-btn"
+              onClick={() => onSelect?.(id)}
+              aria-pressed={isSelected}
+              aria-describedby={actionId}
+            >
+              {nome}
+            </button>
+          </h3>
         </div>
         <span className={`unidade-card-status unidade-tone--${riskTone}`}>{riskLabel}</span>
       </header>
@@ -90,14 +101,13 @@ export default function UnidadeCard({ unidade, isSelected = false, onSelect, reg
             );
           })}
         </dl>
-        <button
-          type="button"
-          className="unidade-card-action"
-          aria-label={isSelected ? `Unidade selecionada · Limpar filtro de ${nome}` : `Filtrar por unidade: ${nome}`}
-          aria-pressed={isSelected}
+        <span
+          id={actionId}
+          className={`unidade-card-action${isSelected ? ' is-selected' : ''}`}
+          aria-hidden="true"
         >
           {isSelected ? 'Unidade selecionada · Limpar filtro' : 'Filtrar por unidade'}
-        </button>
+        </span>
       </div>
     </article>
   );

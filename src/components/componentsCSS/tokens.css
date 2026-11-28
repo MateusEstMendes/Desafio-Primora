@@ -652,9 +652,9 @@
 }
 
 /* ==========================================================================
-   RECHARTS FOCUS, OUTLINE & SELECTION RESET
-   Elimina qualquer outline, borda de foco, tap-highlight e seleção acidental
-   ao clicar ou tocar nos gráficos Recharts (desktop, mobile e touchscreens)
+   RECHARTS SELECTION & POINTER FOCUS RESET
+   Elimina tap-highlight, seleção acidental e foco de ponteiro nos gráficos Recharts,
+   preservando indicadores de foco por teclado (:focus-visible).
    ========================================================================== */
 .recharts-responsive-container,
 .recharts-responsive-container *,
@@ -664,8 +664,6 @@
 .recharts-surface *,
 .recharts-layer,
 .recharts-layer * {
-  outline: none !important;
-  box-shadow: none !important;
   -webkit-tap-highlight-color: transparent !important;
   -webkit-touch-callout: none !important;
   user-select: none !important;
@@ -674,19 +672,11 @@
   -ms-user-select: none !important;
 }
 
-.recharts-wrapper:focus,
-.recharts-wrapper:focus-visible,
-.recharts-wrapper:focus-within,
-.recharts-surface:focus,
-.recharts-surface:focus-visible,
-svg.recharts-surface:focus,
-svg.recharts-surface:focus-visible,
-.recharts-wrapper svg:focus,
-.recharts-wrapper svg:focus-visible,
-.recharts-wrapper path:focus,
-.recharts-wrapper path:focus-visible,
-svg:focus,
-svg:focus-visible {
+.recharts-wrapper:focus:not(:focus-visible),
+.recharts-surface:focus:not(:focus-visible),
+svg.recharts-surface:focus:not(:focus-visible),
+.recharts-wrapper svg:focus:not(:focus-visible),
+.recharts-wrapper path:focus:not(:focus-visible) {
   outline: none !important;
   box-shadow: none !important;
 }

@@ -1,4 +1,5 @@
 .unidade-card {
+  position: relative;
   display: grid;
   align-content: start;
   gap: 12px;
@@ -9,6 +10,28 @@
   background: var(--bg-surface);
   box-shadow: var(--shadow-card);
   transition: box-shadow 180ms ease-out;
+}
+
+.unidade-card-title-btn {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.unidade-card-title-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-cards);
+}
+
+.unidade-card-title-btn:focus-visible {
+  outline: none;
 }
 
 @media (hover: hover) {
@@ -127,6 +150,8 @@
 }
 
 .unidade-card-action {
+  display: inline-flex;
+  align-items: center;
   justify-self: start;
   min-height: 32px;
   border: 0;
@@ -139,8 +164,8 @@
   cursor: pointer;
 }
 
-.unidade-card-action[aria-pressed='true'] { background: var(--brand-primary-soft); }
-.unidade-card:has(.unidade-card-action:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.unidade-card-action.is-selected { background: var(--brand-primary-soft); }
+.unidade-card:has(.unidade-card-title-btn:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 
 @media (min-width: 660px) and (max-width: 1023px), (min-width: 1280px) {
   .unidade-card-indicators {
