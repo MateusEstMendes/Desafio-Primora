@@ -10,12 +10,7 @@ import ExecutiveChartTooltip, { usePieSliceRenderer } from '../components/Execut
 import {
   Timeline,
   Typography,
-  Row,
-  Col,
-  Statistic,
-  Radio,
   Empty,
-  Tooltip,
   Button,
   Popconfirm
 } from 'antd';
@@ -93,7 +88,7 @@ export default function HistoricoClientes({
   const chartMotion = useChartMotion();
   const scoreChartReset = useChartAutoReset(3000);
   const eventosDonutReset = useChartAutoReset(3000);
-  const todosClientes = dataset?.clientes || [];
+  const todosClientes = useMemo(() => dataset?.clientes || [], [dataset?.clientes]);
   const tenants = dataset?.tenants || [];
 
   // Modais de Gestão (CRUD)
@@ -104,6 +99,12 @@ export default function HistoricoClientes({
   const [editingEvento, setEditingEvento] = useState(null);
   const [modalMesesOpen, setModalMesesOpen] = useState(false);
   const [modalLixeiraOpen, setModalLixeiraOpen] = useState(false);
+
+  const openCreateEventoModal = () => {
+    setEditingEvento(null);
+    setModalEventoMode('create');
+    setModalEventoOpen(true);
+  };
 
   const clientesVisiveis = useMemo(() => {
     if (selectedTenantId === 'todos') return todosClientes;
@@ -273,6 +274,7 @@ export default function HistoricoClientes({
                   setModalEventoOpen(true);
                 }}
                 title="Editar evento"
+                aria-label={`Editar evento: ${evt.tipo}`}
               />
               <Popconfirm
                 title="Excluir este evento?"
@@ -293,6 +295,7 @@ export default function HistoricoClientes({
                   icon={<DeleteOutlined style={{ fontSize: 13 }} />}
                   onClick={(e) => e.stopPropagation()}
                   title="Excluir evento"
+                  aria-label={`Excluir evento: ${evt.tipo}`}
                 />
               </Popconfirm>
             </div>
@@ -750,7 +753,9 @@ export default function HistoricoClientes({
                     options={[
                       { value: 'todos', label: 'Todos' },
                       { value: 'sucesso', label: 'Sucesso' },
+                      { value: 'operacional', label: 'Operacional' },
                       { value: 'comercial', label: 'Comercial' },
+                      { value: 'relacionamento', label: 'Relacionamento' },
                       { value: 'alerta', label: 'Alertas' },
                       { value: 'critico', label: 'Críticos' }
                     ]}
@@ -771,11 +776,7 @@ export default function HistoricoClientes({
                     type="primary"
                     size="small"
                     icon={<PlusOutlined />}
-                    onClick={() => {
-                      setEditingEvento(null);
-                      setModalEventoMode('create');
-                      setModalEventoOpen(true);
-                    }}
+                    onClick={openCreateEventoModal}
                     style={{ fontWeight: 600, borderRadius: 6 }}
                   >
                     Novo Evento
@@ -797,7 +798,7 @@ export default function HistoricoClientes({
                         type="primary"
                         size="small"
                         icon={<PlusOutlined />}
-                        onClick={() => setModalEventoOpen(true)}
+                        onClick={openCreateEventoModal}
                       >
                         Registrar primeira interação
                       </Button>
