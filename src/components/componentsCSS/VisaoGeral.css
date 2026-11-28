@@ -210,7 +210,7 @@
   background: transparent;
   text-align: left;
   cursor: pointer;
-  transition: background-color 140ms ease, opacity 140ms ease;
+  transition: background-color 140ms ease;
 }
 
 .horizontal-bar-row:hover {
@@ -221,7 +221,7 @@
   background: var(--brand-primary-soft);
 }
 
-.horizontal-bar-row.is-dimmed {
+.horizontal-bar-row.is-dimmed .horizontal-bar-fill {
   opacity: 0.45;
 }
 
@@ -263,6 +263,7 @@
 }
 
 .horizontal-bar-fill {
+  transition: opacity 140ms ease;
   height: 100%;
   border-radius: 999px;
   transition: width 220ms cubic-bezier(0.23, 1, 0.32, 1);

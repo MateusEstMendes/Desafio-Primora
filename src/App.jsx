@@ -17,8 +17,8 @@ import { usePainelDataset } from './hooks/usePainelDataset.js';
 import TopBar from './components/TopBar';
 import { PageTransition } from './components/MotionPrimitives';
 import VisaoGeral from './pages/VisaoGeral';
-const Comparativo = lazy(() => import('./pages/Comparativo'));
-const HistoricoClientes = lazy(() => import('./pages/HistoricoClientes'));
+import Comparativo from './pages/Comparativo';
+import HistoricoClientes from './pages/HistoricoClientes';
 const ModalAuthSupabase = lazy(() => import('./components/ModalAuthSupabase'));
 const CommandPalette = lazy(() => import('./components/CommandPalette'));
 const loadDomAnimation = () => import('motion/react').then((mod) => mod.domAnimation);
@@ -49,7 +49,7 @@ class ErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return (
         <div style={{ padding: 32, textAlign: 'center', background: 'var(--bg-surface)', borderRadius: 12, boxShadow: 'var(--shadow-card)', margin: 24 }}>
-          <h3 style={{ color: 'var(--status-critical, #EF4444)', marginBottom: 8 }}>Ops, ocorreu um erro ao carregar esta visualização</h3>
+          <h3 style={{ color: 'var(--status-critical-text)', marginBottom: 8 }}>Ops, ocorreu um erro ao carregar esta visualização</h3>
           <p style={{ color: 'var(--text-secondary)', marginBottom: 16, fontSize: 13 }}>{this.state.error?.message || 'Erro inesperado no componente.'}</p>
           <button
             type="button"
@@ -62,10 +62,7 @@ class ErrorBoundary extends React.Component {
               fontWeight: 600,
               cursor: 'pointer'
             }}
-            onClick={() => {
-              this.setState({ hasError: false, error: null });
-              if (this.props.onReset) this.props.onReset();
-            }}
+            onClick={() => window.location.reload()}
           >
             Recarregar visualização
           </button>
@@ -280,7 +277,7 @@ export default function App() {
             const datasetAtivo = { tenants: dadosPainel.tenants, clientes: clientesAtivos };
 
             return (
-              <ErrorBoundary key={currentTab} onReset={() => setCurrentTab('visao-geral')}>
+              <ErrorBoundary key={currentTab}>
                 <AnimatePresence mode="wait">
                   <PageTransition pageKey={currentTab}>
                     {currentTab === 'visao-geral' && (
@@ -300,40 +297,36 @@ export default function App() {
                     )}
 
                     {currentTab === 'comparativo' && (
-                      <Suspense fallback={<Spin tip="Carregando módulo…"><div style={{ minHeight: 200 }} /></Spin>}>
-                        <Comparativo
-                          dataset={datasetAtivo}
-                          isMobile={isMobile}
-                          selectedTenantId={selectedTenantId}
-                          onSelectTenant={setSelectedTenantId}
-                          themeTokens={activeTokens}
-                        />
-                      </Suspense>
+                      <Comparativo
+                        dataset={datasetAtivo}
+                        isMobile={isMobile}
+                        selectedTenantId={selectedTenantId}
+                        onSelectTenant={setSelectedTenantId}
+                        themeTokens={activeTokens}
+                      />
                     )}
 
                     {currentTab === 'historico-clientes' && (
-                      <Suspense fallback={<Spin tip="Carregando módulo…"><div style={{ minHeight: 200 }} /></Spin>}>
-                        <HistoricoClientes
-                          initialClientId={focusedClientId}
-                          dataset={datasetAtivo}
-                          isMobile={isMobile}
-                          selectedTenantId={selectedTenantId}
-                          onSelectTenant={setSelectedTenantId}
-                          themeTokens={activeTokens}
-                          onAddCliente={handleAddCliente}
-                          onUpdateCliente={handleUpdateCliente}
-                          onDeleteCliente={handleDeleteCliente}
-                          onAddEvento={handleAddEvento}
-                          onUpdateEvento={handleUpdateEvento}
-                          onDeleteEvento={handleDeleteEvento}
-                          onAddMesScore={handleAddMesScore}
-                          onUpdateMesScore={handleUpdateMesScore}
-                          onDeleteMesScore={handleDeleteMesScore}
-                          clientesDesativados={dadosPainel.clientes.filter(c => c.ativo === false)}
-                          onReativarCliente={handleReativarCliente}
-                          onRestaurarDadosApi={handleRestaurarDadosApi}
-                        />
-                      </Suspense>
+                      <HistoricoClientes
+                        initialClientId={focusedClientId}
+                        dataset={datasetAtivo}
+                        isMobile={isMobile}
+                        selectedTenantId={selectedTenantId}
+                        onSelectTenant={setSelectedTenantId}
+                        themeTokens={activeTokens}
+                        onAddCliente={handleAddCliente}
+                        onUpdateCliente={handleUpdateCliente}
+                        onDeleteCliente={handleDeleteCliente}
+                        onAddEvento={handleAddEvento}
+                        onUpdateEvento={handleUpdateEvento}
+                        onDeleteEvento={handleDeleteEvento}
+                        onAddMesScore={handleAddMesScore}
+                        onUpdateMesScore={handleUpdateMesScore}
+                        onDeleteMesScore={handleDeleteMesScore}
+                        clientesDesativados={dadosPainel.clientes.filter(c => c.ativo === false)}
+                        onReativarCliente={handleReativarCliente}
+                        onRestaurarDadosApi={handleRestaurarDadosApi}
+                      />
                     )}
                   </PageTransition>
                 </AnimatePresence>

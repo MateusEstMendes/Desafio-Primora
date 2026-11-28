@@ -223,6 +223,7 @@ export default function ClientDirectory({
               const novo = isClienteNovo(cli);
               const semTokens = getRiskSemanticTokens(cli.statusSaude, themeTokens);
               const corRegional = regionalColors[cli.tenantId] || themeTokens.brandPrimary;
+              const inspectLabel = selectedClientId === cli.id ? 'Conta selecionada' : 'Ver jornada';
 
               return (
                 <article
@@ -255,14 +256,7 @@ export default function ClientDirectory({
                     </span>
 
                     <Tag
-                      color={
-                        cli.statusSaude === 'Saudável'
-                          ? 'success'
-                          : cli.statusSaude === 'Atenção'
-                          ? 'warning'
-                          : 'error'
-                      }
-                      style={{ margin: 0, borderRadius: 6, fontSize: 11 }}
+                      style={{ margin: 0, borderRadius: 6, fontSize: 11, color: semTokens.color, backgroundColor: semTokens.bg, borderColor: semTokens.border }}
                     >
                       {cli.statusSaude}
                     </Tag>
@@ -278,10 +272,10 @@ export default function ClientDirectory({
                       <button
                         type="button"
                         className="client-mini-inspect-btn"
-                        aria-label={`Ver jornada de ${cli.nome}`} aria-current={selectedClientId === cli.id ? 'true' : undefined} title="Ver jornada deste cliente"
+                        aria-label={`${inspectLabel}: ${cli.nome}`} aria-current={selectedClientId === cli.id ? 'true' : undefined} title="Ver jornada deste cliente"
                       >
-                        <span>{selectedClientId === cli.id ? 'Conta selecionada' : 'Ver jornada'}</span>
-                        <ArrowRightOutlined />
+                        <span>{inspectLabel}</span>
+                        <ArrowRightOutlined aria-hidden="true" />
                       </button>
                     )}
                   </div>

@@ -72,7 +72,7 @@ export default function ScopeSelector({
         onClick={() => setIsOpen(prev => !prev)}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        aria-label="Filtrar por unidade regional"
+        aria-label={`${currentOption.label} — filtrar por unidade regional`}
       >
         <span className="scope-trigger-icon" aria-hidden="true">
           {currentOption.icon}
@@ -80,7 +80,7 @@ export default function ScopeSelector({
         <span className="scope-trigger-label">
           {currentOption.label}
         </span>
-        <DownOutlined className={`scope-trigger-chevron ${isOpen ? 'rotate-180' : ''}`} />
+        <DownOutlined aria-hidden="true" className={`scope-trigger-chevron ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen && (

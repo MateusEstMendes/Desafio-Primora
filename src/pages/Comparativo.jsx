@@ -898,16 +898,6 @@ export default function Comparativo({
                   onClick={() =>
                     onSelectTenant(selectedTenantId === record.id ? 'todos' : record.id)
                   }
-                  tabIndex={0}
-                  role="button"
-                  aria-pressed={isFocused}
-                  aria-label={`Regional ${record.nome}, rank ${record.posicaoRankingRisco}, taxa de risco ${record.taxaRiscoProporcional}%. Toque para focar.`}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      onSelectTenant(selectedTenantId === record.id ? 'todos' : record.id);
-                    }
-                  }}
                 >
                   {/* Cabeçalho do Card */}
                   <div className="mobile-card-header">
@@ -917,7 +907,9 @@ export default function Comparativo({
                       </span>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                          <strong className="mobile-card-name">{record.nome}</strong>
+                          <button type="button" className="mobile-card-name" aria-pressed={isFocused}>
+                            {record.nome}
+                          </button>
                           {isFocused && (
                             <span className="geo-badge geo-badge--brand">Em Foco</span>
                           )}

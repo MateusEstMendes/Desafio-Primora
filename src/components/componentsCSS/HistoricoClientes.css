@@ -8,6 +8,28 @@
   gap: 14px;
 }
 
+.client-detail-toolbar .ant-btn.client-delete-button {
+  color: var(--status-critical-text);
+  border-color: var(--status-critical-text);
+}
+
+.client-audit-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.client-audit-button:hover,
+.client-audit-button:focus-visible {
+  text-decoration: underline;
+}
+
 .account-code-sub {
   font-family: var(--font-roboto-mono);
   color: var(--text-secondary);

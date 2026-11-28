@@ -233,7 +233,6 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
                     key={t.id}
                     className={`horizontal-bar-row${isSelected ? ' is-selected' : ''}${isDimmed ? ' is-dimmed' : ''}`}
                     aria-pressed={isSelected}
-                    aria-label={`${t.regiao}: ${formatarNumero(t.value)} contas, ${pct.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`}
                     onClick={() => onSelectTenant(isSelected ? 'todos' : t.id)}
                   >
                     <div className="horizontal-bar-head">

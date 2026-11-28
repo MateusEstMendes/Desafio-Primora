@@ -25,6 +25,10 @@ export default function TopBar({
   onOpenCommandPalette
 }) {
   const logoSrc = themeMode === 'light' ? '/primora-logo.png' : '/primora-logo-white.png';
+  const themeLabel = themeMode === 'light' ? 'Claro' : 'Escuro';
+  const nextThemeLabel = themeMode === 'light' ? 'escuro' : 'claro';
+  const authEmail = authSession?.user?.email;
+  const authLabel = authSession ? (authEmail?.split('@')[0] || 'Conectado') : 'Nuvem (Login)';
   const brand = (
     <img
       src={logoSrc}
@@ -38,10 +42,10 @@ export default function TopBar({
       type="button"
       className="reference-theme"
       onClick={onToggleTheme}
-      aria-label={themeMode === 'light' ? 'Ativar tema escuro' : 'Ativar tema claro'}
+      aria-label={`${themeLabel} — tema atual. Ativar tema ${nextThemeLabel}`}
     >
       {themeMode === 'light' ? <MoonOutlined /> : <SunOutlined />}
-      <span>{themeMode === 'light' ? 'Claro' : 'Escuro'}</span>
+      <span>{themeLabel}</span>
     </button>
   );
 
@@ -51,12 +55,12 @@ export default function TopBar({
       type="button"
       className={`reference-theme reference-auth-btn${authSession ? ' is-authenticated' : ''}`}
       onClick={onOpenAuthModal}
-      aria-label={authSession ? `Conta conectada: ${authSession.user?.email || 'Supabase'}` : 'Entrar no Supabase'}
-      title={authSession ? `Conectado: ${authSession.user?.email || 'Supabase Auth'}` : 'Entrar / Criar conta para sincronizar no Supabase'}
+      aria-label={authSession ? `${authLabel} — conta conectada no Supabase` : `${authLabel} — entrar no Supabase`}
+      title={authSession ? `Conectado: ${authEmail || 'Supabase Auth'}` : 'Entrar / Criar conta para sincronizar no Supabase'}
     >
       {authSession ? <UserOutlined /> : <CloudOutlined />}
       <span className="auth-btn-label">
-        {authSession ? (authSession.user?.email?.split('@')[0] || 'Conectado') : 'Nuvem (Login)'}
+        {authLabel}
       </span>
     </button>
   ) : null;
@@ -66,12 +70,13 @@ export default function TopBar({
       type="button"
       className="reference-theme reference-cmdk-btn"
       onClick={onOpenCommandPalette}
-      aria-label="Abrir busca rápida (Ctrl+K)"
+      aria-label={isMobile ? 'Buscar' : undefined}
+      aria-keyshortcuts="Control+K Meta+K"
       title="Busca rápida (Ctrl+K)"
     >
-      <SearchOutlined />
+      <SearchOutlined aria-hidden="true" />
       <span>Buscar</span>
-      <kbd className="sidebar-kbd" aria-hidden="true">Ctrl K</kbd>
+      <kbd className="sidebar-kbd">Ctrl K</kbd>
     </button>
   ) : null;
 
@@ -112,7 +117,7 @@ export default function TopBar({
               onClick={() => onTabChange(item.key)}
               aria-current={currentTab === item.key ? 'page' : undefined}
             >
-              {item.icon}
+              <span aria-hidden="true">{item.icon}</span>
               <span>{item.short}</span>
             </button>
           ))}

@@ -467,6 +467,7 @@ export default function HistoricoClientes({
               >
                 <Button
                   danger
+                  className="client-delete-button"
                   icon={<DeleteOutlined />}
                   style={{ borderRadius: 6 }}
                 >
@@ -880,22 +881,7 @@ export default function HistoricoClientes({
           >
             <button
               type="button"
-              style={{
-                background: 'none',
-                border: 'none',
-                padding: 0,
-                fontSize: 11,
-                color: 'var(--text-muted)',
-                opacity: 0.45,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-                textDecoration: 'none',
-                transition: 'opacity 0.2s ease'
-              }}
-              onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.85'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.opacity = '0.45'; }}
+              className="client-audit-button"
               title="Limpar cache local e recarregar dados da API"
             >
               <SyncOutlined style={{ fontSize: 10 }} />
@@ -906,22 +892,7 @@ export default function HistoricoClientes({
         <button
           type="button"
           onClick={() => setModalLixeiraOpen(true)}
-          style={{
-            background: 'none',
-            border: 'none',
-            padding: 0,
-            fontSize: 11,
-            color: 'var(--text-muted)',
-            opacity: 0.45,
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 4,
-            textDecoration: 'none',
-            transition: 'opacity 0.2s ease'
-          }}
-          onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.85'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.opacity = '0.45'; }}
+          className="client-audit-button"
           title="Contas em período de desativação (carência de 15 dias)"
         >
           <DeleteOutlined style={{ fontSize: 10 }} />

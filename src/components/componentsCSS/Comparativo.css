@@ -607,7 +607,7 @@
   transform: translateY(-1px);
 }
 
-.mobile-comparativo-card:focus-visible {
+.mobile-card-name:focus-visible {
   outline: 2px solid var(--border-focus, var(--brand-primary));
   outline-offset: 2px;
 }
@@ -635,16 +635,21 @@
 }
 
 .mobile-card-name {
+  padding: 0;
+  border: 0;
+  background: none;
   font-family: var(--font-suisse-intl);
   font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
   line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
 }
 
 .mobile-card-sub {
   font-size: 11px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   display: block;
   margin-top: 2px;
 }
