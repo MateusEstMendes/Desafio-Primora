@@ -182,8 +182,8 @@ export default function ClientDirectory({
                             fontSize: 12,
                             fontWeight: 500,
                             lineHeight: '18px',
-                            color: sem.text,
-                            backgroundColor: sem.soft,
+                            color: sem.color,
+                            backgroundColor: sem.bg,
                             border: `1px solid ${sem.border}`
                           }}
                         >
@@ -296,6 +296,7 @@ export default function ClientDirectory({
           title={drawerClient ? `${drawerClient.nome} (${drawerClient.id})` : 'Visão 360 da Conta'}
           placement="right"
           width={420}
+          styles={{ wrapper: { maxWidth: '100vw' } }}
           open={Boolean(drawerClient)}
           onClose={() => setDrawerClient(null)}
           afterOpenChange={(open) => {
@@ -327,8 +328,8 @@ export default function ClientDirectory({
                           fontSize: 12,
                           fontWeight: 500,
                           lineHeight: '18px',
-                          color: sem.text,
-                          backgroundColor: sem.soft,
+                          color: sem.color,
+                          backgroundColor: sem.bg,
                           border: `1px solid ${sem.border}`
                         }}
                       >
