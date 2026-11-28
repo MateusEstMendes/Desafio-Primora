@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect, useDeferredValue } from 'react';
+import React, { useMemo, useState, useEffect, useDeferredValue, useRef } from 'react';
 import { Input, Tag, Empty, Pagination, Button, Table, Drawer, Progress } from 'antd';
 import { ThunderboltOutlined, ArrowRightOutlined, PlusOutlined } from '@ant-design/icons';
 import SegmentedPill from './SegmentedPill';
@@ -25,6 +25,7 @@ export default function ClientDirectory({
   const [pagina, setPagina] = useState(1);
   const [tamanhoPagina, setTamanhoPagina] = useState(6);
   const [drawerClient, setDrawerClient] = useState(null);
+  const pendingJourney = useRef(null);
   useEffect(() => { setPagina(1); }, [selectedTenantId, buscaAdiada]);
   const regionalColors = useMemo(() => getRegionalColors(themeTokens), [themeTokens]);
   const clientesRegionais = useMemo(() => todosClientes.filter(cli => selectedTenantId === 'todos' || cli.tenantId === selectedTenantId), [todosClientes, selectedTenantId]);
@@ -59,11 +60,6 @@ export default function ClientDirectory({
                 ? 'Clientes das Unidades Regionais'
                 : `Clientes Vinculados: ${tenants.find((t) => t.id === selectedTenantId)?.nome || 'Regional'}`}
             </h2>
-            <p style={{ margin: '4px 0 0 0', fontSize: 13, color: 'var(--text-secondary)' }}>
-              {selectedTenantId === 'todos'
-                ? 'Consulte os clientes das unidades regionais.'
-                : 'Exibindo os clientes desta unidade.'}
-            </p>
           </div>
 
           {onOpenAddClient && (
@@ -102,13 +98,13 @@ export default function ClientDirectory({
           />
 
           <Input.Search
-            aria-label="Buscar cliente por nome, código ou segmento" placeholder="Buscar cliente ou código..."
+            aria-label="Buscar cliente por nome, código ou segmento" placeholder="Nome, código ou segmento"
             value={buscaCliente}
             onChange={(e) => { setBuscaCliente(e.target.value); setPagina(1); }}
             enterKeyHint="search"
             inputMode="search"
             allowClear
-            style={{ maxWidth: 280, width: '100%' }}
+            className="client-directory-search"
             size="small"
           />
         </div>
@@ -144,8 +140,8 @@ export default function ClientDirectory({
                     render: (nome, cli) => (
                       <div className="dense-client-cell-name">
                         <span className="client-mini-code">{cli.id}</span>
-                        <strong>{nome}</strong>
-                        {isClienteNovo(cli) && <span className="badge-novo-cliente">✨ Novo</span>}
+                        <button type="button" className="dense-client-name-button">{nome}</button>
+                        {isClienteNovo(cli) && <span className="badge-novo-cliente">Novo</span>}
                       </div>
                     )
                   },
@@ -229,13 +225,13 @@ export default function ClientDirectory({
                 <article
                   key={cli.id}
                   onClick={() => onSelectClient?.(cli)}
-                  className={`client-mini-card ${selectedClientId === cli.id ? 'client-directory-card--selected' : ''} ${novo ? 'client-mini-card--novo' : ''}`}
+                  className={`client-mini-card ${selectedClientId === cli.id ? 'client-directory-card--selected' : ''}`}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                         <span className="client-mini-code">{cli.id}</span>
-                        {novo && <span className="badge-novo-cliente">✨ Novo</span>}
+                        {novo && <span className="badge-novo-cliente">Novo</span>}
                       </div>
                       <h4 className="client-mini-name">{cli.nome}</h4>
                       <span className="client-mini-segment">{cli.segmento}</span>
@@ -302,7 +298,12 @@ export default function ClientDirectory({
           width={420}
           open={Boolean(drawerClient)}
           onClose={() => setDrawerClient(null)}
-          destroyOnClose
+          afterOpenChange={(open) => {
+            if (open || !pendingJourney.current) return;
+            const cliente = pendingJourney.current;
+            pendingJourney.current = null;
+            onSelectClient?.(cliente);
+          }}
         >
           {drawerClient && (() => {
             const sem = getRiskSemanticTokens(drawerClient.statusSaude, themeTokens);
@@ -383,7 +384,7 @@ export default function ClientDirectory({
                     block
                     icon={<ArrowRightOutlined />}
                     onClick={() => {
-                      onSelectClient(drawerClient);
+                      pendingJourney.current = drawerClient;
                       setDrawerClient(null);
                     }}
                   >

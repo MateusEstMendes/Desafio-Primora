@@ -105,7 +105,7 @@
 
 @media (max-width: 1023px) {
   .regional-donut-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     gap: 16px;
   }
@@ -347,7 +347,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background-color: rgba(0, 179, 221, 0.16);
+  background-color: var(--brand-cyan-soft);
   border: 0; box-shadow: var(--shadow-card);
   color: var(--brand-cyan, #00b3dd);
   font-family: var(--font-roboto-mono);
@@ -407,10 +407,6 @@
 .client-mini-card:hover {
   background-color: var(--bg-subtle);
   transform: translateY(-2px);
-}
-
-.client-mini-card--novo {
-  background: linear-gradient(135deg, rgba(0, 179, 221, 0.05) 0%, var(--bg-elevated) 40%);
 }
 
 .client-mini-code {

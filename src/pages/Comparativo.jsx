@@ -356,7 +356,7 @@ export default function Comparativo({
       sorter: (a, b) => a.taxaConversaoFunil - b.taxaConversaoFunil,
       render: (taxa, record) => (
         <div className="tabular-nums">
-          <strong style={{ color: 'var(--brand-primary)' }}>{formatarPercentual(taxa)}</strong>
+          <strong style={{ color: 'var(--brand-cyan-text)' }}>{formatarPercentual(taxa)}</strong>
           <span style={{ fontSize: 11, color: 'var(--text-muted)', marginLeft: 4 }}>
             ({record.funnel90d?.sucesso}/{record.funnel90d?.gerada})
           </span>
@@ -995,7 +995,7 @@ export default function Comparativo({
                         <div className="mobile-details-row">
                           <span className="mobile-details-label">Funil Comercial (90d):</span>
                           <span className="mobile-details-val tabular-nums">
-                            <strong style={{ color: 'var(--brand-primary)' }}>
+                            <strong style={{ color: 'var(--brand-cyan-text)' }}>
                               {formatarPercentual(record.taxaConversaoFunil)}
                             </strong>{' '}
                             <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
@@ -1076,7 +1076,7 @@ export default function Comparativo({
             paddingBottom: showRationale ? 12 : 0
           }}
         >
-          <h2 id="ux-rationale-heading" className="flat-card-title" style={{ fontSize: 13 }}>
+          <h2 id="ux-rationale-heading" className="flat-card-title">
             Notas Metodológicas: Indicador Proporcional e Critério Gráfico vs. Tabela
           </h2>
           <button

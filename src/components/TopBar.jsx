@@ -96,16 +96,16 @@ export default function TopBar({
             {brand}
           </a>
           <div className="mobile-header-controls">
-            <ScopeSelector
-              value={selectedTenantId}
-              onChange={onTenantChange}
-              tenants={tenants}
-              isMobile={true}
-            />
             {commandButton}
             {authButton}
             {themeButton}
           </div>
+          <ScopeSelector
+            value={selectedTenantId}
+            onChange={onTenantChange}
+            tenants={tenants}
+            isMobile
+          />
         </header>
 
         {/* NAVEGAÇÃO INFERIOR MOBILE (< 1024px) */}

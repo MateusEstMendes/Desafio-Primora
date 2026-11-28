@@ -2,7 +2,7 @@
 .sidebar-brand-logo { height: 60px; width: auto; max-width: 195px; object-fit: contain; display: block; }
 .reference-sidebar { display: none; }
 .reference-brand { display: inline-flex; align-items: center; color: var(--text-primary); text-decoration: none; border-radius: 6px; }
-.reference-mobile-header { min-height: 80px; display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 14px; padding: calc(12px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); background: var(--bg-surface); border-bottom: 0; box-shadow: var(--shadow-card); position: relative; z-index: 1001; }
+.reference-mobile-header { min-height: 80px; display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 10px 14px; padding: calc(12px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); background: var(--bg-surface); border-bottom: 0; box-shadow: var(--shadow-card); position: relative; z-index: 1001; }
 .reference-mobile-header .sidebar-brand-logo { width: 120px; height: auto; max-height: 50px; }
 .reference-theme { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 44px; min-height: 44px; padding: 10px; border: 0; box-shadow: var(--shadow-card); border-radius: 10px; background: var(--bg-elevated); color: var(--text-secondary); cursor: pointer; font: 500 13px var(--font-suisse-intl); transition: transform 0.12s ease; }
 .reference-theme:active { transform: scale(0.97); }
@@ -15,7 +15,12 @@
 .reference-sidebar-scope-box { margin: 0 0 28px; display: flex; flex-direction: column; gap: 10px; position: relative; z-index: 20; }
 .reference-sidebar-scope-box .scope-label { color: var(--text-muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; }
 .mobile-header-controls { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
-.mobile-header-controls .scope-selector-container { min-width: 0; max-width: 200px; flex: 1; }
+.reference-mobile-header > .scope-selector-container { grid-column: 1 / -1; min-width: 0; }
+.reference-mobile-header .scope-selector-container.is-mobile .scope-selector-dropdown { width: 100%; max-width: none; }
+@media (min-width: 600px) {
+  .reference-mobile-header { grid-template-columns: 120px minmax(0, 1fr) 200px; }
+  .reference-mobile-header > .scope-selector-container { grid-column: auto; }
+}
 .reference-bottom-nav { position: fixed; z-index: 1000; bottom: 0; inset-inline: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: var(--bg-header); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: 0; box-shadow: var(--shadow-card); }
 .reference-bottom-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 52px; border: 0; border-radius: 10px; background: transparent; color: var(--text-secondary); cursor: pointer; transition: transform 0.12s ease; }
 .reference-bottom-nav button:active { transform: scale(0.96); }

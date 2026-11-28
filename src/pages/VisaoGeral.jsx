@@ -3,13 +3,13 @@ import React, { useId, useState } from 'react';
 import { Empty } from 'antd';
 import { m } from 'motion/react';
 import { RightOutlined } from '@ant-design/icons';
-import { ResponsiveContainer, AreaChart, Area, PieChart, Pie, Cell, Tooltip, XAxis, YAxis, CartesianGrid } from 'recharts';
+import { ResponsiveContainer, AreaChart, Area, Tooltip, XAxis, YAxis, CartesianGrid } from 'recharts';
 import { calcularRiscoAbsoluto, calcularTaxaConversaoFunil, calcularTaxaVisualizacaoFunil, formatarNumero, formatarPercentual } from '../utils/metrics';
 import { getRegionalColors, getTrendTone } from '../utils/themeTokens';
 import { useChartAutoReset } from '../utils/useChartAutoReset';
 import { PILL_TRANSITION } from '../components/MotionPrimitives';
 import { ExecutiveKpiGrid, ExecutivePanel } from '../components/ExecutiveKpiGrid';
-import ExecutiveChartTooltip, { usePieSliceRenderer } from '../components/ExecutiveChartTooltip';
+import ExecutiveChartTooltip from '../components/ExecutiveChartTooltip';
 import SegmentedPill from '../components/SegmentedPill';
 import UnidadeCard from '../components/UnidadeCard';
 import '../components/componentsCSS/VisaoGeral.css';
@@ -57,15 +57,9 @@ function Sparkline({ data, dataKey, color, label, isPercent = false, full = fals
 }
 
 export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId = 'todos', onSelectTenant, onNavigateTab, themeTokens, onOpenClient }) {
-  const chartMotion = useChartMotion();
   const [viewMode, setViewMode] = useState('consolidado');
   const [period, setPeriod] = useState(3);
   const [distributionView, setDistributionView] = useState('regioes');
-  const donutReset = useChartAutoReset(3000);
-  const pieSliceRenderer = usePieSliceRenderer(
-    distributionView === 'regioes' ? selectedTenantId : distributionView,
-    donutReset.tooltipProps.active === false
-  );
   const tenants = dataset?.tenants || [];
   const selected = tenants.filter(t => selectedTenantId === 'todos' || t.id === selectedTenantId);
   if (!selected.length) return <Empty description="Nenhuma unidade encontrada." />;
@@ -124,51 +118,49 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
     { title: 'Carteira ativa', rawValue: total, isPercent: false, note: selected.length + (selected.length === 1 ? ' regional' : ' regionais'), color: themeTokens.textSecondary }
   ];
   return <div className={`executive-dashboard${client ? '' : ' executive-dashboard--without-client'}${viewMode === 'unidades' ? ' executive-dashboard--unidades' : ''}`}>
-    <div className="executive-heading">
-      <h2 className="section-caption">Indicadores da operação</h2>
-      <div className="executive-heading-controls">
-        <SegmentedPill
-          size="sm"
-          ariaLabel="Modo de visualização da Visão Executiva"
-          value={viewMode}
-          onChange={setViewMode}
-          options={[
-            { value: 'consolidado', label: 'Consolidado' },
-            { value: 'unidades', label: 'Por Unidade' }
-          ]}
-        />
-        {viewMode === 'consolidado' && (
-          <div className="period-control" role="group" aria-label="Período das tendências">
-            {[{ value: 1, label: '30 dias' }, { value: 3, label: '90 dias' }, { value: 6, label: '6 meses' }].map(p => {
-              const isActive = period === p.value;
-              return (
-                <button type="button" key={p.value} aria-pressed={isActive} onClick={() => setPeriod(p.value)}>
-                  {isActive && (
-                    <m.span
-                      layoutId="period-pill"
-                      className="period-pill-bg"
-                      transition={PILL_TRANSITION}
-                      aria-hidden="true"
-                    />
-                  )}
-                  {p.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
+    <div className="executive-heading-controls">
+      <SegmentedPill
+        size="sm"
+        ariaLabel="Modo de visualização da Visão Executiva"
+        value={viewMode}
+        onChange={setViewMode}
+        options={[
+          { value: 'consolidado', label: 'Consolidado' },
+          { value: 'unidades', label: 'Por Unidade' }
+        ]}
+      />
+      {viewMode === 'consolidado' && (
+        <div className="period-control" role="group" aria-label="Período das tendências">
+          {[{ value: 1, label: '30 dias' }, { value: 3, label: '90 dias' }, { value: 6, label: '6 meses' }].map(p => {
+            const isActive = period === p.value;
+            return (
+              <button type="button" key={p.value} aria-pressed={isActive} onClick={() => setPeriod(p.value)}>
+                {isActive && (
+                  <m.span
+                    layoutId="period-pill"
+                    className="period-pill-bg"
+                    transition={PILL_TRANSITION}
+                    aria-hidden="true"
+                  />
+                )}
+                {p.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
     <ExecutiveKpiGrid metrics={metrics} ariaLabel="Indicadores executivos" />
     {viewMode === 'unidades' ? (
-      <section className="unidades-cards-grid" aria-label="Cartões por unidade regional">
+      <section className="unidades-cards-grid" tabIndex={isMobile ? undefined : 0} aria-labelledby="units-heading">
+        <h2 id="units-heading" className="sr-only">Indicadores por unidade regional</h2>
         {selected.map((unidade) => (
           <UnidadeCard
             key={unidade.id}
             unidade={unidade}
             isSelected={selectedTenantId === unidade.id}
             onSelect={(id) => onSelectTenant(selectedTenantId === id ? 'todos' : id)}
-            themeTokens={themeTokens}
+            regionalColor={colors[unidade.id]}
           />
         ))}
       </section>

@@ -1,5 +1,5 @@
 import { useChartMotion, activeChartDot } from '../utils/chartMotion';
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react';
 import { m } from 'motion/react';
 import { toast } from 'sonner';
 import { EXECUTIVE_EASE } from '../components/MotionPrimitives';
@@ -80,6 +80,16 @@ export default function HistoricoClientes({
   onRestaurarDadosApi
 }) {
   const detailRef = useRef(null);
+  const [journeyFocusRequest, setJourneyFocusRequest] = useState(0);
+  useLayoutEffect(() => {
+    if (!journeyFocusRequest) return;
+    const detail = detailRef.current;
+    detail?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      block: 'start'
+    });
+    detail?.focus({ preventScroll: true });
+  }, [journeyFocusRequest]);
   const chartMotion = useChartMotion();
   const scoreChartReset = useChartAutoReset(3000);
   const eventosDonutReset = useChartAutoReset(3000);
@@ -425,13 +435,7 @@ export default function HistoricoClientes({
             themeTokens={themeTokens}
             onSelectClient={(client) => {
               setSelectedClienteId(client.id);
-              requestAnimationFrame(() => {
-                detailRef.current?.scrollIntoView({
-                  behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-                  block: 'start'
-                });
-                detailRef.current?.focus({ preventScroll: true });
-              });
+              setJourneyFocusRequest(request => request + 1);
             }}
             onOpenAddClient={() => {
               setModalClienteMode('create');
@@ -441,9 +445,9 @@ export default function HistoricoClientes({
 
           {clienteSelecionado && (
         <React.Fragment key={clienteSelecionado.id}>
-          <div className="client-detail-toolbar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
+          <div className="client-detail-toolbar">
             <a className="flat-action-btn" href="#regional-clients-heading">Trocar cliente</a>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <div className="client-detail-account-actions">
               <Button
                 type="default"
                 icon={<EditOutlined />}
@@ -478,7 +482,7 @@ export default function HistoricoClientes({
           </div>
           {/* 2. FAIXA CONTÍNUA / GRID DE DADOS CONTRATUAIS E FINANCEIROS DA CONTA */}
           <section ref={detailRef} tabIndex={-1} className="account-ledger-strip" aria-label="Indicadores contratuais da conta">
-            <div className="account-ledger-cell" style={{ '--cell-accent': 'var(--brand-primary, #0074FF)' }}>
+            <div className="account-ledger-cell">
               <span className="account-ledger-label">Razão Social · Código</span>
               <span className="account-ledger-val">
                 {clienteSelecionado.nome}{' '}
@@ -488,14 +492,14 @@ export default function HistoricoClientes({
               </span>
             </div>
 
-            <div className="account-ledger-cell" style={{ '--cell-accent': 'var(--brand-cyan, #00CDE5)' }}>
+            <div className="account-ledger-cell">
               <span className="account-ledger-label">Unidade Vinculada</span>
               <span className="account-ledger-val">
                 {clienteSelecionado.unidadeNome.replace('Unidade ', '')}
               </span>
             </div>
 
-            <div className="account-ledger-cell" style={{ '--cell-accent': 'var(--brand-cyan, #00CDE5)' }}>
+            <div className="account-ledger-cell">
               <span className="account-ledger-label">Tempo de Contrato</span>
               <span className="account-ledger-val">
                 {clienteSelecionado.tempoContratoMeses} meses

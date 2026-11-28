@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useLayoutEffect, Suspense, lazy } from 'react';
-import { Alert, Button, Empty, Spin, ConfigProvider, App as AntdApp, Grid, theme as antdTheme } from 'antd';
+import React, { useState, useEffect, useLayoutEffect, useSyncExternalStore, Suspense, lazy } from 'react';
+import { Alert, Button, Empty, Spin, ConfigProvider, App as AntdApp, theme as antdTheme } from 'antd';
 import ptBR from 'antd/locale/pt_BR';
 import { MotionConfig, LazyMotion, AnimatePresence } from 'motion/react';
 import { Toaster } from 'sonner';
@@ -24,7 +24,21 @@ const CommandPalette = lazy(() => import('./components/CommandPalette'));
 const loadDomAnimation = () => import('motion/react').then((mod) => mod.domAnimation);
 import './components/componentsCSS/ReferenceSystem.css';
 
-const { useBreakpoint } = Grid;
+const DESKTOP_MEDIA_QUERY = '(min-width: 1024px)';
+
+function subscribeToDesktopLayout(onChange) {
+  const query = window.matchMedia(DESKTOP_MEDIA_QUERY);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+function isDesktopLayout() {
+  return window.matchMedia(DESKTOP_MEDIA_QUERY).matches;
+}
+
+function isDesktopOnServer() {
+  return true;
+}
 const MODULES = {
   'visao-geral': 'Visão Executiva',
   comparativo: 'Comparativo Regional',
@@ -145,8 +159,7 @@ export default function App() {
     }
   }, [dadosPainel.tenants, selectedTenantId]);
 
-  const screens = useBreakpoint();
-  const isMobile = screens.lg !== undefined ? !screens.lg : (typeof window !== 'undefined' ? window.innerWidth < 1024 : false);
+  const isMobile = !useSyncExternalStore(subscribeToDesktopLayout, isDesktopLayout, isDesktopOnServer);
 
   const activeTokens = THEME_TOKENS[themeMode] || THEME_TOKENS.dark;
 
