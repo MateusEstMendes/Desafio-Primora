@@ -134,3 +134,26 @@ Execute os comandos abaixo em sequência para resolver todos os achados de forma
    Remover `.slice(0, 20)` no `CommandPalette`, unificar fluxo clique vs Drawer no `ClientDirectory`, alinhar clique em `Taxas (%)` no `Comparativo`, corrigir `Empresa em foco` sem sequestrar filtro global e limpar `borderRadius: 6` / `transition: all`.
 9. **Opcional (`Follow-up`) `/impeccable init` e `/impeccable audit`**  
    Criar `PRODUCT.md` para consolidar contexto de produto/personas e re-executar `/impeccable audit` (idealmente com `impeccable detect` em ambiente com rede) para validar a evolução da pontuação.
+
+---
+
+## 5. Re-análise Pós-Ciclo 1 (Hardening Crítico)
+
+**Commits aplicados no Ciclo 1:**
+- `7daea2e` — `fix(theming): corrige tokens semânticos undefined e clamp do Drawer em ClientDirectory`
+- `75a9d3b` — `fix(auth): adiciona tratamento de erro no sync, usa sonner e melhora clareza em ModalAuthSupabase`
+- `a67e9e2` — `fix(forms): remove dados fictícios de criação e valida período/duplicidade nos modais`
+- `a8c4a63` — `fix(historico): cobre todas as categorias no filtro, corrige empty state e adiciona aria-label na timeline`
+- `7f2f372` — `a11y(ui): corrige semântica de UnidadeCard, tabelas Comparativo, teclado ScopeSelector e foco em SVGs`
+
+**Verificação pós-Ciclo 1:** `npm run test:ui` (`8/8` passaram), `npm run test:metrics` (`11/11` passaram), `npm run test:dao` (passou), `npx eslint src/` (0 erros) e `npm run build` (`vite build` em 15,36s, `antd` chunk `1.040,24 kB`).
+
+**Evolução da Pontuação após Ciclo 1:**
+- **Design Health Score:** `24/40` → **`28/40`** *(Bom)* — ganhos em Consistência (toasts unificados em `sonner`), Prevenção de Erros (modais sem mock data + validação `MMM/AAAA` e duplicidade), Flexibilidade (teclado no `ScopeSelector`) e Recuperação de Erros (`catch` em `handleSync` + `await` antes de fechar modais).
+- **Audit Health Score:** `11/20` → **`13/20`** *(Aceitável / próximo de Bom)* — Acessibilidade (`2/4 → 3/4`) e Theming (`2/4 → 3/4`) melhoraram com a correção de `sem.color`/`sem.bg`, remoção de `<tr role="button">` e `<article onClick>`, `aria-label` na timeline e foco em SVGs.
+
+**Foco confirmado para o Ciclo 2 (`clarify`, `adapt`, `optimize`):**
+1. Rótulo enganoso `30 dias` em `VisaoGeral.jsx`, botão `Excluir Conta` vs `Desativar Conta` e duplicação de `Unidade` em `HistoricoClientes.jsx`, e siglas em `Comparativo.jsx`.
+2. Alvos de toque `< 44px` em `.client-audit-button` e `.mobile-card-expand-btn`, além do travamento `100dvh` em `VisaoGeral.css` a `720px`.
+3. Importação eager de `Comparativo` e `HistoricoClientes` em `App.jsx` e cálculos sem `useMemo` em `VisaoGeral.jsx`.
+
