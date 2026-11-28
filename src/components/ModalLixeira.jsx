@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, Table, Button, Tag, Typography, Alert, Empty } from 'antd';
+import { Modal, Table, Button, Tag, Alert, Empty } from 'antd';
 import { DeleteOutlined, UndoOutlined, ClockCircleOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { calcularDiasRestantes } from '../utils/clienteStorage';
