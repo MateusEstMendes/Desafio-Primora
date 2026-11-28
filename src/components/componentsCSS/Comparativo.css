@@ -703,15 +703,17 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+  width: 100%;
+  min-height: 44px;
   background: none;
   border: none;
   font-family: var(--font-suisse-intl);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--brand-cyan, #00b3dd);
   cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 4px;
+  padding: 8px 12px;
+  border-radius: 8px;
   transition: color 0.15s ease;
 }
 

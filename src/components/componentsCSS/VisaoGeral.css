@@ -101,7 +101,7 @@
   }
 }
 
-@media (min-width: 1024px) and (min-height: 720px) {
+@media (min-width: 1024px) and (min-height: 860px) {
   .app-main-content--executive:has(.executive-dashboard) {
     display: flex;
     flex-direction: column;
