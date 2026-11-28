@@ -93,7 +93,7 @@ Mudanças futuras devem preservar APIs, dados e cálculos, e verificar as dimens
 
 Ajuste posterior: verde `#22C55E` e vermelho `#FF6B6B`, mais saturados, substituem os tons claros anteriores. Textos e dados usam os mesmos tokens. Contrastes desses tons sobre card: 7,02:1 e 5,77:1; sobre tooltip: 5,53:1 e 4,54:1.
 
-A rodada de contraste preserva os fundos principal e dos cards, sombras, semântica regional, grades discretas e botões preenchidos azuis com texto branco. Dados e textos semânticos compartilham as cores acima; Sudeste usa azul, Sul verde azulado e Nordeste âmbar. Foco usa `#9CC0FF`. A tooltip mantém portal, posição externa, sombra e comportamento, com superfície própria `#24344A`.
+A rodada de contraste preserva os fundos principal e dos cards, sombras, semântica regional, grades discretas e botões preenchidos azuis com texto branco. Dados e textos semânticos compartilham as cores acima; Sudeste usa azul, Sul verde azulado, Nordeste violeta e Centro-Oeste azul-celeste. Foco usa `#9CC0FF`. A tooltip mantém portal, posição externa, sombra e comportamento, com superfície própria `#24344A`.
 
 Nas barras e pizzas, séries não selecionadas usam opacidade 0,65 no escuro. Textos de legendas e linhas interativas permanecem opacos; seleção continua indicada por fundo/destaque. O cursor do Comparativo deriva do azul do tema escuro a 6%. O número da página ativa da lista de clientes usa o azul claro para evitar a cor escura gerada pelo Ant Design. Todos esses ajustes são restritos ao tema escuro; tokens e estados do claro foram preservados.
 

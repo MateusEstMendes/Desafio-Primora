@@ -129,7 +129,7 @@ export default function ModalHistoricoMeses({
       render: (_, r) => {
         const s = r.score;
         const color = s >= 70 ? 'success' : s >= 40 ? 'warning' : 'error';
-        const label = s >= 70 ? 'Saudável' : s >= 40 ? 'Atenção' : 'Crítico';
+        const label = s >= 70 ? 'Saudável' : s >= 40 ? 'Mediano' : 'Crítico';
         return <Tag color={color}>{label}</Tag>;
       }
     },
@@ -273,7 +273,7 @@ export default function ModalHistoricoMeses({
                 }}
                 marks={{
                   0: '0',
-                  40: { style: { color: 'var(--status-critical)' }, label: '40 (Crítico)' },
+                  40: { style: { color: 'var(--status-warning)' }, label: '40 (Mediano)' },
                   70: { style: { color: 'var(--status-success)' }, label: '70 (Saudável)' },
                   100: '100'
                 }}

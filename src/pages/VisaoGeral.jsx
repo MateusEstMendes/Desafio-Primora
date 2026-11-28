@@ -5,7 +5,7 @@ import { m } from 'motion/react';
 import { RightOutlined } from '@ant-design/icons';
 import { ResponsiveContainer, AreaChart, Area, Tooltip, XAxis, YAxis, CartesianGrid } from 'recharts';
 import { calcularRiscoAbsoluto, calcularTaxaConversaoFunil, calcularTaxaVisualizacaoFunil, formatarNumero, formatarPercentual } from '../utils/metrics';
-import { getRegionalColors, getTrendTone } from '../utils/themeTokens';
+import { getRegionalColors, getTrendTone, getScoreBandTokens } from '../utils/themeTokens';
 import { useChartAutoReset } from '../utils/useChartAutoReset';
 import { PILL_TRANSITION } from '../components/MotionPrimitives';
 import { ExecutiveKpiGrid, ExecutivePanel } from '../components/ExecutiveKpiGrid';
@@ -362,9 +362,59 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
         <p className="chart-context">Variação do engajamento no período.</p>
       </section>
     </div>
-    {client && <section className="reference-panel company-panel" tabIndex={isMobile ? undefined : 0} aria-labelledby="company-title"><button type="button" className="company-heading" onClick={openClient}><div><h2 id="company-title">Empresa em foco</h2><p>{client.nome}<span className="company-region">{tenants.find(t => t.id === client.tenantId)?.regiao}</span></p></div><span className={'mobile-focus-score ' + (client.scoreSaudeAtual >= 70 ? 'is-positive' : 'is-negative')}>{client.scoreSaudeAtual}/100</span><RightOutlined /></button>
-      {!isMobile && <div className="company-details"><Sparkline data={client.historicoScore || []} dataKey="score" color={themeTokens.brandPrimary} label="Score de saúde" full themeTokens={themeTokens} /><div className="company-facts"><div className="company-metrics"><div className="score-ring" style={{ '--score': Math.min(100, Math.max(0, client.scoreSaudeAtual)) + '%' }}><strong>{client.scoreSaudeAtual}</strong></div><div><span>Score da conta</span><strong>{client.scoreSaudeAtual}/100</strong></div><div><span>Ticket médio</span><strong>{client.ticketMedioMensal}</strong></div></div><ul>{events.map(e => <li key={e.id}><span className="territory-dot" style={{ background: e.categoria === 'sucesso' ? themeTokens.statusSuccess : themeTokens.brandCyan }} /><span>{e.tipo}</span><time dateTime={e.data}>{new Date(e.data).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</time></li>)}</ul></div></div>}
-    </section>}
+    {client && (() => {
+      const scoreBand = getScoreBandTokens(client.scoreSaudeAtual, themeTokens);
+      return (
+        <section className="reference-panel company-panel" tabIndex={isMobile ? undefined : 0} aria-labelledby="company-title">
+          <button type="button" className="company-heading" onClick={openClient}>
+            <div>
+              <h2 id="company-title">Empresa em foco</h2>
+              <p>
+                {client.nome}
+                <span className="company-region">{tenants.find(t => t.id === client.tenantId)?.regiao}</span>
+              </p>
+            </div>
+            <span className={`mobile-focus-score is-${scoreBand.tone}`}>{client.scoreSaudeAtual}/100</span>
+            <RightOutlined />
+          </button>
+          {!isMobile && (
+            <div className="company-details">
+              <Sparkline data={client.historicoScore || []} dataKey="score" color={themeTokens.brandPrimary} label="Score de saúde" full themeTokens={themeTokens} />
+              <div className="company-facts">
+                <div className="company-metrics">
+                  <div
+                    className="score-ring"
+                    style={{
+                      '--score': Math.min(100, Math.max(0, client.scoreSaudeAtual)) + '%',
+                      '--score-color': scoreBand.color
+                    }}
+                  >
+                    <strong>{client.scoreSaudeAtual}</strong>
+                  </div>
+                  <div>
+                    <span>Score da conta ({scoreBand.label})</span>
+                    <strong style={{ color: scoreBand.textColor }}>{client.scoreSaudeAtual}/100</strong>
+                  </div>
+                  <div>
+                    <span>Ticket médio</span>
+                    <strong>{client.ticketMedioMensal}</strong>
+                  </div>
+                </div>
+                <ul>
+                  {events.map(e => (
+                    <li key={e.id}>
+                      <span className="territory-dot" style={{ background: e.categoria === 'sucesso' ? themeTokens.statusSuccess : themeTokens.brandCyan }} />
+                      <span>{e.tipo}</span>
+                      <time dateTime={e.data}>{new Date(e.data).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</time>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
+        </section>
+      );
+    })()}
       </>
     )}
   </div>;

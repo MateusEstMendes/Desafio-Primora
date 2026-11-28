@@ -344,55 +344,72 @@ export default function ClientDirectory({
             const eventosRecentes = [...(drawerClient.eventos || [])]
               .sort((a, b) => new Date(b.data) - new Date(a.data))
               .slice(0, 5);
-            const scoreVal = Math.min(100, Math.max(0, Number(drawerClient.scoreSaudeAtual || 0)));
-            return (
-              <div className="drawer-360-content">
-                <div className="drawer-360-summary">
-                  <div>
-                    <span className="client-mini-segment">{drawerClient.segmento || 'Segmento não informado'}</span>
-                    <div className="drawer-360-tags">
-                      <span
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          padding: '2px 8px',
-                          borderRadius: 999,
-                          fontSize: 12,
-                          fontWeight: 500,
-                          lineHeight: '18px',
-                          color: sem.color,
-                          backgroundColor: sem.bg,
-                          border: `1px solid ${sem.border}`
-                        }}
-                      >
-                        <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: sem.color }} aria-hidden="true" />
-                        <span>{drawerClient.statusSaude}</span>
-                      </span>
-                      <span className="client-mini-regional-badge">
-                        <span className="geo-dot" style={{ backgroundColor: regionalColors[drawerClient.tenantId] || themeTokens.brandPrimary }} />
-                        <span>{drawerClient.unidadeNome?.replace('Unidade ', '')}</span>
-                      </span>
+              const scoreVal = Math.min(100, Math.max(0, Number(drawerClient.scoreSaudeAtual || 0)));
+              const histScore = drawerClient.historicoScore || [];
+              const delta6m = histScore.length >= 2 ? histScore[histScore.length - 1].score - histScore[0].score : 0;
+              return (
+                <div className="drawer-360-content">
+                  <div className="drawer-360-summary">
+                    <div>
+                      <span className="client-mini-segment">{drawerClient.segmento || 'Segmento não informado'}</span>
+                      <div className="drawer-360-tags">
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            padding: '2px 8px',
+                            borderRadius: 999,
+                            fontSize: 12,
+                            fontWeight: 500,
+                            lineHeight: '18px',
+                            color: sem.color,
+                            backgroundColor: sem.bg,
+                            border: `1px solid ${sem.border}`
+                          }}
+                        >
+                          <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: sem.color }} aria-hidden="true" />
+                          <span>{drawerClient.statusSaude}</span>
+                        </span>
+                        <span className="client-mini-regional-badge">
+                          <span className="geo-dot" style={{ backgroundColor: regionalColors[drawerClient.tenantId] || themeTokens.brandPrimary }} />
+                          <span>{drawerClient.unidadeNome?.replace('Unidade ', '')}</span>
+                        </span>
+                      </div>
+                    </div>
+                    <div className="drawer-360-score">
+                      <strong className="tabular-nums" style={{ color: sem.color }}>{scoreVal}</strong>
+                      <span>SCORE</span>
                     </div>
                   </div>
-                  <div className="drawer-360-score">
-                    <strong className="tabular-nums" style={{ color: sem.color }}>{scoreVal}</strong>
-                    <span>SCORE</span>
-                  </div>
-                </div>
 
-                <div className="drawer-360-section">
-                  <h4>Vetores de composição do Score</h4>
-                  <div className="drawer-360-vector">
-                    <span>Saúde operacional</span>
-                    <Progress percent={scoreVal} size="small" strokeColor={sem.color} showInfo={false} />
-                    <strong className="tabular-nums">{scoreVal}/100</strong>
+                  <div className="drawer-360-section">
+                    <h4>Vetores de composição do Score</h4>
+                    <div className="drawer-360-vector">
+                      <span>Saúde operacional</span>
+                      <Progress percent={scoreVal} size="small" strokeColor={sem.color} showInfo={false} />
+                      <strong className="tabular-nums">{scoreVal}/100</strong>
+                    </div>
+                    <div className="drawer-360-vector">
+                      <span>Variação acumulada ({histScore.length || 6}m)</span>
+                      <strong
+                        className="tabular-nums"
+                        style={{
+                          color: delta6m > 0 ? themeTokens.statusSuccessText : delta6m < 0 ? themeTokens.statusCriticalText : themeTokens.textSecondary
+                        }}
+                      >
+                        {delta6m > 0 ? `+${delta6m}` : delta6m} pts
+                      </strong>
+                    </div>
+                    <div className="drawer-360-vector">
+                      <span>Tempo de contrato</span>
+                      <strong className="tabular-nums">{drawerClient.tempoContratoMeses ?? 12} meses</strong>
+                    </div>
+                    <div className="drawer-360-vector">
+                      <span>Ticket mensal</span>
+                      <strong className="tabular-nums">{drawerClient.ticketMedioMensal}</strong>
+                    </div>
                   </div>
-                  <div className="drawer-360-vector">
-                    <span>Ticket mensal</span>
-                    <strong className="tabular-nums">{drawerClient.ticketMedioMensal}</strong>
-                  </div>
-                </div>
 
                 <div className="drawer-360-section">
                   <h4>Interações recentes ({eventosRecentes.length})</h4>

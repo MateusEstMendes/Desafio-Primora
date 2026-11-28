@@ -12,6 +12,7 @@
 .period-control button[aria-pressed='true'] { color: var(--text-on-brand); }
 .period-pill-bg { position: absolute; inset: 0; border-radius: 8px; background: var(--brand-solid); z-index: -1; }
 .is-positive { color: var(--status-success-text); }
+.is-warning { color: var(--status-warning-text); }
 .is-negative { color: var(--status-critical-text); }
 .is-neutral { color: var(--text-secondary); }
 .reference-panel { min-width: 0; overflow: visible; }
@@ -52,6 +53,7 @@
 .company-heading p { margin: 0; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
 .mobile-focus-score { padding: 6px 10px; border-radius: 8px; font-size: 15px; font-weight: 600; white-space: nowrap; }
 .mobile-focus-score.is-positive { background: var(--status-success-soft); }
+.mobile-focus-score.is-warning { background: var(--status-warning-soft); }
 .mobile-focus-score.is-negative { background: var(--status-critical-soft); }
 .company-heading > .anticon { font-size: 18px; color: var(--text-muted); }
 .company-region, .company-details { display: none; }
@@ -68,7 +70,7 @@
   .company-metrics { display: grid; grid-template-columns: 48px minmax(0, .9fr) minmax(0, 1.2fr); align-items: center; gap: 12px; border-radius: 12px; padding: 14px; background: var(--bg-elevated); }
   .company-metrics > div > span { display: block; font-size: 11px; font-weight: 500; color: var(--text-secondary); margin-bottom: 4px; }
   .company-metrics > div > strong { font-size: 18px; }
-  .score-ring { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: conic-gradient(var(--brand-cyan) var(--score), var(--bg-subtle) 0); position: relative; }
+  .score-ring { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: conic-gradient(var(--score-color, var(--brand-cyan)) var(--score), var(--bg-subtle) 0); position: relative; }
   .score-ring::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--bg-surface); }
   .score-ring strong { position: relative; font-size: 16px !important; }
   .company-facts ul { list-style: none; padding: 0; margin: 12px 0 0; }

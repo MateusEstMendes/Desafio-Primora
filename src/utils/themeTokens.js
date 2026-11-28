@@ -73,6 +73,41 @@ export function getTrendTone(value, lowerIsBetter = false) {
 }
 
 /**
+ * Retorna os tokens da faixa de score de saúde (DESIGN.md: ≥70 Saudável/verde, 40–69 Mediano/âmbar, <40 Crítico/vermelho).
+ */
+export function getScoreBandTokens(score, tokens = THEME_TOKENS.light) {
+  const num = Number(score) || 0;
+  if (num >= 70) {
+    return {
+      label: 'Saudável',
+      tone: 'positive',
+      color: tokens.statusSuccess,
+      textColor: tokens.statusSuccessText || tokens.statusSuccess,
+      bg: tokens.statusSuccessSoft,
+      border: tokens.statusSuccessBorder
+    };
+  }
+  if (num >= 40) {
+    return {
+      label: 'Mediano',
+      tone: 'warning',
+      color: tokens.statusWarning,
+      textColor: tokens.statusWarningText || tokens.statusWarning,
+      bg: tokens.statusWarningSoft,
+      border: tokens.statusWarningBorder
+    };
+  }
+  return {
+    label: 'Crítico',
+    tone: 'negative',
+    color: tokens.statusCritical,
+    textColor: tokens.statusCriticalText || tokens.statusCritical,
+    bg: tokens.statusCriticalSoft,
+    border: tokens.statusCriticalBorder
+  };
+}
+
+/**
  * Retorna os tokens semânticos de acordo com a taxa de risco proporcional (%) ou status direto
  */
 export function getRiskSemanticTokens(taxaOuStatus, tokens = THEME_TOKENS.dark) {

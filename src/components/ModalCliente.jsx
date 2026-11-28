@@ -163,7 +163,7 @@ export default function ModalCliente({
               Score de Saúde Inicial (0 a 100 pts)
             </span>
           }
-          extra="Classificação: ≥ 70 Saudável | 40 a 69 Atenção | < 40 Crítico"
+          extra="Classificação: ≥ 70 Saudável | 40 a 69 Mediano (Atenção) | < 40 Crítico"
           rules={[
             { required: true, message: 'Informe o score de saúde.' },
             { type: 'number', min: 0, max: 100, message: 'O score deve estar entre 0 e 100.' }

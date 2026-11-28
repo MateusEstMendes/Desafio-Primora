@@ -50,15 +50,13 @@ import {
 } from 'recharts';
 import dayjs from 'dayjs';
 import { agruparEventosPorDia, formatarNumero, formatarPercentual } from '../utils/metrics';
-import { getRiskSemanticTokens } from '../utils/themeTokens';
+import { getRiskSemanticTokens, getScoreBandTokens } from '../utils/themeTokens';
 import { useChartAutoReset } from '../utils/useChartAutoReset';
 import { exportarTimelineClienteCsv } from '../utils/csvExport';
 import '../components/componentsCSS/HistoricoClientes.css';
 
 function getScoreBandColor(score, themeTokens) {
-  if (Number(score) >= 70) return themeTokens.statusSuccess;
-  if (Number(score) >= 40) return themeTokens.statusWarning;
-  return themeTokens.statusCritical;
+  return getScoreBandTokens(score, themeTokens).color;
 }
 
 export default function HistoricoClientes({
@@ -650,8 +648,8 @@ export default function HistoricoClientes({
                       />
                       <ReferenceLine
                         y={40}
-                        stroke={themeTokens.statusCritical}
-                        strokeOpacity={0.7}
+                        stroke={themeTokens.statusWarning}
+                        strokeOpacity={0.75}
                         strokeDasharray="4 4"
                         strokeWidth={1.5}
                       />
