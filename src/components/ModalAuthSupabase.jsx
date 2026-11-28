@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Form, Input, Alert, Button, Typography, message } from 'antd';
+import { Modal, Form, Input, Alert, Button, Typography } from 'antd';
+import { toast } from 'sonner';
 import { MailOutlined, LockOutlined, CloudOutlined, LogoutOutlined, SyncOutlined } from '@ant-design/icons';
 import SegmentedPill from './SegmentedPill';
 import {
@@ -39,7 +40,7 @@ export default function ModalAuthSupabase({
       setCarregando(true);
       if (modo === 'login') {
         const novaSessao = await entrarComEmailSenha(email, password);
-        message.success(`Conectado como ${novaSessao.user?.email || email}`);
+        toast.success(`Conectado como ${novaSessao.user?.email || email}`);
         await onAuthSuccess?.(novaSessao);
         onClose();
       } else {
@@ -48,7 +49,7 @@ export default function ModalAuthSupabase({
           setAviso('Conta criada! Verifique seu e-mail para confirmar o cadastro antes de entrar.');
           setModo('login');
         } else {
-          message.success(`Conta criada e conectada (${email})!`);
+          toast.success(`Conta criada e conectada (${email})!`);
           await onAuthSuccess?.(resultado.sessao);
           onClose();
         }
@@ -65,7 +66,7 @@ export default function ModalAuthSupabase({
     setCarregando(true);
     try {
       await sairSupabase();
-      message.info('Sessão do Supabase encerrada. O modo local continua ativo.');
+      toast.info('Sessão do Supabase encerrada. O modo local continua ativo.');
       onClose();
     } finally {
       setCarregando(false);
@@ -77,6 +78,9 @@ export default function ModalAuthSupabase({
     setErro(null);
     try {
       await onSyncFromCloud?.();
+      toast.success('Dados sincronizados com a nuvem.');
+    } catch (err) {
+      setErro(err?.message || 'Não foi possível sincronizar os dados com a nuvem.');
     } finally {
       setCarregando(false);
     }
@@ -96,34 +100,29 @@ export default function ModalAuthSupabase({
       destroyOnHidden
       width={440}
     >
-      {!authDisponivel ? (
-        <Alert
-          type="warning"
-          showIcon
-          message="Supabase não configurado"
-          description="Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no .env para habilitar a sincronização autenticada na nuvem."
-        />
-      ) : sessao ? (
+      {sessao ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 12 }}>
           <Alert
             type="success"
             showIcon
-            message="Sessão ativa com RLS (auth.uid)"
+            message="Sessão autenticada · Sincronização protegida"
             description={
               <div style={{ fontSize: 12 }}>
                 <div><strong>E-mail:</strong> {sessao.user?.email || 'Usuário autenticado'}</div>
                 {sessao.user?.id && (
                   <div style={{ color: 'var(--text-muted)', marginTop: 4 }}>
-                    UID: <code>{sessao.user.id}</code>
+                    ID da conta: <code>{sessao.user.id}</code>
                   </div>
                 )}
               </div>
             }
           />
+          {erro && <Alert type="error" showIcon message={erro} />}
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
             <Button
               icon={<SyncOutlined spin={carregando} />}
               loading={carregando}
+              disabled={!authDisponivel}
               onClick={handleSync}
             >
               Sincronizar nuvem
@@ -138,6 +137,13 @@ export default function ModalAuthSupabase({
             </Button>
           </div>
         </div>
+      ) : !authDisponivel ? (
+        <Alert
+          type="warning"
+          showIcon
+          message="Supabase não configurado"
+          description="Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no .env para habilitar a sincronização autenticada na nuvem."
+        />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 12 }}>
           <Typography.Text type="secondary" style={{ fontSize: 12 }}>
