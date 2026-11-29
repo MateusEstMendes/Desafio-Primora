@@ -109,7 +109,8 @@
   }
   .app-main-content--executive > .ant-alert {
     max-height: 25dvh;
-    overflow: auto;
+    overflow-y: auto;
+    overflow-x: clip;
   }
   .executive-dashboard {
     min-height: 0;
@@ -123,12 +124,14 @@
   }
   .executive-dashboard .reference-panel {
     min-height: 0;
-    overflow: auto;
+    overflow-y: auto;
+    overflow-x: clip;
   }
   .unidades-cards-grid {
     margin: -8px;
     padding: 8px;
-    overflow: auto;
+    overflow-y: auto;
+    overflow-x: clip;
   }
   .executive-dashboard :is(.reference-panel, .unidades-cards-grid):focus-visible {
     outline: 2px solid var(--border-focus);

@@ -100,13 +100,8 @@
   .app-main-content .flat-card { padding: 16px !important; }
   .exec-segmented {
     max-width: 100%;
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  .exec-segmented::-webkit-scrollbar {
-    display: none;
+    overflow-x: clip;
+    flex-wrap: wrap;
   }
   .exec-segmented-btn { min-height: 44px; flex-shrink: 0; }
   .app-main-content .ant-btn { min-height: 44px; }
