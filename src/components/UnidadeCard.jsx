@@ -4,6 +4,7 @@ import './componentsCSS/UnidadeCard.css';
 
 export default function UnidadeCard({ unidade, isSelected = false, onSelect, regionalColor }) {
   const headingId = useId();
+  const funnelHeadingId = useId();
   const actionId = useId();
   if (!unidade) return null;
 
@@ -82,8 +83,8 @@ export default function UnidadeCard({ unidade, isSelected = false, onSelect, reg
         ))}
       </dl>
 
-      <div className="unidade-card-footer">
-        <h4>Funil de tarefas · 90 dias</h4>
+      <section className="unidade-card-funnel" aria-labelledby={funnelHeadingId}>
+        <h4 id={funnelHeadingId}>Funil de tarefas · 90 dias</h4>
         <dl className="unidade-card-stages">
           {stages.map(({ label, value, tone }) => {
             const share = funnel90d.gerada > 0 ? Math.min(100, Math.max(0, value / funnel90d.gerada * 100)) : 0;
@@ -101,6 +102,9 @@ export default function UnidadeCard({ unidade, isSelected = false, onSelect, reg
             );
           })}
         </dl>
+      </section>
+
+      <footer className="unidade-card-footer">
         <span
           id={actionId}
           className={`unidade-card-action${isSelected ? ' is-selected' : ''}`}
@@ -108,7 +112,7 @@ export default function UnidadeCard({ unidade, isSelected = false, onSelect, reg
         >
           {isSelected ? 'Unidade selecionada · Limpar filtro' : 'Filtrar por unidade'}
         </span>
-      </div>
+      </footer>
     </article>
   );
 }

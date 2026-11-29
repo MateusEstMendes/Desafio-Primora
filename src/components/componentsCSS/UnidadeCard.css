@@ -1,8 +1,9 @@
 .unidade-card {
   position: relative;
+  container: unidade-card / inline-size;
   display: grid;
   align-content: start;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
   padding: 16px;
   cursor: pointer;
@@ -95,6 +96,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+.unidade-card-indicators {
+  row-gap: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+}
+
 .unidade-card :is(dt, .unidade-card-note) {
   color: var(--text-secondary);
   font-size: .8125rem;
@@ -111,14 +119,14 @@
   letter-spacing: -.025em;
 }
 
-.unidade-card-footer {
+.unidade-card-funnel {
   display: grid;
   gap: 8px;
   border-top: 1px solid var(--border-subtle);
   padding-top: 8px;
 }
 
-.unidade-card-footer h4 {
+.unidade-card-funnel h4 {
   margin: 0;
   color: var(--text-primary);
   font-size: .875rem;
@@ -149,25 +157,31 @@
   background: var(--unit-tone, var(--text-muted));
 }
 
+.unidade-card-footer {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 6px;
+}
+
 .unidade-card-action {
   display: inline-flex;
   align-items: center;
-  justify-self: start;
   min-height: 32px;
-  border: 0;
+  border: 1px solid var(--border-default);
   border-radius: 8px;
   padding: 4px 9px;
-  background: var(--bg-subtle);
   color: var(--brand-primary);
   font: 600 .875rem/1.4 var(--font-suisse-intl);
   text-align: start;
   cursor: pointer;
 }
 
-.unidade-card-action.is-selected { background: var(--brand-primary-soft); }
+.unidade-card-action.is-selected {
+  border-color: var(--brand-primary-border);
+  background: var(--brand-primary-soft);
+}
 .unidade-card:has(.unidade-card-title-btn:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 
-@media (min-width: 660px) and (max-width: 1023px), (min-width: 1280px) {
+@container unidade-card (min-width: 488px) {
   .unidade-card-indicators {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     row-gap: 0;
@@ -177,19 +191,6 @@
     display: grid;
     grid-row: span 3;
     grid-template-rows: subgrid;
-  }
-}
-
-@media (min-width: 1024px) {
-  .unidade-card-footer {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-  }
-
-  .unidade-card-stages { grid-column: 1 / -1; }
-  .unidade-card-action {
-    grid-column: 2;
-    grid-row: 1;
   }
 }
 
