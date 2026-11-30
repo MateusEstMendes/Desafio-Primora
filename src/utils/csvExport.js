@@ -4,8 +4,11 @@
 
 export function escaparCelulaCsv(valor) {
   if (valor === null || valor === undefined) return '';
-  const texto = String(valor);
-  if (/[;"\r\n]/.test(texto)) {
+  const raw = String(valor);
+  const texto = /^[\t\r ]*[=+@]|^[\t\r ]*-(?![0-9]+([.,][0-9]+)?$)/.test(raw)
+    ? `'${raw}`
+    : raw;
+  if (/[;"\r\n']/.test(texto)) {
     return `"${texto.replace(/"/g, '""')}"`;
   }
   return texto;

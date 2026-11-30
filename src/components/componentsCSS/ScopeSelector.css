@@ -151,6 +151,11 @@
   background-color: var(--bg-subtle);
 }
 
+.scope-option-item:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
 .scope-option-item.is-selected {
   background-color: var(--brand-primary-soft);
 }

@@ -698,7 +698,7 @@ export default function Comparativo({
                           stroke={isSel ? themeTokens.textPrimary : 'none'}
                           strokeWidth={isSel ? 1.5 : 0}
                           cursor="pointer"
-                          opacity={selectedTenantId === 'todos' || isSel ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.48)}
+                          opacity={selectedTenantId === 'todos' || isSel ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.72)}
                         />
                       );
                     })}
@@ -786,7 +786,7 @@ export default function Comparativo({
                           stroke={isSel ? themeTokens.textPrimary : 'none'}
                           strokeWidth={isSel ? 1.5 : 0}
                           cursor="pointer"
-                          opacity={selectedTenantId === 'todos' || isSel ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.48)}
+                          opacity={selectedTenantId === 'todos' || isSel ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.72)}
                         />
                       );
                     })}
@@ -809,7 +809,7 @@ export default function Comparativo({
                           stroke={isSel ? themeTokens.textPrimary : 'none'}
                           strokeWidth={isSel ? 1.5 : 0}
                           cursor="pointer"
-                          opacity={selectedTenantId === 'todos' || isSel ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.48)}
+                          opacity={selectedTenantId === 'todos' || isSel ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.72)}
                         />
                       );
                     })}
@@ -869,7 +869,7 @@ export default function Comparativo({
                         key={s.id}
                         fill={s.color}
                         cursor="pointer"
-                        opacity={selectedTenantId === 'todos' || selectedTenantId === s.id ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.48)}
+                        opacity={selectedTenantId === 'todos' || selectedTenantId === s.id ? 1 : (themeTokens?.mode === 'dark' ? 0.65 : 0.72)}
                       />
                     ))}
                   </Pie>

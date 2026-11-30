@@ -6,7 +6,7 @@ export const THEME_TOKENS = {
     bgSubtle: '#E6E9EF', bgElevated: '#F1F3F6', bgSteel: '#D0D5DD',
     bgSilver: '#17243B', bgHeader: 'rgba(253, 253, 247, 0.94)', bgFooter: '#E6E9EF',
     borderDefault: '#D0D5DD', borderSubtle: '#E2E5EA', borderStrong: '#8795AA', borderFocus: '#2563EB',
-    textPrimary: '#17243B', textCloud: '#17243B', textSecondary: '#52627A', textMuted: '#5C6D84', textOnBrand: '#FFFFFF',
+    textPrimary: '#17243B', textCloud: '#17243B', textSecondary: '#52627A', textMuted: '#4E5E74', textOnBrand: '#FFFFFF',
     brandPrimary: '#2563EB', brandPrimaryHover: '#1D4ED8', brandSolid: '#2563EB',
     brandPrimarySoft: '#EDF3FF', brandPrimaryBorder: '#C5D6FB',
     brandCyan: '#0F766E', brandCyanText: '#0F766E', brandCyanSoft: '#EAF7F5', brandCyanBorder: '#AADBD5',

@@ -100,13 +100,23 @@
 }
 
 .login-link-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
   background: transparent;
   border: 0;
-  padding: 2px 4px;
+  padding: 4px 6px;
   border-radius: 4px;
   color: var(--brand-primary);
   font-weight: 600;
   cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .login-link-btn {
+    min-height: 44px;
+    padding: 8px;
+  }
 }
 
 .login-link-btn:focus-visible {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { ArrowUpOutlined, ArrowDownOutlined, MinusOutlined } from '@ant-design/icons';
 import { EXECUTIVE_EASE, NumberTicker } from './MotionPrimitives';
 import { getTrendTone } from '../utils/themeTokens';
@@ -11,47 +11,47 @@ import { getTrendTone } from '../utils/themeTokens';
 export function ExecutiveKpiGrid({ metrics = [], ariaLabel = 'Indicadores executivos' }) {
   return (
     <section className="reference-kpis" aria-label={ariaLabel}>
-      {metrics.map((m, idx) => {
-        const hasTrend = Number.isFinite(m.trend);
-        const trendTone = getTrendTone(m.trend, m.lowerIsBetter);
-        const tone = m.tone === 'trend' ? trendTone : m.tone;
+      {metrics.map((metric, idx) => {
+        const hasTrend = Number.isFinite(metric.trend);
+        const trendTone = getTrendTone(metric.trend, metric.lowerIsBetter);
+        const tone = metric.tone === 'trend' ? trendTone : metric.tone;
         const trendLabel = { positive: 'Variação favorável', negative: 'Variação desfavorável', neutral: 'Sem variação' }[trendTone];
         return (
-          <motion.article
-            key={m.title}
+          <m.article
+            key={metric.title}
             className={`reference-kpi${tone ? ` reference-kpi--${tone}` : ''}`}
-            style={{ '--metric-accent': m.color }}
+            style={{ '--metric-accent': metric.color }}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.28, delay: idx * 0.045, ease: EXECUTIVE_EASE }}
           >
-            <h2>{m.title}</h2>
+            <h2>{metric.title}</h2>
             <div className="reference-kpi-bottom">
-              <strong className={typeof m.displayValue === 'string' && m.displayValue.startsWith('R$') ? 'is-currency' : undefined}>
-                {m.displayValue !== undefined ? (
-                  m.displayValue
+              <strong className={typeof metric.displayValue === 'string' && metric.displayValue.startsWith('R$') ? 'is-currency' : undefined}>
+                {metric.displayValue !== undefined ? (
+                  metric.displayValue
                 ) : (
                   <NumberTicker
-                    value={m.rawValue}
-                    isPercent={Boolean(m.isPercent)}
-                    decimals={m.decimals ?? 1}
+                    value={metric.rawValue}
+                    isPercent={Boolean(metric.isPercent)}
+                    decimals={metric.decimals ?? 1}
                   />
                 )}
               </strong>
-              {m.note && (
+              {metric.note && (
                 <span
                   className={
                     'metric-note ' +
                     (hasTrend ? `is-${trendTone}` : '')
                   }
-                  aria-label={hasTrend ? `${trendLabel}: ${m.note}` : undefined}
+                  aria-label={hasTrend ? `${trendLabel}: ${metric.note}` : undefined}
                 >
-                  {hasTrend && (m.trend > 0 ? <ArrowUpOutlined /> : m.trend < 0 ? <ArrowDownOutlined /> : <MinusOutlined />)}
-                  {m.note}
+                  {hasTrend && (metric.trend > 0 ? <ArrowUpOutlined /> : metric.trend < 0 ? <ArrowDownOutlined /> : <MinusOutlined />)}
+                  {metric.note}
                 </span>
               )}
             </div>
-          </motion.article>
+          </m.article>
         );
       })}
     </section>
@@ -68,7 +68,7 @@ export function ExecutivePanel({
   ...props
 }) {
   return (
-    <motion.section
+    <m.section
       className={className}
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
@@ -76,6 +76,6 @@ export function ExecutivePanel({
       {...props}
     >
       {children}
-    </motion.section>
+    </m.section>
   );
 }

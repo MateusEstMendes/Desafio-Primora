@@ -14,12 +14,13 @@ function obterUrlBasePadrao() {
 
 export function criarClienteHttp({ urlBase = obterUrlBasePadrao(), executarFetch = globalThis.fetch } = {}) {
   return async function consultarArray(caminho, opcoes = undefined) {
-    if (typeof urlBase !== 'string' || !/^https?:\/\/[^\s/]+(?:\/[^\s]*)?$/.test(urlBase)) {
+    if (typeof urlBase !== 'string' || !/^(https?:\/\/[^\s/]+(?:\/[^\s]*)?|\/[^\s]*)$/.test(urlBase)) {
       throw new Error('Configure VITE_API_BASE_URL com uma URL HTTP válida.');
     }
     let resposta;
     try {
-      const fetchOpts = opcoes?.signal ? { signal: opcoes.signal } : undefined;
+      const signal = opcoes?.signal || (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined);
+      const fetchOpts = signal ? { signal } : undefined;
       resposta = await executarFetch(`${urlBase.replace(/\/$/, '')}${caminho}`, fetchOpts);
     } catch (erro) {
       if (erro?.name === 'AbortError') throw erro;

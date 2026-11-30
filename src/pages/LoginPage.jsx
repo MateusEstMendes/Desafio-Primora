@@ -72,6 +72,9 @@ export default function LoginPage({
 
   return (
     <div className="login-page">
+      <h1 className="sr-only">
+        {modo === 'login' ? 'Entrar na plataforma — Primora Painel Vetor' : 'Criar nova conta — Primora Painel Vetor'}
+      </h1>
       <aside className="login-brand-panel" aria-label="Apresentação Primora Painel Vetor">
         <div className="login-brand-top">
           <img src="/primora-logo-white.png" alt="Primora" className="login-brand-logo" />
@@ -96,9 +99,6 @@ export default function LoginPage({
       </aside>
 
       <main className="login-form-panel">
-        <h1 className="sr-only">
-          {modo === 'login' ? 'Entrar na plataforma — Primora Painel Vetor' : 'Criar nova conta — Primora Painel Vetor'}
-        </h1>
         <div className="login-top-actions">
           <button
             type="button"

@@ -5,7 +5,8 @@
     <meta name="color-scheme" content="dark light" />
     <script>
       try {
-        const savedTheme = localStorage.getItem('color-scheme') || 'light';
+        const rawTheme = localStorage.getItem('color-scheme');
+        const savedTheme = rawTheme === 'dark' ? 'dark' : 'light';
         document.documentElement.dataset.theme = savedTheme;
         document.querySelector('meta[name="color-scheme"]').content = savedTheme;
       } catch (e) {}

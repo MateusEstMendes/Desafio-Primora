@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { escaparCelulaCsv } from './src/utils/csvExport.js';
 import {
   calcularRiscoAbsoluto,
   calcularTaxaRiscoProporcional,
@@ -111,5 +112,12 @@ assert.match(idA, /^CLI-[A-Z0-9]+$/);
 assert.notEqual(idA, idB);
 assert.ok(obterOrigensPermitidas().includes('https://desafio-primora.vercel.app'));
 console.log('✅ Teste 11: IDs sem colisão e allowlist CORS (Passou)');
+
+// Teste 12: Neutralização de CSV Formula Injection preservando números negativos
+assert.equal(escaparCelulaCsv('=cmd|calc'), `"'=cmd|calc"`);
+assert.equal(escaparCelulaCsv('+HYPERLINK("http://x")'), `"' +HYPERLINK(""http://x"")"`.replace("' +", "'+"));
+assert.equal(escaparCelulaCsv('@SUM(1,2)'), `"'@SUM(1,2)"`);
+assert.equal(escaparCelulaCsv('-12.5'), '-12.5');
+console.log('✅ Teste 12: Sanitização de fórmulas CSV (Passou)');
 
 console.log('\n🎉 Todos os cálculos e utilitários foram validados com 100% de sucesso!');

@@ -12,13 +12,14 @@ import {
   sairSupabase
 } from './services/supabaseAuth.js';
 import { lerEstadoUrl, atualizarUrlEstado } from './utils/urlSync.js';
+import { limparClientesLocais } from './utils/clienteStorage.js';
 import { useVirtualKeyboardInset } from './utils/useVirtualKeyboardInset.js';
 import { usePainelDataset } from './hooks/usePainelDataset.js';
 
 import TopBar from './components/TopBar';
 import { PageTransition } from './components/MotionPrimitives';
-import LoginPage from './pages/LoginPage';
-import VisaoGeral from './pages/VisaoGeral';
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const VisaoGeral = lazy(() => import('./pages/VisaoGeral'));
 const Comparativo = lazy(() => import('./pages/Comparativo'));
 const HistoricoClientes = lazy(() => import('./pages/HistoricoClientes'));
 const CommandPalette = lazy(() => import('./components/CommandPalette'));
@@ -113,6 +114,8 @@ export default function App() {
     if (authSession) {
       await sairSupabase();
     }
+    limparClientesLocais();
+    recarregar?.();
     setAuthSession(null);
     setModoDemo(false);
     toast.info('Você saiu da conta.');
@@ -213,7 +216,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <LazyMotion features={loadDomAnimation}>
+      <LazyMotion strict features={loadDomAnimation}>
         <ConfigProvider
           locale={ptBR}
           theme={{
@@ -260,22 +263,24 @@ export default function App() {
           },
           Radio: {
             buttonBg: activeTokens.bgSurface,
-            buttonCheckedBg: activeTokens.brandPrimary
+            buttonCheckedBg: activeTokens.brandSolid
           }
         }
       }}
     >
       <AntdApp>
         {!authSession && !modoDemo ? (
-          <LoginPage
-            themeMode={themeMode}
-            onToggleTheme={handleToggleTheme}
-            onEnterDemo={() => setModoDemo(true)}
-            onAuthenticated={(sess) => {
-              setAuthSession(sess);
-              sincronizarDaNuvem?.();
-            }}
-          />
+          <Suspense fallback={<div style={{ minHeight: '100dvh', background: activeTokens.bgCanvas }} />}>
+            <LoginPage
+              themeMode={themeMode}
+              onToggleTheme={handleToggleTheme}
+              onEnterDemo={() => setModoDemo(true)}
+              onAuthenticated={(sess) => {
+                setAuthSession(sess);
+                sincronizarDaNuvem?.();
+              }}
+            />
+          </Suspense>
         ) : (
         <div className="app-shell">
           <a className="skip-link" href="#main-content">Pular para o conteúdo</a>
