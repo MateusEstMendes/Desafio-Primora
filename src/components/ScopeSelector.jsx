@@ -121,7 +121,9 @@ export default function ScopeSelector({
           {currentOption.icon}
         </span>
         <span className="scope-trigger-label">
-          {currentOption.label}
+          {isMobile
+            ? (value === 'todos' ? 'Todas' : currentOption.label.replace('Unidade ', ''))
+            : currentOption.label}
         </span>
         <DownOutlined aria-hidden="true" className={`scope-trigger-chevron ${isOpen ? 'rotate-180' : ''}`} />
       </button>

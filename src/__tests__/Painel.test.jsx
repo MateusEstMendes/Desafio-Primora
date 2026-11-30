@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { ConfigProvider } from 'antd';
 import ptBR from 'antd/locale/pt_BR';
 import { MotionConfig } from 'motion/react';
@@ -12,6 +12,8 @@ import VisaoGeral from '../pages/VisaoGeral';
 import Comparativo from '../pages/Comparativo';
 import HistoricoClientes from '../pages/HistoricoClientes';
 import ModalAuthSupabase from '../components/ModalAuthSupabase';
+import LoginPage from '../pages/LoginPage';
+import * as supabaseAuth from '../services/supabaseAuth';
 import CommandPalette from '../components/CommandPalette';
 import { gerarCsv, exportarRankingComparativoCsv, exportarTimelineClienteCsv } from '../utils/csvExport';
 
@@ -205,7 +207,7 @@ describe('Painel Vetor — Testes de Componentes', () => {
       />
     );
 
-    expect(screen.getByText(/Conta Conectada \(Supabase\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Conta Conectada/i)).toBeInTheDocument();
     expect(screen.getByText('gestor@primora.com')).toBeInTheDocument();
     expect(screen.getByText('user-123')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Sair da conta/i })).toBeInTheDocument();
@@ -534,5 +536,68 @@ describe('Painel Vetor — Testes de Componentes', () => {
       </MotionConfig>
     );
     expect(screen.getByText(/\(CLI-002\)/)).toBeInTheDocument();
+  });
+
+  it('LoginPage autentica no modo login, trata erro em PT-BR e permite modo demonstração', async () => {
+    const onAuthenticated = vi.fn();
+    const onEnterDemo = vi.fn();
+    const sessaoMock = { access_token: 'tok-1', user: { id: 'u1', email: 'gestor@primora.com' } };
+
+    vi.spyOn(supabaseAuth, 'isSupabaseAuthDisponivel').mockReturnValue(true);
+    const entrarSpy = vi
+      .spyOn(supabaseAuth, 'entrarComEmailSenha')
+      .mockRejectedValueOnce(new Error('Invalid login credentials'))
+      .mockResolvedValueOnce(sessaoMock);
+
+    renderWithProvider(
+      <LoginPage onEnterDemo={onEnterDemo} onAuthenticated={onAuthenticated} />
+    );
+
+    fireEvent.change(screen.getByPlaceholderText('nome@empresa.com.br'), {
+      target: { value: 'gestor@primora.com' }
+    });
+    fireEvent.change(screen.getByPlaceholderText('Mínimo 8 caracteres'), {
+      target: { value: 'segredo123' }
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(await screen.findByText('E-mail ou senha inválidos.')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    await waitFor(() => expect(onAuthenticated).toHaveBeenCalledWith(sessaoMock));
+    expect(entrarSpy).toHaveBeenCalledTimes(2);
+
+    fireEvent.click(screen.getByRole('button', { name: /Entrar em modo demonstração/i }));
+    expect(onEnterDemo).toHaveBeenCalledTimes(1);
+
+    vi.restoreAllMocks();
+  });
+
+  it('LoginPage conclui cadastro com res.sessao ou exibe aviso quando pendingConfirmation é true', async () => {
+    const onAuthenticated = vi.fn();
+    const sessaoNova = { access_token: 'tok-2', user: { id: 'u2', email: 'novo@primora.com' } };
+
+    vi.spyOn(supabaseAuth, 'isSupabaseAuthDisponivel').mockReturnValue(true);
+    vi.spyOn(supabaseAuth, 'cadastrarComEmailSenha')
+      .mockResolvedValueOnce({ sessao: sessaoNova, pendingConfirmation: false })
+      .mockResolvedValueOnce({ sessao: null, pendingConfirmation: true });
+
+    renderWithProvider(<LoginPage onAuthenticated={onAuthenticated} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Criar conta/i }));
+    fireEvent.change(screen.getByPlaceholderText('nome@empresa.com.br'), {
+      target: { value: 'novo@primora.com' }
+    });
+    fireEvent.change(screen.getByPlaceholderText('Mínimo 8 caracteres'), {
+      target: { value: 'segredo123' }
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+    await waitFor(() => expect(onAuthenticated).toHaveBeenCalledWith(sessaoNova));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+    expect(await screen.findByText(/Verifique seu e-mail para confirmar o acesso/i)).toBeInTheDocument();
+
+    vi.restoreAllMocks();
   });
 });

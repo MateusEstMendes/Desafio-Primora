@@ -174,7 +174,7 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
     : 0;
   const metrics = useMemo(
     () => [
-      { title: 'Exposição a risco', rawValue: total ? (risk / total) * 100 : 0, isPercent: true, note: formatarNumero(risk) + ' contas sob risco', color: themeTokens.statusCritical, tone: 'negative' },
+      { title: 'Exposição a risco', rawValue: total ? (risk / total) * 100 : 0, isPercent: true, note: formatarNumero(risk) + (risk === 1 ? ' conta sob risco' : ' contas sob risco'), color: themeTokens.statusCritical, tone: 'negative' },
       { title: 'Conversão do funil', rawValue: conversion, isPercent: true, note: '90 dias · tarefas', color: themeTokens.brandCyan },
       { title: 'Engajamento médio', rawValue: engagement, isPercent: true, note: (deltaEngagement > 0 ? '+' : '') + deltaEngagement.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' p.p.', trend: deltaEngagement, color: themeTokens.brandPrimary },
       { title: 'Carteira ativa', rawValue: total, isPercent: false, note: selected.length + (selected.length === 1 ? ' regional' : ' regionais'), color: themeTokens.textSecondary }
@@ -196,7 +196,7 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
       />
       {viewMode === 'consolidado' && (
         <div className="period-control" role="group" aria-label="Período das tendências">
-          {[{ value: 2, label: '2 meses' }, { value: 3, label: '90 dias' }, { value: 6, label: '6 meses' }].map(p => {
+          {[{ value: 1, label: 'Mensal' }, { value: 3, label: '3 meses' }, { value: 6, label: '6 meses' }].map(p => {
             const isActive = period === p.value;
             return (
               <button type="button" key={p.value} aria-pressed={isActive} onClick={() => setPeriod(p.value)}>
@@ -242,7 +242,7 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
           <Sparkline data={series} dataKey={row.key} color={row.color} label={row.label} isPercent={row.isPercent} themeTokens={themeTokens} />
         </div>
       ))}
-      <p className="chart-context">Histórico de engajamento e conversão · {period === 2 ? 'Últimas 2 amostras mensais' : 'Últimas ' + period + ' amostras mensais'} ({series[0]?.mes} a {series.at(-1)?.mes}).</p>
+      <p className="chart-context">Histórico de engajamento e conversão · {period === 1 ? 'Comparativo mensal (últimas 2 amostras)' : `Últimas ${period} amostras mensais`} ({series[0]?.mes} a {series.at(-1)?.mes}).</p>
       <div className="funnel-stages-strip" aria-label="Funil de tarefas comerciais em 3 estágios">
         {[
           { step: '1. Geradas', value: funnel.gerada, pct: funnel.gerada > 0 ? 100 : 0, color: themeTokens.brandPrimary },
@@ -276,7 +276,7 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
             ]}
           />
         </div>
-        <div className="horizontal-bars-list" role="region" aria-label={distributionView === 'regioes' ? 'Distribuição da carteira: ' + formatarNumero(nationalTotal) + ' contas' : 'Saúde da carteira: ' + formatarNumero(healthTotalSum) + ' contas'}>
+        <div className="horizontal-bars-list" role="region" aria-label={distributionView === 'regioes' ? 'Distribuição da carteira: ' + formatarNumero(nationalTotal) + (nationalTotal === 1 ? ' conta' : ' contas') : 'Saúde da carteira: ' + formatarNumero(healthTotalSum) + (healthTotalSum === 1 ? ' conta' : ' contas')}>
           {distributionView === 'regioes' ? (
             [...regions]
               .sort((a, b) => b.value - a.value)
@@ -338,11 +338,11 @@ export default function VisaoGeral({ isMobile = false, dataset, selectedTenantId
             })}
           </div>
           <p className="chart-context">
-            Saúde no escopo: {formatarNumero(healthTotals.saudavel)} saudáveis · {formatarNumero(healthTotals.risco + healthTotals.critico)} em risco/crítico.
+            Saúde no escopo: {formatarNumero(healthTotals.saudavel)} {healthTotals.saudavel === 1 ? 'saudável' : 'saudáveis'} · {formatarNumero(healthTotals.risco + healthTotals.critico)} em risco/crítico.
           </p>
         </div>
       ) : (
-        <p className="chart-context">Total: {formatarNumero(nationalTotal)} contas · toque em uma regional para filtrar.</p>
+        <p className="chart-context">Total: {formatarNumero(nationalTotal)} {nationalTotal === 1 ? 'conta' : 'contas'} · toque em uma regional para filtrar.</p>
       )}
       </section>
       <section className="reference-panel changes-panel" tabIndex={isMobile ? undefined : 0} aria-labelledby="changes-title"><div className="reference-panel-heading"><h2 id="changes-title">Maiores mudanças</h2></div>

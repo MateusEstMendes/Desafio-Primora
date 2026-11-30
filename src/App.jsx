@@ -2,13 +2,14 @@ import React, { useState, useEffect, useLayoutEffect, useMemo, useSyncExternalSt
 import { Alert, Button, Empty, Spin, ConfigProvider, App as AntdApp, theme as antdTheme } from 'antd';
 import ptBR from 'antd/locale/pt_BR';
 import { MotionConfig, LazyMotion, AnimatePresence } from 'motion/react';
-import { Toaster } from 'sonner';
+import { Toaster, toast } from 'sonner';
 
 import { THEME_TOKENS, applyThemeTokens } from './utils/themeTokens';
 import {
   obterSessaoSupabase,
   obterAccessTokenSupabase,
-  assinarMudancaSessaoSupabase
+  assinarMudancaSessaoSupabase,
+  sairSupabase
 } from './services/supabaseAuth.js';
 import { lerEstadoUrl, atualizarUrlEstado } from './utils/urlSync.js';
 import { useVirtualKeyboardInset } from './utils/useVirtualKeyboardInset.js';
@@ -16,10 +17,10 @@ import { usePainelDataset } from './hooks/usePainelDataset.js';
 
 import TopBar from './components/TopBar';
 import { PageTransition } from './components/MotionPrimitives';
+import LoginPage from './pages/LoginPage';
 import VisaoGeral from './pages/VisaoGeral';
 const Comparativo = lazy(() => import('./pages/Comparativo'));
 const HistoricoClientes = lazy(() => import('./pages/HistoricoClientes'));
-const ModalAuthSupabase = lazy(() => import('./components/ModalAuthSupabase'));
 const CommandPalette = lazy(() => import('./components/CommandPalette'));
 const loadDomAnimation = () => import('motion/react').then((mod) => mod.domAnimation);
 import './components/componentsCSS/ReferenceSystem.css';
@@ -105,8 +106,17 @@ export default function App() {
   const [themeMode, setThemeMode] = useState(getInitialThemeMode);
   const [focusedClientId, setFocusedClientId] = useState(null);
   const [authSession, setAuthSession] = useState(obterSessaoSupabase);
-  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [modoDemo, setModoDemo] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+
+  const handleLogout = async () => {
+    if (authSession) {
+      await sairSupabase();
+    }
+    setAuthSession(null);
+    setModoDemo(false);
+    toast.info('Você saiu da conta.');
+  };
 
   const {
     dadosPainel,
@@ -256,6 +266,17 @@ export default function App() {
       }}
     >
       <AntdApp>
+        {!authSession && !modoDemo ? (
+          <LoginPage
+            themeMode={themeMode}
+            onToggleTheme={handleToggleTheme}
+            onEnterDemo={() => setModoDemo(true)}
+            onAuthenticated={(sess) => {
+              setAuthSession(sess);
+              sincronizarDaNuvem?.();
+            }}
+          />
+        ) : (
         <div className="app-shell">
           <a className="skip-link" href="#main-content">Pular para o conteúdo</a>
           <TopBar
@@ -268,7 +289,7 @@ export default function App() {
             themeMode={themeMode}
             onToggleTheme={handleToggleTheme}
             authSession={authSession}
-            onOpenAuthModal={() => setAuthModalOpen(true)}
+            onLogout={handleLogout}
             onOpenCommandPalette={() => setCommandOpen(true)}
           />
 
@@ -360,18 +381,6 @@ export default function App() {
           )}
         </main>
 
-        {authModalOpen && (
-          <Suspense fallback={null}>
-            <ModalAuthSupabase
-              open={authModalOpen}
-              sessao={authSession}
-              onClose={() => setAuthModalOpen(false)}
-              onAuthSuccess={sincronizarDaNuvem}
-              onSyncFromCloud={sincronizarDaNuvem}
-            />
-          </Suspense>
-        )}
-
         <Suspense fallback={null}>
           <CommandPalette
             open={commandOpen}
@@ -392,6 +401,7 @@ export default function App() {
           />
         </Suspense>
         </div>
+        )}
       </AntdApp>
 
       <Toaster

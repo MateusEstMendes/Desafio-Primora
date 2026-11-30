@@ -1,6 +1,6 @@
 # Painel Vetor — Diretrizes visuais atuais
 
-Atualizado em 16/11/2026. Este bloco descreve a interface implementada e as decisões do usuário. A referência Origin ao final é histórica e não substitui estas diretrizes. Para continuidade técnica, consulte [HANDOFF.md](HANDOFF.md).
+Atualizado em 29/11/2026. Este bloco descreve a interface implementada e as decisões do usuário. A referência Origin ao final é histórica e não substitui estas diretrizes. Para continuidade técnica, consulte [HANDOFF.md](HANDOFF.md).
 
 ## Princípios e aplicação
 
@@ -16,7 +16,7 @@ Atualizado em 16/11/2026. Este bloco descreve a interface implementada e as deci
 
 | Função | Claro | Escuro |
 | --- | --- | --- |
-| Fundo principal | `#FAFBFD` | `#101722` |
+| Fundo principal | `#FDFDF7` | `#101722` |
 | Superfície | `#FFFFFF` | `#182231` |
 | Texto principal | `#17243B` | `#F5F8FF` |
 | Texto secundário | `#52627A` | `#CDDAEB` |
@@ -33,10 +33,16 @@ Atualizado em 16/11/2026. Este bloco descreve a interface implementada e as deci
 | Nordeste (categórica) | `#6D28D9` | `#C4B5FD` |
 | Centro-Oeste (categórica) | `#0284C7` | `#7DD3FC` |
 | Superfície da tooltip | `#FFFFFF` | `#24344A` |
-| Sombra de superfície | `0 2px 10px rgba(23,36,59,.10)` | `0 3px 12px rgba(0,0,0,.26)` |
-| Sombra de hover, onde aplicada | `0 6px 18px rgba(23,36,59,.12)` | `0 6px 18px rgba(0,0,0,.30)` |
+| Sombra de superfície | `0 8px 24px -4px rgba(23,36,59,.16), 0 2px 8px -1px rgba(23,36,59,.10)` | `0 6px 16px -2px rgba(0,0,0,.34), 0 2px 6px rgba(0,0,0,.22)` |
+| Sombra de hover, onde aplicada | `0 14px 32px -6px rgba(23,36,59,.22), 0 4px 12px -2px rgba(23,36,59,.14)` | `0 10px 24px -4px rgba(0,0,0,.44), 0 4px 10px rgba(0,0,0,.28)` |
 
-A fonte única das cores e sombras é [src/utils/themeTokens.js](src/utils/themeTokens.js). `applyThemeTokens` publica as variáveis CSS no documento; Ant Design e gráficos recebem a mesma paleta. A alteração do fundo foi restrita ao tema claro. As sombras foram levemente reforçadas nos dois temas por solicitação do usuário.
+A fonte única das cores e sombras é [src/utils/themeTokens.js](src/utils/themeTokens.js). `applyThemeTokens` publica as variáveis CSS no documento; Ant Design e gráficos recebem a mesma paleta. O fundo claro foi ajustado para `#FDFDF7` e as sombras foram reforçadas para destacar superfícies `#FFFFFF`.
+
+### Autenticação e navegação (decisões recentes)
+- A plataforma exige login prévio em tela cheia (`LoginPage` split-screen, com fallback explícito para modo demonstração).
+- O painel institucional esquerdo da `LoginPage` usa o gradiente azul-marinho/petróleo da Primora com malha de rede conectada e logo ampliado (`84px` desktop / `52px` mobile).
+- O botão de troca de tema na `LoginPage` permanece discreto (ícone circular `34x34px` no canto superior direito, sem rótulo textual).
+- Dentro da plataforma autenticada ou em modo demonstração, a `TopBar` exibe **Sair da conta** (substituindo o antigo botão `Nuvem (Login)`).
 
 Títulos usam Plus Jakarta Sans; a interface usa Inter e números tabulares. Cards usam raio de 16 px e controles, 8–12 px. No celular, a navegação inferior permanece disponível, os KPIs formam duas colunas e valores monetários têm escala própria.
 

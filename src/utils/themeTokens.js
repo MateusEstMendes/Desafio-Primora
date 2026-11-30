@@ -2,9 +2,9 @@
 export const THEME_TOKENS = {
   light: {
     mode: 'light', label: 'Claro',
-    bgCanvas: '#FAFBFD', bgAbyss: '#E4E7EC', bgSurface: '#FFFFFF',
-    bgSubtle: '#EAECEF', bgElevated: '#F5F6F8', bgSteel: '#D0D5DD',
-    bgSilver: '#17243B', bgHeader: 'rgba(250, 251, 253, 0.94)', bgFooter: '#EAECEF',
+    bgCanvas: '#FDFDF7', bgAbyss: '#E2E6EC', bgSurface: '#FFFFFF',
+    bgSubtle: '#E6E9EF', bgElevated: '#F1F3F6', bgSteel: '#D0D5DD',
+    bgSilver: '#17243B', bgHeader: 'rgba(253, 253, 247, 0.94)', bgFooter: '#E6E9EF',
     borderDefault: '#D0D5DD', borderSubtle: '#E2E5EA', borderStrong: '#8795AA', borderFocus: '#2563EB',
     textPrimary: '#17243B', textCloud: '#17243B', textSecondary: '#52627A', textMuted: '#5C6D84', textOnBrand: '#FFFFFF',
     brandPrimary: '#2563EB', brandPrimaryHover: '#1D4ED8', brandSolid: '#2563EB',
@@ -16,8 +16,8 @@ export const THEME_TOKENS = {
     statusCritical: '#DC2626', statusCriticalText: '#B91C1C', statusCriticalSoft: '#FEF0F0', statusCriticalBorder: '#F0BBBB',
     category1: '#2563EB', category2: '#0F766E', category3: '#6D28D9', category4: '#0284C7',
     chartGrid: '#E3E9F1', chartAxis: '#5C6D84', chartTooltipBg: '#FFFFFF', chartTooltipBorder: '#D6DEEA',
-    shadowCard: '0 2px 10px rgba(23, 36, 59, 0.10)',
-    shadowCardHover: '0 6px 18px rgba(23, 36, 59, 0.12)'
+    shadowCard: '0 8px 24px -4px rgba(23, 36, 59, 0.16), 0 2px 8px -1px rgba(23, 36, 59, 0.10)',
+    shadowCardHover: '0 14px 32px -6px rgba(23, 36, 59, 0.22), 0 4px 12px -2px rgba(23, 36, 59, 0.14)'
   },
   dark: {
     mode: 'dark', label: 'Escuro',
@@ -35,8 +35,8 @@ export const THEME_TOKENS = {
     statusCritical: '#FF6B6B', statusCriticalText: '#FF6B6B', statusCriticalSoft: '#40272F', statusCriticalBorder: '#80434F',
     category1: '#7DB2FF', category2: '#5EEAD4', category3: '#C4B5FD', category4: '#7DD3FC',
     chartGrid: '#2B394D', chartAxis: '#AABBD1', chartTooltipBg: '#24344A', chartTooltipBorder: '#35455D',
-    shadowCard: '0 3px 12px rgba(0, 0, 0, 0.26)',
-    shadowCardHover: '0 6px 18px rgba(0, 0, 0, 0.30)'
+    shadowCard: '0 6px 16px -2px rgba(0, 0, 0, 0.34), 0 2px 6px rgba(0, 0, 0, 0.22)',
+    shadowCardHover: '0 10px 24px -4px rgba(0, 0, 0, 0.44), 0 4px 10px rgba(0, 0, 0, 0.28)'
   }
 };
 

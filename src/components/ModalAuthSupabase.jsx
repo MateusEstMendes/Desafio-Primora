@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Modal, Form, Input, Alert, Button, Typography } from 'antd';
 import { toast } from 'sonner';
 import { MailOutlined, LockOutlined, CloudOutlined, LogoutOutlined, SyncOutlined } from '@ant-design/icons';
-import SegmentedPill from './SegmentedPill';
 import {
   isSupabaseAuthDisponivel,
   entrarComEmailSenha,
@@ -91,10 +90,12 @@ export default function ModalAuthSupabase({
   return (
     <Modal
       title={
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-          <CloudOutlined style={{ color: 'var(--brand-primary)' }} />
-          <span>{sessao ? 'Conta Conectada (Supabase)' : 'Autenticação Supabase'}</span>
-        </span>
+        sessao ? (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <CloudOutlined style={{ color: 'var(--brand-primary)' }} />
+            <span>Conta Conectada</span>
+          </span>
+        ) : null
       }
       open={open}
       onCancel={onClose}
@@ -147,25 +148,35 @@ export default function ModalAuthSupabase({
           description="Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no .env para habilitar a sincronização autenticada na nuvem."
         />
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 12 }}>
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-            Entre com sua conta para sincronizar clientes, eventos e histórico de saúde na nuvem. Sem login, suas edições permanecem salvas localmente no navegador.
-          </Typography.Text>
-
-          <SegmentedPill
-            size="sm"
-            ariaLabel="Modo de autenticação"
-            value={modo}
-            onChange={(val) => {
-              setModo(val);
-              setErro(null);
-              setAviso(null);
-            }}
-            options={[
-              { value: 'login', label: 'Entrar' },
-              { value: 'signup', label: 'Criar conta' }
-            ]}
-          />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, paddingTop: 4 }}>
+          <div style={{ textAlign: 'center' }}>
+            <div
+              style={{
+                width: 48,
+                height: 48,
+                margin: '0 auto 12px',
+                borderRadius: 14,
+                background: 'var(--brand-primary-soft)',
+                border: '1px solid var(--brand-primary-border)',
+                color: 'var(--brand-primary)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 22
+              }}
+              aria-hidden="true"
+            >
+              <CloudOutlined />
+            </div>
+            <Typography.Title level={4} style={{ margin: '0 0 4px' }}>
+              {modo === 'login' ? 'Entrar na sua conta' : 'Criar nova conta'}
+            </Typography.Title>
+            <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+              {modo === 'login'
+                ? 'Sincronize clientes, eventos e histórico na nuvem.'
+                : 'Cadastre-se para salvar suas edições na nuvem.'}
+            </Typography.Text>
+          </div>
 
           {erro && <Alert type="error" showIcon message={erro} />}
           {aviso && <Alert type="info" showIcon message={aviso} />}
@@ -180,6 +191,7 @@ export default function ModalAuthSupabase({
               ]}
             >
               <Input
+                size="large"
                 prefix={<MailOutlined style={{ color: 'var(--text-muted)' }} />}
                 placeholder="nome@empresa.com.br"
                 autoComplete="email"
@@ -195,19 +207,46 @@ export default function ModalAuthSupabase({
               ]}
             >
               <Input.Password
+                size="large"
                 prefix={<LockOutlined style={{ color: 'var(--text-muted)' }} />}
                 placeholder="Mínimo 8 caracteres"
                 autoComplete={modo === 'login' ? 'current-password' : 'new-password'}
               />
             </Form.Item>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 8 }}>
-              <Button onClick={onClose}>Cancelar</Button>
-              <Button type="primary" htmlType="submit" loading={carregando} style={{ fontWeight: 600 }}>
-                {modo === 'login' ? 'Entrar e sincronizar' : 'Criar conta'}
-              </Button>
-            </div>
+            <Button
+              type="primary"
+              htmlType="submit"
+              size="large"
+              block
+              loading={carregando}
+              style={{ fontWeight: 600, marginTop: 4 }}
+            >
+              {modo === 'login' ? 'Entrar' : 'Criar conta'}
+            </Button>
           </Form>
+
+          <div style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-secondary)' }}>
+            {modo === 'login' ? 'Não tem uma conta? ' : 'Já possui uma conta? '}
+            <button
+              type="button"
+              onClick={() => {
+                setModo(modo === 'login' ? 'signup' : 'login');
+                setErro(null);
+                setAviso(null);
+              }}
+              style={{
+                background: 'transparent',
+                border: 0,
+                padding: 0,
+                color: 'var(--brand-primary)',
+                fontWeight: 600,
+                cursor: 'pointer'
+              }}
+            >
+              {modo === 'login' ? 'Criar conta' : 'Entrar'}
+            </button>
+          </div>
         </div>
       )}
     </Modal>

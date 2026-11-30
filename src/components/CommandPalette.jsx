@@ -8,7 +8,8 @@ import {
   SunOutlined,
   MoonOutlined,
   SearchOutlined,
-  GlobalOutlined
+  GlobalOutlined,
+  CloseOutlined
 } from '@ant-design/icons';
 import './componentsCSS/CommandPalette.css';
 
@@ -77,7 +78,14 @@ export default function CommandPalette({
           placeholder="Buscar tela, regional, cliente ou ação…"
           className="cmdk-input"
         />
-        <kbd className="cmdk-kbd">Esc</kbd>
+        <button
+          type="button"
+          className="cmdk-close-btn"
+          aria-label="Fechar busca"
+          onClick={() => onOpenChange(false)}
+        >
+          <CloseOutlined />
+        </button>
       </div>
 
       <Command.List className="cmdk-list">

@@ -89,7 +89,7 @@ export default function ModalHistoricoMeses({
       render: (_, r) => {
         if (editingPeriodo === r.periodo) {
           return (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
               <InputNumber
                 min={0}
                 max={100}
@@ -255,14 +255,14 @@ export default function ModalHistoricoMeses({
                   min={0}
                   max={100}
                   style={{ width: '100%' }}
-                  addonAfter="pts"
+                  suffix="pts"
                   value={scoreVal}
                   onChange={(val) => setScoreVal(val ?? 0)}
                 />
               </Form.Item>
             </div>
 
-            <div style={{ marginBottom: 14 }}>
+            <div style={{ marginBottom: 28 }}>
               <Slider
                 min={0}
                 max={100}
@@ -273,8 +273,8 @@ export default function ModalHistoricoMeses({
                 }}
                 marks={{
                   0: '0',
-                  40: { style: { color: 'var(--status-warning)' }, label: '40 (Mediano)' },
-                  70: { style: { color: 'var(--status-success)' }, label: '70 (Saudável)' },
+                  40: { style: { color: 'var(--status-warning)', fontSize: 11, whiteSpace: 'nowrap' }, label: '40 (Mediano)' },
+                  70: { style: { color: 'var(--status-success)', fontSize: 11, whiteSpace: 'nowrap' }, label: '70 (Saudável)' },
                   100: '100'
                 }}
               />
@@ -299,10 +299,10 @@ export default function ModalHistoricoMeses({
         </Typography.Text>
 
         <Table
+          className="modal-meses-table"
           dataSource={historico.map((item, index) => ({ ...item, key: item.periodo || index }))}
           columns={columns}
           pagination={historico.length > 6 ? { pageSize: 6, size: 'small' } : false}
-          scroll={{ x: 'max-content' }}
           size="small"
         />
       </div>

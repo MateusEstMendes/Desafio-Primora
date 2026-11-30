@@ -138,6 +138,7 @@
 }
 
 .antd-timeline-card {
+  min-width: 0;
   background: var(--bg-canvas);
   border: 0;
   box-shadow: var(--shadow-card);
@@ -157,6 +158,7 @@
 .antd-timeline-title {
   font-size: 13px !important;
   color: var(--text-primary) !important;
+  overflow-wrap: anywhere;
 }
 
 .antd-timeline-date {
@@ -171,6 +173,7 @@
   color: var(--text-secondary) !important;
   line-height: 1.6 !important;
   margin: 0 !important;
+  overflow-wrap: anywhere;
 }
 
 /* Identity stays separate from the four account indicators. */

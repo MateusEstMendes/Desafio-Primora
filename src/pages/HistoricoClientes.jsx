@@ -509,14 +509,16 @@ export default function HistoricoClientes({
             <div className="account-ledger-cell">
               <span className="account-ledger-label">Unidade Vinculada</span>
               <span className="account-ledger-val">
-                {clienteSelecionado.unidadeNome.replace('Unidade ', '')}
+                {(clienteSelecionado.unidadeNome || '—').replace('Unidade ', '')}
               </span>
             </div>
 
             <div className="account-ledger-cell">
               <span className="account-ledger-label">Tempo de Contrato</span>
               <span className="account-ledger-val">
-                {clienteSelecionado.tempoContratoMeses} meses
+                {clienteSelecionado.tempoContratoMeses == null
+                  ? '—'
+                  : `${clienteSelecionado.tempoContratoMeses} ${clienteSelecionado.tempoContratoMeses === 1 ? 'mês' : 'meses'}`}
               </span>
             </div>
 
@@ -719,11 +721,18 @@ export default function HistoricoClientes({
                     Perfil de Interações da Conta
                   </h2>
                   <span className="tabular-nums" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                    {clienteSelecionado.eventos?.length || 0} eventos
+                    {(clienteSelecionado.eventos?.length || 0) === 1
+                      ? '1 evento'
+                      : `${clienteSelecionado.eventos?.length || 0} eventos`}
                   </span>
                 </div>
 
-                <div className="regional-donut-layout">
+                {mixEventosDonut.length === 0 ? (
+                  <div style={{ padding: '16px 0' }}>
+                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Sem interações registradas." />
+                  </div>
+                ) : (
+                  <div className="regional-donut-layout">
                   <div
                     ref={eventosDonutReset.containerRef}
                     className="regional-donut-box"
@@ -767,7 +776,7 @@ export default function HistoricoClientes({
                             <ExecutiveChartTooltip
                               anchorRef={eventosDonutReset.containerRef}
                               valueFormatter={(val, name, props) => [
-                                `${formatarNumero(val)} eventos (${formatarPercentual(props.payload.pct)})`,
+                                `${formatarNumero(val)} ${Number(val) === 1 ? 'evento' : 'eventos'} (${formatarPercentual(props.payload.pct)})`,
                                 name
                               ]}
                             />
@@ -801,7 +810,7 @@ export default function HistoricoClientes({
                               />
                               <button type="button" className="chart-legend-button"
                                 aria-pressed={activePieSlice === index}
-                                aria-label={`${item.name}: ${formatarNumero(item.value)} eventos, ${formatarPercentual(item.pct)}`}
+                                aria-label={`${item.name}: ${formatarNumero(item.value)} ${item.value === 1 ? 'evento' : 'eventos'}, ${formatarPercentual(item.pct)}`}
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setActivePieSlice(prev => (prev === index ? -1 : index));
@@ -817,6 +826,7 @@ export default function HistoricoClientes({
                     </tbody>
                   </table>
                 </div>
+                )}
               </ExecutivePanel>
             </div>
 

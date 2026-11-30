@@ -254,8 +254,10 @@
   transition: background-color 0.2s ease;
 }
 
-.regional-share-table tr:hover {
-  background-color: var(--bg-elevated);
+@media (hover: hover) {
+  .regional-share-table tr:hover {
+    background-color: var(--bg-elevated);
+  }
 }
 
 .regional-share-table tr:focus-visible {
@@ -358,9 +360,11 @@
   position: relative;
 }
 
-.client-mini-card:hover {
-  background-color: var(--bg-subtle);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .client-mini-card:hover {
+    background-color: var(--bg-subtle);
+    transform: translateY(-2px);
+  }
 }
 
 .client-mini-code {
@@ -470,12 +474,18 @@
   font-size: 11px;
   font-weight: 500;
   cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
 }
 
-.client-mini-inspect-btn:hover {
-  color: var(--brand-primary);
-  background-color: var(--brand-primary-soft);
+.client-mini-inspect-btn:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) {
+  .client-mini-inspect-btn:hover {
+    color: var(--brand-primary);
+    background-color: var(--brand-primary-soft);
+  }
 }
 
 /* Seção de Fundamentação Técnica Colapsável */
@@ -552,9 +562,11 @@
   background-color: var(--bg-elevated);
 }
 
-.mobile-comparativo-card:hover {
-  box-shadow: var(--shadow-card-hover);
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .mobile-comparativo-card:hover {
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-1px);
+  }
 }
 
 .mobile-card-name:focus-visible {
@@ -582,6 +594,13 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.mobile-card-title-group > div {
+  min-width: 0;
+  flex: 1;
 }
 
 .mobile-card-name {
@@ -595,6 +614,7 @@
   line-height: 1.25;
   text-align: left;
   cursor: pointer;
+  overflow-wrap: anywhere;
 }
 
 .mobile-card-sub {
@@ -606,7 +626,7 @@
 
 .mobile-card-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   background-color: var(--bg-surface);
   border: 0; box-shadow: var(--shadow-card);
@@ -668,11 +688,17 @@
   cursor: pointer;
   padding: 8px 12px;
   border-radius: 8px;
-  transition: color 0.15s ease;
+  transition: color 0.15s ease, transform 0.12s ease;
 }
 
-.mobile-card-expand-btn:hover {
-  color: var(--brand-primary);
+.mobile-card-expand-btn:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) {
+  .mobile-card-expand-btn:hover {
+    color: var(--brand-primary);
+  }
 }
 
 .mobile-card-details {
@@ -714,4 +740,6 @@
 .mobile-details-val {
   color: var(--text-primary);
   text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

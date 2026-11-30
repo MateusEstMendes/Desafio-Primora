@@ -1,6 +1,6 @@
 import React from 'react';
 import { m } from 'motion/react';
-import { BarChartOutlined, BuildOutlined, TeamOutlined, MoonOutlined, SunOutlined, CloudOutlined, UserOutlined, SearchOutlined } from '@ant-design/icons';
+import { BarChartOutlined, BuildOutlined, TeamOutlined, MoonOutlined, SunOutlined, LogoutOutlined, SearchOutlined } from '@ant-design/icons';
 import ScopeSelector from './ScopeSelector';
 import { PILL_TRANSITION } from './MotionPrimitives';
 import './componentsCSS/TopBar.css';
@@ -21,14 +21,13 @@ export default function TopBar({
   themeMode,
   onToggleTheme,
   authSession = null,
-  onOpenAuthModal,
+  onLogout,
   onOpenCommandPalette
 }) {
   const logoSrc = themeMode === 'light' ? '/primora-logo.png' : '/primora-logo-white.png';
   const themeLabel = themeMode === 'light' ? 'Claro' : 'Escuro';
   const nextThemeLabel = themeMode === 'light' ? 'escuro' : 'claro';
   const authEmail = authSession?.user?.email;
-  const authLabel = authSession ? (authEmail?.split('@')[0] || 'Conectado') : 'Nuvem (Login)';
   const brand = (
     <img
       src={logoSrc}
@@ -50,18 +49,16 @@ export default function TopBar({
   );
 
 
-  const authButton = onOpenAuthModal ? (
+  const logoutButton = onLogout ? (
     <button
       type="button"
-      className={`reference-theme reference-auth-btn${authSession ? ' is-authenticated' : ''}`}
-      onClick={onOpenAuthModal}
-      aria-label={authSession ? `${authLabel} — conta conectada no Supabase` : `${authLabel} — entrar no Supabase`}
-      title={authSession ? `Conectado: ${authEmail || 'Supabase Auth'}` : 'Entrar / Criar conta para sincronizar no Supabase'}
+      className="reference-theme reference-logout-btn"
+      onClick={onLogout}
+      aria-label={authEmail ? `Sair da conta (${authEmail})` : 'Sair da conta'}
+      title={authEmail ? `Sair da conta (${authEmail})` : 'Sair do modo demonstração'}
     >
-      {authSession ? <UserOutlined /> : <CloudOutlined />}
-      <span className="auth-btn-label">
-        {authLabel}
-      </span>
+      <LogoutOutlined aria-hidden="true" />
+      <span className="auth-btn-label">Sair da conta</span>
     </button>
   ) : null;
 
@@ -98,8 +95,8 @@ export default function TopBar({
           </a>
           <div className="mobile-header-controls">
             {commandButton}
-            {authButton}
             {themeButton}
+            {logoutButton}
           </div>
           <ScopeSelector
             value={selectedTenantId}
@@ -186,8 +183,8 @@ export default function TopBar({
 
       <div className="reference-sidebar-bottom">
         {commandButton}
-        {authButton}
         {themeButton}
+        {logoutButton}
       </div>
     </aside>
   );

@@ -149,7 +149,7 @@ export default function ModalCliente({
                 max={240}
                 inputMode="numeric"
                 prefix={<ClockCircleOutlined style={{ color: 'var(--text-muted)' }} />}
-                addonAfter="meses"
+                suffix="meses"
               />
             </Form.Item>
           </Col>
@@ -173,7 +173,7 @@ export default function ModalCliente({
             style={{ width: '100%' }}
             min={0}
             max={100}
-            addonAfter="pts"
+            suffix="pts"
           />
         </Form.Item>
       </Form>
